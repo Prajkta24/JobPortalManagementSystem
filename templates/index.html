@@ -409,6 +409,77 @@
                 align-items: flex-start;
             }
         }
+        /* ================= DASHBOARDS DROPDOWN ================= */
+
+.nav-dropdown {
+    position: relative;
+    display: inline-block;
+}
+
+.dashboard-dropdown-btn {
+    background: transparent;
+    border: none;
+    color: inherit;
+    font-family: inherit;
+    font-size: inherit;
+    cursor: pointer;
+    padding: 10px 12px;
+}
+
+.dashboard-dropdown-btn:hover {
+    color: #00b887;
+}
+
+.dashboard-dropdown-menu {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    min-width: 210px;
+    background: #ffffff;
+    border: 1px solid #e5eee9;
+    border-radius: 9px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+    z-index: 1000;
+    overflow: hidden;
+}
+
+.nav-dropdown:hover .dashboard-dropdown-menu,
+.nav-dropdown:focus-within .dashboard-dropdown-menu {
+    display: block;
+}
+
+.dashboard-dropdown-menu a {
+    display: block;
+    padding: 12px 15px;
+    color: #26352d;
+    text-decoration: none;
+    font-size: 13px;
+}
+
+.dashboard-dropdown-menu a:hover {
+    background: #e8faf4;
+    color: #009c72;
+}
+
+@media (max-width: 900px) {
+    .nav-dropdown {
+        width: 100%;
+    }
+
+    .dashboard-dropdown-btn {
+        width: 100%;
+        text-align: left;
+    }
+
+    .dashboard-dropdown-menu {
+        position: static;
+        width: 100%;
+        box-shadow: none;
+        border: none;
+        background: #f7fbf9;
+    }
+}
     </style>
 </head>
 
@@ -423,13 +494,43 @@
             <span>JobEntry</span>
         </a>
 
-        <nav class="nav-links" id="navLinks">
-            <a href="/" class="active">Find Jobs</a>
-            <a href="#savedJobs">Saved Jobs</a>
-            <a href="#talent">Find Talent</a>
-            <a href="#upload">Upload Jobs</a>
-            <a href="#community">Community</a>
-        </nav>
+       <nav class="nav-links" id="navLinks">
+
+    <a href="/" class="active">Find Jobs</a>
+
+    <a href="#savedJobs">Saved Jobs</a>
+
+    <div class="nav-dropdown">
+
+        <button type="button" class="dashboard-dropdown-btn">
+            Dashboards ▾
+        </button>
+
+        <div class="dashboard-dropdown-menu">
+
+            <a href="/job-seeker-dashboard">
+                Job Seeker Dashboard
+            </a>
+
+            <a href="/recruiter-dashboard">
+                Recruiter Dashboard
+            </a>
+
+            <a href="/admin-dashboard">
+                Admin Dashboard
+            </a>
+
+        </div>
+
+    </div>
+
+    <a href="#talent">Find Talent</a>
+
+    <a href="#upload">Upload Jobs</a>
+
+    <a href="#community">Community</a>
+
+</nav>
 
         <div class="nav-actions">
             <button class="notification" aria-label="Notifications">
