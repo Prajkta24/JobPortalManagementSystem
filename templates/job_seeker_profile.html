@@ -1,0 +1,613 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Profile | JobEntry</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        :root {
+            --green: #00b887;
+            --dark-green: #009c72;
+            --light-green: #e8faf4;
+        }
+
+        body {
+            background: #f4f6f5;
+            color: #222;
+        }
+
+        .navbar {
+            height: 70px;
+            background: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 35px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .logo {
+            font-size: 27px;
+            font-weight: bold;
+            color: var(--green);
+        }
+
+        .navbar a {
+            text-decoration: none;
+            color: #444;
+            font-size: 14px;
+            margin-left: 20px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .page-heading {
+            margin-bottom: 25px;
+        }
+
+        .page-heading h1 {
+            font-size: 27px;
+            margin-bottom: 8px;
+        }
+
+        .page-heading p {
+            color: #777;
+            font-size: 14px;
+        }
+
+        .profile-card {
+            background: white;
+            border-radius: 13px;
+            padding: 30px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+            margin-bottom: 22px;
+        }
+
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 22px;
+            padding-bottom: 25px;
+            border-bottom: 1px solid #eee;
+            margin-bottom: 25px;
+        }
+
+        .avatar {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            background: var(--light-green);
+            color: var(--green);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 34px;
+            font-weight: bold;
+        }
+
+        .profile-header h2 {
+            font-size: 22px;
+            margin-bottom: 7px;
+        }
+
+        .profile-header p {
+            color: #777;
+            font-size: 14px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            margin-bottom: 22px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 5px;
+        }
+
+        .form-group.full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 9px;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #ddd;
+            border-radius: 7px;
+            outline: none;
+            font-size: 14px;
+            background: white;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: var(--green);
+        }
+
+        textarea {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        .skills-input {
+            margin-top: 10px;
+        }
+
+        .skills-note {
+            color: #999;
+            font-size: 12px;
+            margin-top: 7px;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .btn {
+            padding: 13px 22px;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .cancel-btn {
+            background: #f0f2f1;
+            color: #555;
+        }
+
+        .save-btn {
+            background: var(--green);
+            color: white;
+        }
+
+        .save-btn:hover {
+            background: var(--dark-green);
+        }
+
+        .footer {
+            text-align: center;
+            color: #999;
+            padding: 25px;
+            font-size: 12px;
+        }
+
+        @media (max-width: 650px) {
+            .navbar {
+                padding: 0 18px;
+            }
+
+            .navbar a {
+                margin-left: 10px;
+                font-size: 12px;
+            }
+
+            .container {
+                margin-top: 25px;
+            }
+
+            .profile-card {
+                padding: 20px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-group.full {
+                grid-column: auto;
+            }
+
+            .profile-header {
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+
+    <header class="navbar">
+
+        <div class="logo">JobEntry</div>
+
+        <div>
+            <a href="{{ url_for('job_seeker_dashboard') }}">
+                Dashboard
+            </a>
+
+            <a href="{{ url_for('home') }}">
+                Find Jobs
+            </a>
+        </div>
+
+    </header>
+
+
+    <main class="container">
+
+        <div class="page-heading">
+
+            <h1>My Profile</h1>
+
+            <p>
+                Manage your personal information and professional details.
+            </p>
+
+        </div>
+
+
+        <!-- PROFILE INFORMATION -->
+
+        <section class="profile-card">
+
+            <div class="profile-header">
+
+                <div class="avatar" id="avatar">
+                    U
+                </div>
+
+                <div>
+
+                    <h2 id="profileName">Your Name</h2>
+
+                    <p>Job Seeker</p>
+
+                </div>
+
+            </div>
+
+
+            <form id="profileForm">
+
+                <h3 class="section-title">
+                    Personal Information
+                </h3>
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+
+                        <label for="fullName">Full Name</label>
+
+                        <input
+                            type="text"
+                            id="fullName"
+                            placeholder="Enter your full name"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="email">Email Address</label>
+
+                        <input
+                            type="email"
+                            id="email"
+                            placeholder="Enter your email"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="phone">Phone Number</label>
+
+                        <input
+                            type="tel"
+                            id="phone"
+                            placeholder="Enter your phone number"
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="location">Location</label>
+
+                        <input
+                            type="text"
+                            id="location"
+                            placeholder="City, State"
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="experience">Experience</label>
+
+                        <select id="experience">
+
+                            <option value="">Select experience</option>
+                            <option>Fresher</option>
+                            <option>Less than 1 year</option>
+                            <option>1–2 years</option>
+                            <option>3–5 years</option>
+                            <option>5+ years</option>
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="education">Highest Education</label>
+
+                        <select id="education">
+
+                            <option value="">Select education</option>
+                            <option>High School</option>
+                            <option>Diploma</option>
+                            <option>Bachelor's Degree</option>
+                            <option>Master's Degree</option>
+                            <option>Other</option>
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="form-group full">
+
+                        <label for="headline">
+                            Professional Headline
+                        </label>
+
+                        <input
+                            type="text"
+                            id="headline"
+                            placeholder="Example: Frontend Developer"
+                        >
+
+                    </div>
+
+
+                    <div class="form-group full">
+
+                        <label for="about">
+                            About Me
+                        </label>
+
+                        <textarea
+                            id="about"
+                            placeholder="Write a short introduction about yourself..."
+                        ></textarea>
+
+                    </div>
+
+
+                    <div class="form-group full">
+
+                        <label for="skills">
+                            Skills
+                        </label>
+
+                        <input
+                            type="text"
+                            id="skills"
+                            class="skills-input"
+                            placeholder="Example: HTML, CSS, JavaScript, React, Python"
+                        >
+
+                        <p class="skills-note">
+                            Separate your skills using commas.
+                        </p>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="linkedin">LinkedIn Profile</label>
+
+                        <input
+                            type="url"
+                            id="linkedin"
+                            placeholder="https://linkedin.com/in/yourprofile"
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="github">GitHub Profile</label>
+
+                        <input
+                            type="url"
+                            id="github"
+                            placeholder="https://github.com/yourusername"
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <div class="form-actions">
+
+                    <button
+                        type="button"
+                        class="btn cancel-btn"
+                        id="cancelBtn"
+                    >
+                        Cancel
+                    </button>
+
+                    <button
+                        type="submit"
+                        class="btn save-btn"
+                    >
+                        Save Profile
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </main>
+
+
+    <footer class="footer">
+        © 2026 JobEntry. All rights reserved.
+    </footer>
+
+
+    <!-- JAVASCRIPT -->
+
+    <script>
+
+        const profileForm =
+            document.getElementById("profileForm");
+
+        const fields = [
+            "fullName",
+            "email",
+            "phone",
+            "location",
+            "experience",
+            "education",
+            "headline",
+            "about",
+            "skills",
+            "linkedin",
+            "github"
+        ];
+
+
+        // Load saved profile details
+
+        function loadProfile() {
+
+            const profile =
+                JSON.parse(localStorage.getItem("jobSeekerProfile")) || {};
+
+            fields.forEach(function(field) {
+
+                document.getElementById(field).value =
+                    profile[field] || "";
+
+            });
+
+            updateProfileHeader();
+
+        }
+
+
+        // Update profile name and avatar
+
+        function updateProfileHeader() {
+
+            const name =
+                document.getElementById("fullName").value.trim();
+
+            document.getElementById("profileName").textContent =
+                name || "Your Name";
+
+            document.getElementById("avatar").textContent =
+                name ? name.charAt(0).toUpperCase() : "U";
+
+        }
+
+
+        document.getElementById("fullName").addEventListener(
+            "input",
+            updateProfileHeader
+        );
+
+
+        // Save profile using browser localStorage
+
+        profileForm.addEventListener("submit", function(event) {
+
+            event.preventDefault();
+
+            const profile = {};
+
+            fields.forEach(function(field) {
+
+                profile[field] =
+                    document.getElementById(field).value.trim();
+
+            });
+
+            localStorage.setItem(
+                "jobSeekerProfile",
+                JSON.stringify(profile)
+            );
+
+            updateProfileHeader();
+
+            alert("Profile saved successfully!");
+
+        });
+
+
+        // Cancel changes and reload saved information
+
+        document.getElementById("cancelBtn").addEventListener(
+            "click",
+            function() {
+
+                loadProfile();
+
+            }
+        );
+
+
+        // Load profile when page opens
+
+        loadProfile();
+
+    </script>
+
+</body>
+</html>

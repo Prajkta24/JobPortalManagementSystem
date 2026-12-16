@@ -1,0 +1,577 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Applicants | JobEntry</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f5f7f8;
+            color: #202a32;
+        }
+
+        .navbar {
+            background: white;
+            padding: 18px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .logo {
+            color: #00a879;
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 22px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #374151;
+            font-size: 14px;
+        }
+
+        .nav-links a:hover {
+            color: #00a879;
+        }
+
+        .container {
+            max-width: 1250px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .page-header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .page-header p {
+            color: #718096;
+            font-size: 14px;
+        }
+
+        .back-btn {
+            background: #00b887;
+            color: white;
+            padding: 11px 18px;
+            border-radius: 7px;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+        }
+
+        .stat-card p {
+            color: #718096;
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        .stat-card h2 {
+            font-size: 27px;
+        }
+
+        .toolbar {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .toolbar input,
+        .toolbar select {
+            padding: 12px;
+            border: 1px solid #dce2e7;
+            border-radius: 7px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .toolbar input {
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .toolbar select {
+            min-width: 170px;
+            background: white;
+        }
+
+        .toolbar input:focus,
+        .toolbar select:focus {
+            border-color: #00b887;
+        }
+
+        .applicants-panel {
+            background: white;
+            border-radius: 10px;
+            padding: 22px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+        }
+
+        .panel-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .panel-heading h2 {
+            font-size: 19px;
+        }
+
+        .applicant-card {
+            border: 1px solid #e8edf0;
+            border-radius: 9px;
+            padding: 20px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .applicant-info {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex: 1;
+            min-width: 230px;
+        }
+
+        .avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #e1f7ef;
+            color: #009b70;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .applicant-info h3 {
+            font-size: 16px;
+            margin-bottom: 6px;
+        }
+
+        .applicant-info p {
+            color: #718096;
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .pending {
+            background: #fff4d6;
+            color: #a66b00;
+        }
+
+        .shortlisted {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .rejected {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .review {
+            background: #e0edff;
+            color: #2563a8;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .actions button {
+            border: none;
+            padding: 9px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .view-btn {
+            background: #edf2f7;
+            color: #374151;
+        }
+
+        .shortlist-btn {
+            background: #00b887;
+            color: white;
+        }
+
+        .reject-btn {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .actions button:hover {
+            opacity: 0.85;
+        }
+
+        .empty-message {
+            text-align: center;
+            color: #718096;
+            padding: 35px 10px;
+            display: none;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 25px;
+            color: #718096;
+            font-size: 13px;
+            margin-top: 30px;
+        }
+
+        @media (max-width: 850px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 550px) {
+            .stats {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .nav-links {
+                gap: 10px;
+            }
+
+            .applicant-card {
+                align-items: flex-start;
+            }
+
+            .actions {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <div class="logo">JobEntry</div>
+
+        <div class="nav-links">
+            <a href="{{ url_for('recruiter_dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('manage_jobs') }}">My Jobs</a>
+            <a href="{{ url_for('home') }}">Home</a>
+        </div>
+    </nav>
+
+    <main class="container">
+
+        <div class="page-header">
+            <div>
+                <h1>Applicants</h1>
+                <p>Review and manage candidates who applied for your jobs.</p>
+            </div>
+
+            <a href="{{ url_for('recruiter_dashboard') }}" class="back-btn">
+                Back to Dashboard
+            </a>
+        </div>
+
+        <section class="stats">
+            <div class="stat-card">
+                <p>Total Applicants</p>
+                <h2 id="totalCount">5</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Pending Review</p>
+                <h2 id="pendingCount">2</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Shortlisted</p>
+                <h2 id="shortlistedCount">2</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Rejected</p>
+                <h2 id="rejectedCount">1</h2>
+            </div>
+        </section>
+
+        <section class="toolbar">
+            <input
+                type="text"
+                id="searchInput"
+                placeholder="Search by applicant name or job title..."
+            >
+
+            <select id="statusFilter">
+                <option value="all">All Applications</option>
+                <option value="pending">Pending</option>
+                <option value="review">Under Review</option>
+                <option value="shortlisted">Shortlisted</option>
+                <option value="rejected">Rejected</option>
+            </select>
+        </section>
+
+        <section class="applicants-panel">
+            <div class="panel-heading">
+                <h2>All Applicants</h2>
+                <span id="resultCount">5 applicants</span>
+            </div>
+
+            <div id="applicantList">
+
+                <div class="applicant-card" data-name="rahul sharma" data-job="frontend developer" data-status="pending">
+                    <div class="applicant-info">
+                        <div class="avatar">RS</div>
+                        <div>
+                            <h3>Rahul Sharma</h3>
+                            <p>Frontend Developer</p>
+                            <p>rahul.sharma@example.com</p>
+                            <span class="status pending">Pending</span>
+                        </div>
+                    </div>
+                    <div class="actions">
+                        <button class="view-btn" onclick="viewApplicant('Rahul Sharma', 'Frontend Developer', 'rahul.sharma@example.com', 'Mumbai')">View</button>
+                        <button class="shortlist-btn" onclick="updateStatus(this, 'shortlisted')">Shortlist</button>
+                        <button class="reject-btn" onclick="updateStatus(this, 'rejected')">Reject</button>
+                    </div>
+                </div>
+
+                <div class="applicant-card" data-name="priya patil" data-job="python developer" data-status="shortlisted">
+                    <div class="applicant-info">
+                        <div class="avatar">PP</div>
+                        <div>
+                            <h3>Priya Patil</h3>
+                            <p>Python Developer</p>
+                            <p>priya.patil@example.com</p>
+                            <span class="status shortlisted">Shortlisted</span>
+                        </div>
+                    </div>
+                    <div class="actions">
+                        <button class="view-btn" onclick="viewApplicant('Priya Patil', 'Python Developer', 'priya.patil@example.com', 'Navi Mumbai')">View</button>
+                        <button class="shortlist-btn" onclick="updateStatus(this, 'shortlisted')">Shortlist</button>
+                        <button class="reject-btn" onclick="updateStatus(this, 'rejected')">Reject</button>
+                    </div>
+                </div>
+
+                <div class="applicant-card" data-name="amit verma" data-job="full stack developer" data-status="review">
+                    <div class="applicant-info">
+                        <div class="avatar">AV</div>
+                        <div>
+                            <h3>Amit Verma</h3>
+                            <p>Full Stack Developer</p>
+                            <p>amit.verma@example.com</p>
+                            <span class="status review">Under Review</span>
+                        </div>
+                    </div>
+                    <div class="actions">
+                        <button class="view-btn" onclick="viewApplicant('Amit Verma', 'Full Stack Developer', 'amit.verma@example.com', 'Thane')">View</button>
+                        <button class="shortlist-btn" onclick="updateStatus(this, 'shortlisted')">Shortlist</button>
+                        <button class="reject-btn" onclick="updateStatus(this, 'rejected')">Reject</button>
+                    </div>
+                </div>
+
+                <div class="applicant-card" data-name="neha desai" data-job="ui ux designer" data-status="rejected">
+                    <div class="applicant-info">
+                        <div class="avatar">ND</div>
+                        <div>
+                            <h3>Neha Desai</h3>
+                            <p>UI/UX Designer</p>
+                            <p>neha.desai@example.com</p>
+                            <span class="status rejected">Rejected</span>
+                        </div>
+                    </div>
+                    <div class="actions">
+                        <button class="view-btn" onclick="viewApplicant('Neha Desai', 'UI/UX Designer', 'neha.desai@example.com', 'Mumbai')">View</button>
+                        <button class="shortlist-btn" onclick="updateStatus(this, 'shortlisted')">Shortlist</button>
+                        <button class="reject-btn" onclick="updateStatus(this, 'rejected')">Reject</button>
+                    </div>
+                </div>
+
+                <div class="applicant-card" data-name="sneha kulkarni" data-job="web developer intern" data-status="pending">
+                    <div class="applicant-info">
+                        <div class="avatar">SK</div>
+                        <div>
+                            <h3>Sneha Kulkarni</h3>
+                            <p>Web Developer Intern</p>
+                            <p>sneha.kulkarni@example.com</p>
+                            <span class="status pending">Pending</span>
+                        </div>
+                    </div>
+                    <div class="actions">
+                        <button class="view-btn" onclick="viewApplicant('Sneha Kulkarni', 'Web Developer Intern', 'sneha.kulkarni@example.com', 'Navi Mumbai')">View</button>
+                        <button class="shortlist-btn" onclick="updateStatus(this, 'shortlisted')">Shortlist</button>
+                        <button class="reject-btn" onclick="updateStatus(this, 'rejected')">Reject</button>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="empty-message" id="emptyMessage">
+                No applicants found.
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="footer">
+        © 2026 JobEntry. All rights reserved.
+    </footer>
+
+    <script>
+        const searchInput = document.getElementById("searchInput");
+        const statusFilter = document.getElementById("statusFilter");
+        const applicantCards = document.querySelectorAll(".applicant-card");
+
+        function filterApplicants() {
+            const search = searchInput.value.toLowerCase();
+            const status = statusFilter.value;
+            let visible = 0;
+
+            applicantCards.forEach(card => {
+                const name = card.dataset.name;
+                const job = card.dataset.job;
+                const cardStatus = card.dataset.status;
+
+                const matchesSearch =
+                    name.includes(search) || job.includes(search);
+
+                const matchesStatus =
+                    status === "all" || cardStatus === status;
+
+                if (matchesSearch && matchesStatus) {
+                    card.style.display = "flex";
+                    visible++;
+                } else {
+                    card.style.display = "none";
+                }
+            });
+
+            document.getElementById("resultCount").textContent =
+                visible + (visible === 1 ? " applicant" : " applicants");
+
+            document.getElementById("emptyMessage").style.display =
+                visible === 0 ? "block" : "none";
+        }
+
+        searchInput.addEventListener("input", filterApplicants);
+        statusFilter.addEventListener("change", filterApplicants);
+
+        function updateCounts() {
+            let pending = 0;
+            let shortlisted = 0;
+            let rejected = 0;
+
+            applicantCards.forEach(card => {
+                const status = card.dataset.status;
+
+                if (status === "pending" || status === "review") {
+                    pending++;
+                } else if (status === "shortlisted") {
+                    shortlisted++;
+                } else if (status === "rejected") {
+                    rejected++;
+                }
+            });
+
+            document.getElementById("totalCount").textContent = applicantCards.length;
+            document.getElementById("pendingCount").textContent = pending;
+            document.getElementById("shortlistedCount").textContent = shortlisted;
+            document.getElementById("rejectedCount").textContent = rejected;
+        }
+
+        function updateStatus(button, newStatus) {
+            const card = button.closest(".applicant-card");
+            const statusLabel = card.querySelector(".status");
+
+            card.dataset.status = newStatus;
+
+            statusLabel.className = "status " + newStatus;
+
+            const labels = {
+                pending: "Pending",
+                review: "Under Review",
+                shortlisted: "Shortlisted",
+                rejected: "Rejected"
+            };
+
+            statusLabel.textContent = labels[newStatus];
+
+            updateCounts();
+            filterApplicants();
+        }
+
+        function viewApplicant(name, job, email, location) {
+            alert(
+                "Applicant Details\n\n" +
+                "Name: " + name + "\n" +
+                "Job: " + job + "\n" +
+                "Email: " + email + "\n" +
+                "Location: " + location
+            );
+        }
+
+        updateCounts();
+    </script>
+
+</body>
+</html>

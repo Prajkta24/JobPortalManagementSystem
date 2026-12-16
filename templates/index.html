@@ -1,0 +1,1362 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>JobEntry | Find Your Dream Job</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .hero-section {
+            display: grid;
+            grid-template-columns: minmax(0, 1.3fr) minmax(230px, 0.7fr);
+            align-items: center;
+            gap: 30px;
+            padding: 42px 35px;
+            margin-bottom: 28px;
+            background: linear-gradient(120deg, #e5f8f0, #f3fcf8);
+            border: 1px solid #d8f1e6;
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .hero-label {
+            display: inline-block;
+            color: #009d71;
+            background: #d2f3e5;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            margin-bottom: 17px;
+        }
+
+        .hero-content h1 {
+            font-size: clamp(28px, 3vw, 43px);
+            line-height: 1.2;
+            max-width: 570px;
+            margin: 0 0 16px;
+            color: #17221d;
+        }
+
+        .hero-content h1 span {
+            color: #00a878;
+        }
+
+        .hero-content > p {
+            color: #61716a;
+            font-size: 14px;
+            line-height: 1.8;
+            max-width: 520px;
+            margin: 0 0 24px;
+        }
+
+        .hero-search {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #fff;
+            padding: 7px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0, 100, 70, .07);
+        }
+
+        .hero-input-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+            min-width: 0;
+            padding: 0 10px;
+            border-right: 1px solid #e8eeee;
+        }
+
+        .hero-input-group > span {
+            color: #00a878;
+            font-size: 19px;
+        }
+
+        .hero-input-group input {
+            width: 100%;
+            min-width: 0;
+            padding: 12px 0;
+            border: 0;
+            outline: 0;
+            background: transparent;
+            font-size: 12px;
+        }
+
+        .hero-search button {
+            padding: 14px 17px;
+            background: #00b887;
+            color: #fff;
+            border: 0;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .hero-search button:hover {
+            background: #009d71;
+        }
+
+        .popular-searches {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            margin-top: 19px;
+            font-size: 11px;
+        }
+
+        .popular-searches strong {
+            color: #596b63;
+        }
+
+        .popular-searches a {
+            color: #009d71;
+            background: #fff;
+            border: 1px solid #d7eee4;
+            padding: 6px 9px;
+            border-radius: 5px;
+            text-decoration: none;
+        }
+
+        .popular-searches a:hover {
+            background: #00b887;
+            color: #fff;
+        }
+
+        .hero-visual {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .hero-illustration {
+            width: 100%;
+            max-width: 300px;
+            min-height: 240px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: #c9f0df;
+            border-radius: 25px;
+            padding: 25px;
+        }
+
+        .illustration-icon {
+            width: 105px;
+            height: 105px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #00b887;
+            border-radius: 25px;
+            font-size: 50px;
+            margin-bottom: 20px;
+            transform: rotate(-5deg);
+        }
+
+        .illustration-content {
+            text-align: center;
+        }
+
+        .illustration-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #00b887;
+            border-radius: 50%;
+            margin-bottom: 7px;
+        }
+
+        .illustration-content h3 {
+            font-size: 17px;
+            margin: 0 0 7px;
+        }
+
+        .illustration-content p {
+            color: #62746b;
+            font-size: 11px;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        .floating-card {
+            position: absolute;
+            right: -18px;
+            top: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 7px 20px rgba(0, 80, 50, .1);
+        }
+
+        .floating-card > span {
+            color: #00b887;
+            font-size: 22px;
+        }
+
+        .floating-card strong {
+            display: block;
+            font-size: 11px;
+        }
+
+        .floating-card p {
+            color: #7b8580;
+            font-size: 9px;
+            margin: 4px 0 0;
+        }
+
+        @media (max-width: 900px) {
+            .hero-section {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-visual {
+                display: none;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .hero-section {
+                padding: 25px 18px;
+            }
+
+            .hero-search {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .hero-input-group {
+                border-right: 0;
+                border-bottom: 1px solid #e8eeee;
+            }
+
+            .hero-search button {
+                width: 100%;
+            }
+        }
+
+        /* PAGE SCROLLING */
+        html {
+            height: auto;
+            min-height: 100%;
+            overflow-x: hidden;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            height: auto;
+            min-height: 100vh;
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+
+        .dashboard {
+            height: auto;
+            min-height: 0;
+            overflow: visible;
+        }
+
+        .jobs-section {
+            height: auto;
+            min-height: 0;
+            overflow: visible;
+        }
+
+        #jobs,
+        #categories,
+        #companies {
+            scroll-margin-top: 90px;
+        }
+
+        /* ================= SAVED JOBS SECTION ================= */
+
+        .saved-jobs-section {
+            padding: 45px 5%;
+            background: #f7fbf9;
+            scroll-margin-top: 90px;
+        }
+
+        .saved-jobs-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+
+        .saved-jobs-heading h2 {
+            margin: 0;
+            color: #17221d;
+            font-size: 25px;
+        }
+
+        .saved-jobs-heading p {
+            margin: 7px 0 0;
+            color: #718078;
+            font-size: 13px;
+        }
+
+        .saved-jobs-count {
+            color: #009d71;
+            background: #dff7ec;
+            padding: 8px 13px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .saved-jobs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 18px;
+        }
+
+        .saved-job-card {
+            padding: 20px;
+            background: #fff;
+            border: 1px solid #e5eee9;
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(20, 60, 40, .04);
+        }
+
+        .saved-job-card h3 {
+            margin: 12px 0 6px;
+            color: #17221d;
+            font-size: 16px;
+        }
+
+        .saved-job-card .saved-company {
+            margin: 0 0 13px;
+            color: #718078;
+            font-size: 13px;
+        }
+
+        .saved-job-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 15px;
+            color: #53645b;
+            font-size: 12px;
+        }
+
+        .saved-job-meta span {
+            padding: 6px 8px;
+            background: #f1f7f4;
+            border-radius: 5px;
+        }
+
+        .saved-job-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .saved-job-actions button {
+            flex: 1;
+            padding: 9px 10px;
+            border: 0;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .saved-view-btn {
+            color: #fff;
+            background: #00b887;
+        }
+
+        .saved-remove-btn {
+            color: #c0394b;
+            background: #fff0f1;
+        }
+
+        .saved-empty {
+            padding: 30px 20px;
+            text-align: center;
+            color: #718078;
+            background: #fff;
+            border: 1px dashed #cbded4;
+            border-radius: 12px;
+            font-size: 14px;
+        }
+
+        @media (max-width: 600px) {
+            .saved-jobs-section {
+                padding: 32px 18px;
+            }
+
+            .saved-jobs-heading {
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ================= NAVIGATION BAR ================= -->
+
+    <header class="navbar">
+
+        <a href="/" class="logo">
+            <span class="logo-icon">J</span>
+            <span>JobEntry</span>
+        </a>
+
+        <nav class="nav-links" id="navLinks">
+            <a href="/" class="active">Find Jobs</a>
+            <a href="#savedJobs">Saved Jobs</a>
+            <a href="#talent">Find Talent</a>
+            <a href="#upload">Upload Jobs</a>
+            <a href="#community">Community</a>
+        </nav>
+
+        <div class="nav-actions">
+            <button class="notification" aria-label="Notifications">
+                ♧
+            </button>
+
+            <!-- UPDATED LOGIN AND REGISTER LINKS -->
+           <a href="{{ url_for('login') }}" class="login-btn">Login</a>
+           <a href="{{ url_for('register') }}" class="register-btn">Register</a>
+        </div>
+
+        <button class="menu-toggle"
+                id="menuToggle"
+                aria-label="Toggle navigation"
+                aria-expanded="false">
+            ☰
+        </button>
+
+    </header>
+
+
+    <!-- ================= MAIN DASHBOARD ================= -->
+
+    <main class="dashboard">
+
+        <!-- LEFT FILTER SIDEBAR -->
+
+        <aside class="filter-sidebar">
+
+            <div class="filter-heading">
+                <h3>Filters</h3>
+                <button class="reset-btn" onclick="resetFilters()">
+                    Reset
+                </button>
+            </div>
+
+            <div class="filter-group">
+                <h4>Job Location</h4>
+                <input type="text" placeholder="Enter location">
+            </div>
+
+            <div class="filter-group">
+                <h4>Work Mode</h4>
+                <label><input type="checkbox"> On-site</label>
+                <label><input type="checkbox"> Remote</label>
+                <label><input type="checkbox"> Hybrid</label>
+            </div>
+
+            <div class="filter-group">
+                <h4>Job Type</h4>
+                <label><input type="checkbox"> Full-time</label>
+                <label><input type="checkbox"> Part-time</label>
+                <label><input type="checkbox"> Freelance</label>
+                <label><input type="checkbox"> Internship</label>
+                <label><input type="checkbox"> Contract</label>
+            </div>
+
+            <div class="filter-group">
+                <h4>Salary Range</h4>
+                <label><input type="checkbox"> ₹10,000 - ₹20,000</label>
+                <label><input type="checkbox"> ₹20,000 - ₹40,000</label>
+                <label><input type="checkbox"> ₹40,000 - ₹60,000</label>
+                <label><input type="checkbox"> ₹60,000+</label>
+            </div>
+
+            <div class="filter-group">
+                <h4>Job Function</h4>
+                <label><input type="checkbox"> Frontend Developer</label>
+                <label><input type="checkbox"> Backend Developer</label>
+                <label><input type="checkbox"> Full Stack Developer</label>
+                <label><input type="checkbox"> UI/UX Designer</label>
+                <label><input type="checkbox"> Data Analyst</label>
+            </div>
+
+        </aside>
+
+
+        <!-- MIDDLE JOB LISTINGS -->
+
+        <section class="jobs-section">
+
+            <!-- HERO SECTION -->
+
+            <section class="hero-section">
+
+                <div class="hero-content">
+
+                    <span class="hero-label">
+                        YOUR NEXT CAREER STARTS HERE
+                    </span>
+
+                    <h1>
+                        Find a Job That
+                        <span>Matches Your Ambition.</span>
+                    </h1>
+
+                    <p>
+                        Discover exciting career opportunities, connect with
+                        leading companies and take the next step in your career.
+                    </p>
+
+                    <!-- SEARCH BAR -->
+
+                    <div class="hero-search">
+
+                        <div class="hero-input-group">
+                            <span aria-hidden="true">⌕</span>
+                            <input
+                                type="text"
+                                id="jobSearch"
+                                placeholder="Job title, skills or company"
+                                aria-label="Search jobs, skills or companies"
+                            >
+                        </div>
+
+                        <div class="hero-input-group location-input">
+                            <span aria-hidden="true">📍</span>
+                            <input
+                                type="text"
+                                id="heroLocation"
+                                placeholder="Location"
+                                aria-label="Preferred job location"
+                            >
+                        </div>
+
+                        <button type="button" onclick="searchJobs()">
+                            Search Jobs →
+                        </button>
+
+                    </div>
+
+                    <!-- POPULAR SEARCHES -->
+
+                    <div class="popular-searches">
+
+                        <strong>Popular:</strong>
+
+                        <a href="#jobs" data-search="Frontend Developer">
+                            Frontend Developer
+                        </a>
+
+                        <a href="#jobs" data-search="Python Developer">
+                            Python Developer
+                        </a>
+
+                        <a href="#jobs" data-search="Intern">
+                            Internship
+                        </a>
+
+                    </div>
+
+                </div>
+
+                <!-- RIGHT SIDE ILLUSTRATION -->
+
+                <div class="hero-visual" aria-hidden="true">
+
+                    <div class="hero-illustration">
+
+                        <div class="illustration-icon">💼</div>
+
+                        <div class="illustration-content">
+                            <span class="illustration-dot"></span>
+                            <h3>Your Dream Job Awaits</h3>
+                            <p>Explore opportunities and grow your career.</p>
+                        </div>
+
+                        <div class="floating-card">
+                            <span>✦</span>
+                            <div>
+                                <strong>Career Growth</strong>
+                                <p>Make your next move</p>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- JOB LISTINGS HEADING -->
+
+            <div class="jobs-heading" id="jobs">
+                <h2>Latest Job Opportunities</h2>
+                <span>Featured opportunities</span>
+            </div>
+
+
+            <!-- ================= JOB CARDS ================= -->
+
+            <div class="job-grid" id="jobGrid">
+
+                <!-- JOB 1 -->
+
+                <article class="job-card">
+
+                    <div class="job-card-top">
+                        <div class="company-logo">G</div>
+                        <button class="save-btn"
+                                onclick="toggleSave(this)">♡</button>
+                    </div>
+
+                    <h3>Frontend Developer</h3>
+                    <p class="company-name">Google</p>
+
+                    <div class="job-tags">
+                        <span>Full-time</span>
+                        <span>On-site</span>
+                    </div>
+
+                    <div class="job-card-bottom">
+                        <div>
+                            <strong>₹35,000/month</strong>
+                            <p>Mumbai</p>
+                        </div>
+
+                        <button class="details-btn"
+                            onclick="showJob('Frontend Developer','Google','₹35,000/month','Mumbai','Build responsive user interfaces using modern frontend technologies.')">
+                            Details
+                        </button>
+                    </div>
+
+                </article>
+
+
+                <!-- JOB 2 -->
+
+                <article class="job-card">
+
+                    <div class="job-card-top">
+                        <div class="company-logo blue">M</div>
+                        <button class="save-btn"
+                                onclick="toggleSave(this)">♡</button>
+                    </div>
+
+                    <h3>Python Developer</h3>
+                    <p class="company-name">Microsoft</p>
+
+                    <div class="job-tags">
+                        <span>Full-time</span>
+                        <span>Hybrid</span>
+                    </div>
+
+                    <div class="job-card-bottom">
+                        <div>
+                            <strong>₹40,000/month</strong>
+                            <p>Navi Mumbai</p>
+                        </div>
+
+                        <button class="details-btn"
+                            onclick="showJob('Python Developer','Microsoft','₹40,000/month','Navi Mumbai','Develop backend applications and work with databases and APIs.')">
+                            Details
+                        </button>
+                    </div>
+
+                </article>
+
+
+                <!-- JOB 3 -->
+
+                <article class="job-card">
+
+                    <div class="job-card-top">
+                        <div class="company-logo orange">A</div>
+                        <button class="save-btn"
+                                onclick="toggleSave(this)">♡</button>
+                    </div>
+
+                    <h3>Full Stack Developer</h3>
+                    <p class="company-name">Amazon</p>
+
+                    <div class="job-tags">
+                        <span>Full-time</span>
+                        <span>Remote</span>
+                    </div>
+
+                    <div class="job-card-bottom">
+                        <div>
+                            <strong>₹45,000/month</strong>
+                            <p>Mumbai</p>
+                        </div>
+
+                        <button class="details-btn"
+                            onclick="showJob('Full Stack Developer','Amazon','₹45,000/month','Mumbai','Work on frontend and backend web application features.')">
+                            Details
+                        </button>
+                    </div>
+
+                </article>
+
+
+                <!-- JOB 4 -->
+
+                <article class="job-card">
+
+                    <div class="job-card-top">
+                        <div class="company-logo purple">T</div>
+                        <button class="save-btn"
+                                onclick="toggleSave(this)">♡</button>
+                    </div>
+
+                    <h3>UI/UX Designer</h3>
+                    <p class="company-name">TCS</p>
+
+                    <div class="job-tags">
+                        <span>Part-time</span>
+                        <span>On-site</span>
+                    </div>
+
+                    <div class="job-card-bottom">
+                        <div>
+                            <strong>₹20,000/month</strong>
+                            <p>Thane</p>
+                        </div>
+
+                        <button class="details-btn"
+                            onclick="showJob('UI/UX Designer','TCS','₹20,000/month','Thane','Create user-friendly interfaces and improve user experiences.')">
+                            Details
+                        </button>
+                    </div>
+
+                </article>
+
+
+                <!-- JOB 5 -->
+
+                <article class="job-card">
+
+                    <div class="job-card-top">
+                        <div class="company-logo green">I</div>
+                        <button class="save-btn"
+                                onclick="toggleSave(this)">♡</button>
+                    </div>
+
+                    <h3>Web Developer Intern</h3>
+                    <p class="company-name">Infosys</p>
+
+                    <div class="job-tags">
+                        <span>Internship</span>
+                        <span>Hybrid</span>
+                    </div>
+
+                    <div class="job-card-bottom">
+                        <div>
+                            <strong>₹12,000/month</strong>
+                            <p>Navi Mumbai</p>
+                        </div>
+
+                        <button class="details-btn"
+                            onclick="showJob('Web Developer Intern','Infosys','₹12,000/month','Navi Mumbai','Assist in building and maintaining web applications.')">
+                            Details
+                        </button>
+                    </div>
+
+                </article>
+
+
+                <!-- JOB 6 -->
+
+                <article class="job-card">
+
+                    <div class="job-card-top">
+                        <div class="company-logo dark">D</div>
+                        <button class="save-btn"
+                                onclick="toggleSave(this)">♡</button>
+                    </div>
+
+                    <h3>Backend Developer</h3>
+                    <p class="company-name">Deloitte</p>
+
+                    <div class="job-tags">
+                        <span>Full-time</span>
+                        <span>Remote</span>
+                    </div>
+
+                    <div class="job-card-bottom">
+                        <div>
+                            <strong>₹38,000/month</strong>
+                            <p>Mumbai</p>
+                        </div>
+
+                        <button class="details-btn"
+                            onclick="showJob('Backend Developer','Deloitte','₹38,000/month','Mumbai','Build server-side applications and database integrations.')">
+                            Details
+                        </button>
+                    </div>
+
+                </article>
+
+            </div>
+
+            <!-- ================= END JOB CARDS ================= -->
+
+        </section>
+
+
+        <!-- ================= RIGHT JOB DETAILS SIDEBAR ================= -->
+
+        <aside class="details-sidebar">
+
+            <div class="company-logo detail-logo" id="detailLogo">
+                G
+            </div>
+
+            <h2 id="detailTitle">Frontend Developer</h2>
+
+            <p class="company-name" id="detailCompany">
+                Google
+            </p>
+
+            <div class="detail-info">
+
+                <p>📍 Job Location</p>
+                <strong id="detailLocation">Mumbai</strong>
+
+                <p>💼 Job Type</p>
+                <strong>Full-time</strong>
+
+                <p>💰 Salary Range</p>
+                <strong id="detailSalary">₹35,000/month</strong>
+
+            </div>
+
+            <button class="apply-btn"
+                    onclick="alert('Application feature will be connected during backend development!')">
+                Apply Now →
+            </button>
+
+            <div class="description">
+                <h3>Description</h3>
+
+                <p id="detailDescription">
+                    Build responsive user interfaces using modern
+                    frontend technologies.
+                </p>
+            </div>
+
+            <div class="description">
+                <h3>Responsibilities</h3>
+
+                <ul>
+                    <li>Develop web application features.</li>
+                    <li>Write clean and maintainable code.</li>
+                    <li>Collaborate with team members.</li>
+                </ul>
+            </div>
+
+            <div class="description">
+                <h3>Requirements</h3>
+
+                <ul>
+                    <li>Knowledge of HTML and CSS.</li>
+                    <li>JavaScript fundamentals.</li>
+                    <li>Problem-solving skills.</li>
+                </ul>
+            </div>
+
+        </aside>
+
+    </main>
+
+
+    <!-- ================= SAVED JOBS ================= -->
+
+    <section class="saved-jobs-section" id="savedJobs">
+
+        <div class="saved-jobs-heading">
+
+            <div>
+                <h2>Your Saved Jobs</h2>
+                <p>Keep track of the opportunities you are interested in.</p>
+            </div>
+
+            <span class="saved-jobs-count" id="savedJobsCount">
+                0 saved
+            </span>
+
+        </div>
+
+        <div class="saved-jobs-grid" id="savedJobsGrid">
+
+            <div class="saved-empty">
+                You haven't saved any jobs yet. Click the heart on a job to save it here.
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= POPULAR JOB CATEGORIES ================= -->
+
+    <section class="categories-section" id="categories">
+
+        <div class="section-heading">
+
+            <div>
+                <span class="section-label">EXPLORE OPPORTUNITIES</span>
+                <h2>Popular Job Categories</h2>
+                <p>Explore career opportunities across different industries.</p>
+            </div>
+
+            <a href="#jobs" class="view-all-link">Explore Jobs →</a>
+
+        </div>
+
+        <div class="categories-grid">
+
+            <a href="#jobs" class="category-card">
+                <div class="category-icon">💻</div>
+                <h3>Frontend Development</h3>
+                <p>HTML, CSS, JavaScript, React</p>
+                <span>Explore Jobs →</span>
+            </a>
+
+            <a href="#jobs" class="category-card">
+                <div class="category-icon">⚙️</div>
+                <h3>Backend Development</h3>
+                <p>Python, Java, Node.js, APIs</p>
+                <span>Explore Jobs →</span>
+            </a>
+
+            <a href="#jobs" class="category-card">
+                <div class="category-icon">🚀</div>
+                <h3>Full Stack Development</h3>
+                <p>Frontend and Backend Technologies</p>
+                <span>Explore Jobs →</span>
+            </a>
+
+            <a href="#jobs" class="category-card">
+                <div class="category-icon">🎨</div>
+                <h3>UI/UX Design</h3>
+                <p>Figma, Wireframing, Prototyping</p>
+                <span>Explore Jobs →</span>
+            </a>
+
+            <a href="#jobs" class="category-card">
+                <div class="category-icon">📊</div>
+                <h3>Data Analytics</h3>
+                <p>SQL, Python, Power BI</p>
+                <span>Explore Jobs →</span>
+            </a>
+
+            <a href="#jobs" class="category-card">
+                <div class="category-icon">📢</div>
+                <h3>Digital Marketing</h3>
+                <p>SEO, Social Media, Content</p>
+                <span>Explore Jobs →</span>
+            </a>
+
+            <a href="#jobs" class="category-card">
+                <div class="category-icon">🔐</div>
+                <h3>Cybersecurity</h3>
+                <p>Network Security, Ethical Hacking</p>
+                <span>Explore Jobs →</span>
+            </a>
+
+            <a href="#jobs" class="category-card">
+                <div class="category-icon">☁️</div>
+                <h3>Cloud Computing</h3>
+                <p>AWS, Azure, DevOps</p>
+                <span>Explore Jobs →</span>
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= FEATURED COMPANIES ================= -->
+
+    <section class="companies-section" id="companies">
+
+        <div class="section-heading">
+
+            <div>
+                <span class="section-label">TOP EMPLOYERS</span>
+                <h2>Featured Companies</h2>
+                <p>Discover organizations where your next opportunity awaits.</p>
+            </div>
+
+            <a href="#jobs" class="view-all-link">View All Companies →</a>
+
+        </div>
+
+        <div class="companies-grid">
+
+            <div class="company-card">
+                <div class="featured-logo google-logo">G</div>
+                <h3>Google</h3>
+                <p>Technology & Innovation</p>
+                <span>Explore Jobs →</span>
+            </div>
+
+            <div class="company-card">
+                <div class="featured-logo microsoft-logo">M</div>
+                <h3>Microsoft</h3>
+                <p>Software & Cloud Computing</p>
+                <span>Explore Jobs →</span>
+            </div>
+
+            <div class="company-card">
+                <div class="featured-logo amazon-logo">a</div>
+                <h3>Amazon</h3>
+                <p>E-commerce & Technology</p>
+                <span>Explore Jobs →</span>
+            </div>
+
+            <div class="company-card">
+                <div class="featured-logo tcs-logo">T</div>
+                <h3>TCS</h3>
+                <p>IT Services & Consulting</p>
+                <span>Explore Jobs →</span>
+            </div>
+
+            <div class="company-card">
+                <div class="featured-logo infosys-logo">I</div>
+                <h3>Infosys</h3>
+                <p>Digital Services & Consulting</p>
+                <span>Explore Jobs →</span>
+            </div>
+
+            <div class="company-card">
+                <div class="featured-logo deloitte-logo">D</div>
+                <h3>Deloitte</h3>
+                <p>Consulting & Technology</p>
+                <span>Explore Jobs →</span>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= FOOTER ================= -->
+
+    
+<footer class="footer" id="footer">
+
+    <div class="footer-content">
+
+        <div class="footer-brand">
+            <h2>JobEntry</h2>
+            <p>
+                Connecting talented people with
+                meaningful career opportunities.
+            </p>
+        </div>
+
+        <div class="footer-links">
+            <h3>For Candidates</h3>
+            <a href="#jobs">Explore Jobs</a>
+            <a href="{{ url_for('register') }}">Create Account</a>
+            <a href="#savedJobs">Saved Jobs</a>
+        </div>
+
+        <div class="footer-links">
+            <h3>For Employers</h3>
+            <a href="#upload">Post a Job</a>
+            <a href="#talent">Find Talent</a>
+            <a href="{{ url_for('login') }}">Recruiter Login</a>
+        </div>
+
+        <div class="footer-links">
+            <h3>Company</h3>
+            <a href="#about">About Us</a>
+            <a href="#community">Community</a>
+            <a href="#footer">Contact Us</a>
+            <a href="{{ url_for('login') }}">Login</a>
+            <a href="{{ url_for('register') }}">Register</a>
+        </div>
+
+    </div>
+
+    <div class="footer-bottom">
+        <p>© 2026 JobEntry. All rights reserved.</p>
+    </div>
+
+</footer>
+
+
+<!-- ================= JAVASCRIPT ================= -->
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+<script>
+
+// Render saved jobs using the saved job titles and companies.
+function renderSavedJobs() {
+
+    const savedJobs =
+        JSON.parse(localStorage.getItem("savedJobs")) || [];
+
+    const savedGrid =
+        document.getElementById("savedJobsGrid");
+
+    const savedCount =
+        document.getElementById("savedJobsCount");
+
+    if (!savedGrid || !savedCount) return;
+
+    savedCount.textContent =
+        savedJobs.length + " saved";
+
+    savedGrid.innerHTML = "";
+
+    if (savedJobs.length === 0) {
+
+        const emptyMessage = document.createElement("div");
+
+        emptyMessage.className = "saved-empty";
+
+        emptyMessage.textContent =
+            "You haven't saved any jobs yet. Click the heart on a job to save it here.";
+
+        savedGrid.appendChild(emptyMessage);
+
+        return;
+    }
+
+    savedJobs.forEach(function (savedJob) {
+
+        const originalCard = Array.from(
+            document.querySelectorAll(".job-grid .job-card")
+        ).find(function (card) {
+
+            const title =
+                card.querySelector("h3")?.textContent.trim();
+
+            const company =
+                card.querySelector(".company-name")?.textContent.trim();
+
+            return title === savedJob.title &&
+                   company === savedJob.company;
+        });
+
+        if (!originalCard) return;
+
+        const title =
+            originalCard.querySelector("h3").textContent.trim();
+
+        const company =
+            originalCard.querySelector(".company-name").textContent.trim();
+
+        const salary =
+            originalCard.querySelector(
+                ".job-card-bottom strong"
+            )?.textContent.trim() || "";
+
+        const location =
+            originalCard.querySelector(
+                ".job-card-bottom p"
+            )?.textContent.trim() || "";
+
+        const tags = Array.from(
+            originalCard.querySelectorAll(".job-tags span")
+        ).map(function (tag) {
+            return tag.textContent.trim();
+        });
+
+        const card = document.createElement("article");
+
+        card.className = "saved-job-card";
+
+        const heading = document.createElement("h3");
+
+        heading.textContent = title;
+
+        const companyText = document.createElement("p");
+
+        companyText.className = "saved-company";
+
+        companyText.textContent = company;
+
+        const meta = document.createElement("div");
+
+        meta.className = "saved-job-meta";
+
+        [salary, location].concat(tags).forEach(function (item) {
+
+            const span = document.createElement("span");
+
+            span.textContent = item;
+
+            meta.appendChild(span);
+        });
+
+        const actions = document.createElement("div");
+
+        actions.className = "saved-job-actions";
+
+        // VIEW DETAILS BUTTON
+
+        const viewButton = document.createElement("button");
+
+        viewButton.className = "saved-view-btn";
+
+        viewButton.textContent = "View Details";
+
+        viewButton.addEventListener("click", function () {
+
+            const detailsButton =
+                originalCard.querySelector(".details-btn");
+
+            if (detailsButton) {
+                detailsButton.click();
+            }
+
+            document.getElementById("jobs").scrollIntoView({
+                behavior: "smooth"
+            });
+        });
+
+        // REMOVE BUTTON
+
+        const removeButton = document.createElement("button");
+
+        removeButton.className = "saved-remove-btn";
+
+        removeButton.textContent = "Remove";
+
+        removeButton.addEventListener("click", function () {
+
+            const updatedJobs =
+                JSON.parse(localStorage.getItem("savedJobs")) || [];
+
+            const index = updatedJobs.findIndex(function (job) {
+
+                return job.title === title &&
+                       job.company === company;
+            });
+
+            if (index !== -1) {
+                updatedJobs.splice(index, 1);
+            }
+
+            localStorage.setItem(
+                "savedJobs",
+                JSON.stringify(updatedJobs)
+            );
+
+            const saveButton =
+                originalCard.querySelector(".save-btn");
+
+            if (saveButton) {
+
+                saveButton.classList.remove("saved");
+
+                saveButton.innerHTML = "♡";
+            }
+
+            renderSavedJobs();
+        });
+
+        actions.appendChild(viewButton);
+
+        actions.appendChild(removeButton);
+
+        card.appendChild(heading);
+
+        card.appendChild(companyText);
+
+        card.appendChild(meta);
+
+        card.appendChild(actions);
+
+        savedGrid.appendChild(card);
+
+    });
+}
+
+
+// Initialize saved jobs section
+document.addEventListener("DOMContentLoaded", function () {
+
+    renderSavedJobs();
+
+    const jobGrid = document.getElementById("jobGrid");
+
+    if (jobGrid) {
+
+        jobGrid.addEventListener("click", function (event) {
+
+            if (event.target.closest(".save-btn")) {
+                renderSavedJobs();
+            }
+        });
+    }
+});
+
+
+// MOBILE NAVIGATION MENU
+
+const menuToggle =
+    document.getElementById("menuToggle");
+
+const navLinks =
+    document.getElementById("navLinks");
+
+if (menuToggle && navLinks) {
+
+    menuToggle.addEventListener("click", function () {
+
+        const isOpen = navLinks.classList.toggle("show");
+
+        menuToggle.setAttribute("aria-expanded", isOpen);
+
+        menuToggle.textContent = isOpen ? "✕" : "☰";
+    });
+
+    // Close mobile menu after clicking a navigation link
+
+    navLinks.querySelectorAll("a").forEach(function (link) {
+
+        link.addEventListener("click", function () {
+
+            navLinks.classList.remove("show");
+
+            menuToggle.setAttribute("aria-expanded", "false");
+
+            menuToggle.textContent = "☰";
+        });
+    });
+}
+
+</script>
+
+</body>
+</html>

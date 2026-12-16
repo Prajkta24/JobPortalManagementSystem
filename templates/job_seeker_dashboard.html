@@ -1,0 +1,925 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Job Seeker Dashboard | JobEntry</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6f5;
+            color: #222;
+        }
+
+        :root {
+            --green: #00b887;
+            --dark-green: #009c72;
+            --light-green: #e8faf4;
+            --white: #ffffff;
+            --grey: #777;
+        }
+
+        /* TOP NAVBAR */
+
+        .topbar {
+            height: 70px;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 35px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 27px;
+            font-weight: bold;
+            color: var(--green);
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .topbar-right a {
+            text-decoration: none;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .profile-circle {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: var(--light-green);
+            color: var(--green);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .menu-toggle {
+            display: none;
+            border: none;
+            background: none;
+            font-size: 25px;
+            cursor: pointer;
+        }
+
+        /* MAIN LAYOUT */
+
+        .dashboard-layout {
+            display: flex;
+            min-height: calc(100vh - 70px);
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 245px;
+            background: white;
+            padding: 28px 18px;
+            border-right: 1px solid #eee;
+            flex-shrink: 0;
+        }
+
+        .sidebar-title {
+            color: #999;
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            margin: 5px 12px 18px;
+        }
+
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 14px;
+            margin-bottom: 7px;
+            border-radius: 8px;
+            text-decoration: none;
+            color: #555;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: var(--light-green);
+            color: var(--green);
+            font-weight: bold;
+        }
+
+        .sidebar a span {
+            font-size: 18px;
+        }
+
+        .logout-link {
+            margin-top: 35px;
+            border-top: 1px solid #eee;
+            padding-top: 22px !important;
+        }
+
+        /* MAIN CONTENT */
+
+        .main-content {
+            flex: 1;
+            padding: 35px;
+            min-width: 0;
+        }
+
+        .welcome-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+            gap: 15px;
+        }
+
+        .welcome-section h1 {
+            font-size: 27px;
+            margin-bottom: 8px;
+        }
+
+        .welcome-section p {
+            color: var(--grey);
+            font-size: 14px;
+        }
+
+        .find-job-btn {
+            background: var(--green);
+            color: white;
+            padding: 13px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .find-job-btn:hover {
+            background: var(--dark-green);
+        }
+
+        /* STATISTICS */
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+        }
+
+        .stat-icon {
+            width: 43px;
+            height: 43px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            background: var(--light-green);
+            font-size: 21px;
+            margin-bottom: 16px;
+        }
+
+        .stat-card h2 {
+            font-size: 27px;
+            margin-bottom: 7px;
+        }
+
+        .stat-card p {
+            font-size: 13px;
+            color: var(--grey);
+        }
+
+        /* CONTENT GRID */
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1.7fr 1fr;
+            gap: 22px;
+            margin-bottom: 25px;
+        }
+
+        .panel {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 22px;
+        }
+
+        .panel-header h2 {
+            font-size: 18px;
+        }
+
+        .panel-header a {
+            text-decoration: none;
+            color: var(--green);
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        /* APPLICATIONS */
+
+        .application-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 17px 0;
+            border-bottom: 1px solid #eee;
+            gap: 12px;
+        }
+
+        .application-item:last-child {
+            border-bottom: none;
+        }
+
+        .company-logo {
+            width: 43px;
+            height: 43px;
+            border-radius: 9px;
+            background: var(--light-green);
+            color: var(--green);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .application-info {
+            flex: 1;
+        }
+
+        .application-info h3 {
+            font-size: 14px;
+            margin-bottom: 6px;
+        }
+
+        .application-info p {
+            color: var(--grey);
+            font-size: 12px;
+        }
+
+        .status {
+            padding: 7px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .pending {
+            background: #fff4dc;
+            color: #bd8110;
+        }
+
+        .review {
+            background: #e9f0ff;
+            color: #4169b2;
+        }
+
+        .shortlisted {
+            background: #e5f8ed;
+            color: #16864a;
+        }
+
+        /* PROFILE COMPLETION */
+
+        .profile-progress {
+            text-align: center;
+            padding: 10px 0 20px;
+        }
+
+        .progress-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: conic-gradient(
+                var(--green) 0% 75%,
+                #e8eeee 75% 100%
+            );
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 17px;
+        }
+
+        .progress-inner {
+            width: 96px;
+            height: 96px;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 23px;
+            font-weight: bold;
+        }
+
+        .profile-progress h3 {
+            font-size: 15px;
+            margin-bottom: 8px;
+        }
+
+        .profile-progress p {
+            font-size: 13px;
+            color: var(--grey);
+            line-height: 1.5;
+        }
+
+        .complete-profile-btn {
+            display: block;
+            text-align: center;
+            padding: 12px;
+            background: var(--light-green);
+            color: var(--green);
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        /* RECOMMENDED JOBS */
+
+        .recommended-jobs {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+
+        .job-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 17px 0;
+            border-bottom: 1px solid #eee;
+            gap: 15px;
+        }
+
+        .job-item:last-child {
+            border-bottom: none;
+        }
+
+        .job-info h3 {
+            font-size: 15px;
+            margin-bottom: 7px;
+        }
+
+        .job-info p {
+            color: var(--grey);
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
+        .job-tag {
+            display: inline-block;
+            padding: 5px 9px;
+            background: #f1f3f3;
+            border-radius: 5px;
+            font-size: 11px;
+            color: #555;
+            margin-right: 5px;
+        }
+
+        .view-job-btn {
+            padding: 10px 15px;
+            background: var(--green);
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        /* RESUME BUTTON */
+
+        .resume-manage-btn {
+            display: inline-block;
+            margin-top: 18px;
+            padding: 12px 18px;
+            background: var(--green);
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .resume-manage-btn:hover {
+            background: var(--dark-green);
+        }
+
+        /* FOOTER */
+
+        .dashboard-footer {
+            text-align: center;
+            padding: 20px;
+            color: #999;
+            font-size: 12px;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 1100px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .topbar {
+                padding: 0 18px;
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+
+            .sidebar {
+                position: fixed;
+                top: 70px;
+                left: -260px;
+                height: calc(100vh - 70px);
+                z-index: 90;
+                transition: 0.3s;
+                overflow-y: auto;
+            }
+
+            .sidebar.show {
+                left: 0;
+            }
+
+            .main-content {
+                padding: 25px 18px;
+                width: 100%;
+            }
+
+            .welcome-section {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+
+            .stat-card {
+                padding: 15px;
+            }
+
+            .stat-card h2 {
+                font-size: 23px;
+            }
+
+            .panel,
+            .recommended-jobs {
+                padding: 17px;
+            }
+
+            .application-item,
+            .job-item {
+                flex-wrap: wrap;
+            }
+
+            .topbar-right > a {
+                display: none;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <!-- TOP NAVBAR -->
+
+    <header class="topbar">
+
+        <div style="display:flex; align-items:center; gap:15px;">
+
+            <button class="menu-toggle" id="menuToggle"
+                aria-label="Toggle navigation"
+                aria-expanded="false">
+                ☰
+            </button>
+
+            <div class="logo">JobEntry</div>
+
+        </div>
+
+        <div class="topbar-right">
+
+            <a href="{{ url_for('home') }}">Find Jobs</a>
+
+            <a href="{{ url_for('home') }}#savedJobs">
+                Saved Jobs
+            </a>
+
+            <div class="profile-circle">U</div>
+
+        </div>
+
+    </header>
+
+
+    <div class="dashboard-layout">
+
+        <!-- SIDEBAR -->
+
+        <aside class="sidebar" id="sidebar">
+
+            <p class="sidebar-title">MAIN MENU</p>
+
+            <a href="#overview" class="active">
+                <span>▦</span> Dashboard
+            </a>
+
+            <a href="{{ url_for('job_seeker_profile') }}">
+                <span>👤</span> My Profile
+            </a>
+
+            <a href="{{ url_for('my_applications') }}">
+                <span>📄</span> My Applications
+            </a>
+
+            <a href="{{ url_for('home') }}#savedJobs">
+                <span>♡</span> Saved Jobs
+            </a>
+
+            <!-- CONNECTED TO MY RESUME PAGE -->
+
+            <a href="{{ url_for('my_resume') }}">
+                <span>📁</span> My Resume
+            </a>
+
+            <a href="{{ url_for('notifications') }}">
+                 <span>🔔</span> Notifications
+            </a>
+
+            <p class="sidebar-title" style="margin-top:35px;">
+                ACCOUNT
+            </p>
+
+            <a href="{{ url_for('home') }}">
+                <span>⌂</span> Back to Home
+            </a>
+
+            <a href="{{ url_for('login') }}" class="logout-link">
+                <span>↪</span> Logout
+            </a>
+
+        </aside>
+
+
+        <!-- MAIN CONTENT -->
+
+        <main class="main-content" id="overview">
+
+            <!-- WELCOME -->
+
+            <section class="welcome-section">
+
+                <div>
+                    <h1>Welcome back, Job Seeker! 👋</h1>
+
+                    <p>
+                        Here's what's happening with your job search today.
+                    </p>
+                </div>
+
+                <a href="{{ url_for('home') }}#jobs"
+                    class="find-job-btn">
+                    + Find Jobs
+                </a>
+
+            </section>
+
+
+            <!-- STATISTICS -->
+
+            <section class="stats-grid">
+
+                <div class="stat-card">
+                    <div class="stat-icon">📄</div>
+                    <h2>12</h2>
+                    <p>Total Applications</p>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">♡</div>
+                    <h2>08</h2>
+                    <p>Saved Jobs</p>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">👁</div>
+                    <h2>05</h2>
+                    <p>Profile Views</p>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">⭐</div>
+                    <h2>03</h2>
+                    <p>Shortlisted Jobs</p>
+                </div>
+
+            </section>
+
+
+            <!-- APPLICATIONS AND PROFILE -->
+
+            <section class="content-grid">
+
+                <div class="panel" id="applications">
+
+                    <div class="panel-header">
+                        <h2>Recent Applications</h2>
+                        <a href="{{ url_for('my_applications') }}">View All</a>
+                    </div>
+
+                    <div class="application-item">
+
+                        <div class="company-logo">G</div>
+
+                        <div class="application-info">
+                            <h3>Frontend Developer</h3>
+                            <p>Google · Mumbai</p>
+                        </div>
+
+                        <span class="status review">
+                            Under Review
+                        </span>
+
+                    </div>
+
+                    <div class="application-item">
+
+                        <div class="company-logo">M</div>
+
+                        <div class="application-info">
+                            <h3>Python Developer</h3>
+                            <p>Microsoft · Navi Mumbai</p>
+                        </div>
+
+                        <span class="status shortlisted">
+                            Shortlisted
+                        </span>
+
+                    </div>
+
+                    <div class="application-item">
+
+                        <div class="company-logo">A</div>
+
+                        <div class="application-info">
+                            <h3>Full Stack Developer</h3>
+                            <p>Amazon · Mumbai</p>
+                        </div>
+
+                        <span class="status pending">
+                            Pending
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- PROFILE COMPLETION -->
+
+                <div class="panel" id="profile">
+
+                    <div class="panel-header">
+                        <h2>Profile Completion</h2>
+                    </div>
+
+                    <div class="profile-progress">
+
+                        <div class="progress-circle">
+                            <div class="progress-inner">
+                                75%
+                            </div>
+                        </div>
+
+                        <h3>Your profile is almost complete!</h3>
+
+                        <p>
+                            Add your remaining details to improve
+                            your chances of getting hired.
+                        </p>
+
+                    </div>
+
+                    <a href="{{ url_for('job_seeker_profile') }}"
+                        class="complete-profile-btn">
+                        Complete Your Profile
+                    </a>
+
+                </div>
+
+            </section>
+
+
+            <!-- RECOMMENDED JOBS -->
+
+            <section class="recommended-jobs">
+
+                <div class="panel-header">
+                    <h2>Recommended Jobs</h2>
+
+                    <a href="{{ url_for('home') }}#jobs">
+                        Browse All Jobs
+                    </a>
+                </div>
+
+                <div class="job-item">
+
+                    <div class="job-info">
+                        <h3>Frontend Developer</h3>
+                        <p>Google · Mumbai · ₹35,000/month</p>
+
+                        <span class="job-tag">Full-time</span>
+                        <span class="job-tag">On-site</span>
+                    </div>
+
+                    <a href="{{ url_for('home') }}#jobs"
+                        class="view-job-btn">
+                        View Job
+                    </a>
+
+                </div>
+
+                <div class="job-item">
+
+                    <div class="job-info">
+                        <h3>Python Developer</h3>
+                        <p>Microsoft · Navi Mumbai · ₹40,000/month</p>
+
+                        <span class="job-tag">Full-time</span>
+                        <span class="job-tag">Hybrid</span>
+                    </div>
+
+                    <a href="{{ url_for('home') }}#jobs"
+                        class="view-job-btn">
+                        View Job
+                    </a>
+
+                </div>
+
+                <div class="job-item">
+
+                    <div class="job-info">
+                        <h3>Web Developer Intern</h3>
+                        <p>Infosys · Navi Mumbai · ₹12,000/month</p>
+
+                        <span class="job-tag">Internship</span>
+                        <span class="job-tag">Hybrid</span>
+                    </div>
+
+                    <a href="{{ url_for('home') }}#jobs"
+                        class="view-job-btn">
+                        View Job
+                    </a>
+
+                </div>
+
+            </section>
+
+
+            <!-- RESUME AND NOTIFICATIONS -->
+
+            <section class="content-grid">
+
+                <div class="panel" id="resume">
+
+                    <div class="panel-header">
+                        <h2>My Resume</h2>
+                    </div>
+
+                    <p style="color:#777; font-size:14px; line-height:1.7;">
+                        Upload and manage your resume to help recruiters
+                        understand your skills and experience.
+                    </p>
+
+                    <a href="{{ url_for('my_resume') }}"
+                        class="resume-manage-btn">
+                        Upload / Manage Resume
+                    </a>
+
+                </div>
+
+
+                <div class="panel" id="notifications">
+
+                    <div class="panel-header">
+                        <h2>Notifications</h2>
+                    </div>
+
+                    <p style="color:#777; font-size:14px; line-height:1.7;">
+                        Stay updated about application status,
+                        recruiter activity and job opportunities.
+                    </p>
+
+                    <p style="margin-top:15px; color:#999; font-size:13px;">
+                        Notification features will be added next.
+                    </p>
+
+                </div>
+
+            </section>
+
+
+            <footer class="dashboard-footer">
+                © 2026 JobEntry. All rights reserved.
+            </footer>
+
+        </main>
+
+    </div>
+
+
+    <!-- JAVASCRIPT -->
+
+    <script>
+
+        const menuToggle =
+            document.getElementById("menuToggle");
+
+        const sidebar =
+            document.getElementById("sidebar");
+
+        menuToggle.addEventListener("click", function() {
+
+            const isOpen = sidebar.classList.toggle("show");
+
+            menuToggle.setAttribute("aria-expanded", isOpen);
+
+            menuToggle.textContent = isOpen ? "✕" : "☰";
+
+        });
+
+
+        sidebar.querySelectorAll("a").forEach(function(link) {
+
+            link.addEventListener("click", function() {
+
+                sidebar.classList.remove("show");
+
+                menuToggle.setAttribute("aria-expanded", "false");
+
+                menuToggle.textContent = "☰";
+
+            });
+
+        });
+
+    </script>
+
+</body>
+
+</html>

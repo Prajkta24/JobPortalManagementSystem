@@ -1,0 +1,786 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Applications | JobEntry</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        :root {
+            --green: #00b887;
+            --dark-green: #009c72;
+            --light-green: #e8faf4;
+            --grey: #777;
+        }
+
+        body {
+            background: #f4f6f5;
+            color: #222;
+        }
+
+        /* NAVBAR */
+
+        .topbar {
+            height: 70px;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .logo {
+            font-size: 27px;
+            font-weight: bold;
+            color: var(--green);
+        }
+
+        .topbar a {
+            text-decoration: none;
+            color: #333;
+            font-size: 14px;
+            margin-left: 22px;
+        }
+
+        /* MAIN CONTAINER */
+
+        .container {
+            max-width: 1150px;
+            margin: 40px auto;
+            padding: 0 25px;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .page-header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .page-header p {
+            color: var(--grey);
+            font-size: 14px;
+        }
+
+        .find-jobs-btn {
+            background: var(--green);
+            color: white;
+            padding: 13px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .find-jobs-btn:hover {
+            background: var(--dark-green);
+        }
+
+        /* SUMMARY CARDS */
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+        }
+
+        .summary-card h2 {
+            font-size: 27px;
+            margin-bottom: 8px;
+        }
+
+        .summary-card p {
+            color: var(--grey);
+            font-size: 13px;
+        }
+
+        .summary-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--light-green);
+            font-size: 20px;
+            margin-bottom: 15px;
+        }
+
+        /* APPLICATIONS PANEL */
+
+        .applications-panel {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 22px;
+            gap: 15px;
+        }
+
+        .panel-header h2 {
+            font-size: 19px;
+        }
+
+        .application-count {
+            color: var(--grey);
+            font-size: 13px;
+        }
+
+        /* FILTER BUTTONS */
+
+        .filters {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .filter-btn {
+            padding: 9px 16px;
+            border: 1px solid #ddd;
+            background: white;
+            color: #555;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: 0.2s;
+        }
+
+        .filter-btn:hover,
+        .filter-btn.active {
+            background: var(--light-green);
+            color: var(--green);
+            border-color: var(--green);
+            font-weight: bold;
+        }
+
+        /* APPLICATION CARD */
+
+        .application-card {
+            border: 1px solid #eee;
+            border-radius: 10px;
+            padding: 22px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 18px;
+            transition: 0.2s;
+        }
+
+        .application-card:hover {
+            border-color: #b8eadb;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+        }
+
+        .application-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .company-logo {
+            width: 52px;
+            height: 52px;
+            border-radius: 10px;
+            background: var(--light-green);
+            color: var(--green);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .job-info h3 {
+            font-size: 16px;
+            margin-bottom: 7px;
+        }
+
+        .job-info p {
+            color: var(--grey);
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .job-meta {
+            margin-top: 8px;
+        }
+
+        .job-tag {
+            display: inline-block;
+            background: #f1f3f3;
+            color: #555;
+            padding: 5px 9px;
+            border-radius: 5px;
+            font-size: 11px;
+            margin-right: 5px;
+        }
+
+        /* STATUS */
+
+        .application-right {
+            display: flex;
+            align-items: flex-end;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .status {
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .pending {
+            background: #fff4dc;
+            color: #bd8110;
+        }
+
+        .review {
+            background: #e9f0ff;
+            color: #4169b2;
+        }
+
+        .shortlisted {
+            background: #e5f8ed;
+            color: #16864a;
+        }
+
+        .rejected {
+            background: #ffe8e8;
+            color: #d04444;
+        }
+
+        .applied-date {
+            color: #999;
+            font-size: 11px;
+        }
+
+        .view-btn {
+            display: inline-block;
+            padding: 9px 15px;
+            border: 1px solid var(--green);
+            color: var(--green);
+            text-decoration: none;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .view-btn:hover {
+            background: var(--light-green);
+        }
+
+        /* NO RESULTS */
+
+        .no-results {
+            display: none;
+            text-align: center;
+            padding: 40px 15px;
+            color: var(--grey);
+            font-size: 14px;
+        }
+
+        /* FOOTER */
+
+        .footer {
+            text-align: center;
+            padding: 25px;
+            color: #999;
+            font-size: 12px;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 900px) {
+            .summary-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .topbar {
+                padding: 0 18px;
+            }
+
+            .topbar a {
+                margin-left: 10px;
+                font-size: 12px;
+            }
+
+            .container {
+                margin: 25px auto;
+                padding: 0 15px;
+            }
+
+            .page-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .page-header h1 {
+                font-size: 24px;
+            }
+
+            .summary-grid {
+                gap: 10px;
+            }
+
+            .summary-card {
+                padding: 15px;
+            }
+
+            .applications-panel {
+                padding: 16px;
+            }
+
+            .application-card {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .application-right {
+                width: 100%;
+                align-items: flex-start;
+                flex-direction: row;
+                justify-content: space-between;
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+
+    <header class="topbar">
+
+        <div class="logo">JobEntry</div>
+
+        <div>
+            <a href="{{ url_for('job_seeker_dashboard') }}">
+                Dashboard
+            </a>
+
+            <a href="{{ url_for('home') }}">
+                Find Jobs
+            </a>
+        </div>
+
+    </header>
+
+
+    <main class="container">
+
+        <!-- PAGE HEADER -->
+
+        <section class="page-header">
+
+            <div>
+                <h1>My Applications</h1>
+
+                <p>
+                    Track and manage all your job applications in one place.
+                </p>
+            </div>
+
+            <a href="{{ url_for('home') }}#jobs"
+                class="find-jobs-btn">
+                + Find More Jobs
+            </a>
+
+        </section>
+
+
+        <!-- SUMMARY -->
+
+        <section class="summary-grid">
+
+            <div class="summary-card">
+                <div class="summary-icon">📄</div>
+                <h2>4</h2>
+                <p>Total Applications</p>
+            </div>
+
+            <div class="summary-card">
+                <div class="summary-icon">⏳</div>
+                <h2>1</h2>
+                <p>Pending</p>
+            </div>
+
+            <div class="summary-card">
+                <div class="summary-icon">👁</div>
+                <h2>1</h2>
+                <p>Under Review</p>
+            </div>
+
+            <div class="summary-card">
+                <div class="summary-icon">⭐</div>
+                <h2>1</h2>
+                <p>Shortlisted</p>
+            </div>
+
+        </section>
+
+
+        <!-- APPLICATIONS LIST -->
+
+        <section class="applications-panel">
+
+            <div class="panel-header">
+
+                <h2>All Applications</h2>
+
+                <span class="application-count" id="applicationCount">
+                    4 Applications
+                </span>
+
+            </div>
+
+
+            <!-- FILTERS -->
+
+            <div class="filters">
+
+                <button class="filter-btn active"
+                    data-filter="all">
+                    All Applications
+                </button>
+
+                <button class="filter-btn"
+                    data-filter="pending">
+                    Pending
+                </button>
+
+                <button class="filter-btn"
+                    data-filter="review">
+                    Under Review
+                </button>
+
+                <button class="filter-btn"
+                    data-filter="shortlisted">
+                    Shortlisted
+                </button>
+
+                <button class="filter-btn"
+                    data-filter="rejected">
+                    Rejected
+                </button>
+
+            </div>
+
+
+            <!-- APPLICATION 1 -->
+
+            <div class="application-card" data-status="review">
+
+                <div class="application-left">
+
+                    <div class="company-logo">G</div>
+
+                    <div class="job-info">
+
+                        <h3>Frontend Developer</h3>
+
+                        <p>
+                            Google · Mumbai
+                            <br>
+                            ₹35,000/month
+                        </p>
+
+                        <div class="job-meta">
+                            <span class="job-tag">Full-time</span>
+                            <span class="job-tag">On-site</span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="application-right">
+
+                    <span class="status review">
+                        Under Review
+                    </span>
+
+                    <span class="applied-date">
+                        Applied: 10 December 2026
+                    </span>
+
+                    <a href="{{ url_for('home') }}#jobs"
+                        class="view-btn">
+                        View Job
+                    </a>
+
+                </div>
+
+            </div>
+
+
+            <!-- APPLICATION 2 -->
+
+            <div class="application-card" data-status="shortlisted">
+
+                <div class="application-left">
+
+                    <div class="company-logo">M</div>
+
+                    <div class="job-info">
+
+                        <h3>Python Developer</h3>
+
+                        <p>
+                            Microsoft · Navi Mumbai
+                            <br>
+                            ₹40,000/month
+                        </p>
+
+                        <div class="job-meta">
+                            <span class="job-tag">Full-time</span>
+                            <span class="job-tag">Hybrid</span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="application-right">
+
+                    <span class="status shortlisted">
+                        Shortlisted
+                    </span>
+
+                    <span class="applied-date">
+                        Applied: 08 December 2026
+                    </span>
+
+                    <a href="{{ url_for('home') }}#jobs"
+                        class="view-btn">
+                        View Job
+                    </a>
+
+                </div>
+
+            </div>
+
+
+            <!-- APPLICATION 3 -->
+
+            <div class="application-card" data-status="pending">
+
+                <div class="application-left">
+
+                    <div class="company-logo">A</div>
+
+                    <div class="job-info">
+
+                        <h3>Full Stack Developer</h3>
+
+                        <p>
+                            Amazon · Mumbai
+                            <br>
+                            ₹45,000/month
+                        </p>
+
+                        <div class="job-meta">
+                            <span class="job-tag">Full-time</span>
+                            <span class="job-tag">Remote</span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="application-right">
+
+                    <span class="status pending">
+                        Pending
+                    </span>
+
+                    <span class="applied-date">
+                        Applied: 05 December 2026
+                    </span>
+
+                    <a href="{{ url_for('home') }}#jobs"
+                        class="view-btn">
+                        View Job
+                    </a>
+
+                </div>
+
+            </div>
+
+
+            <!-- APPLICATION 4 -->
+
+            <div class="application-card" data-status="rejected">
+
+                <div class="application-left">
+
+                    <div class="company-logo">T</div>
+
+                    <div class="job-info">
+
+                        <h3>UI/UX Designer</h3>
+
+                        <p>
+                            TCS · Thane
+                            <br>
+                            ₹20,000/month
+                        </p>
+
+                        <div class="job-meta">
+                            <span class="job-tag">Part-time</span>
+                            <span class="job-tag">On-site</span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="application-right">
+
+                    <span class="status rejected">
+                        Rejected
+                    </span>
+
+                    <span class="applied-date">
+                        Applied: 02 December 2026
+                    </span>
+
+                    <a href="{{ url_for('home') }}#jobs"
+                        class="view-btn">
+                        View Job
+                    </a>
+
+                </div>
+
+            </div>
+
+
+            <!-- NO RESULTS MESSAGE -->
+
+            <div class="no-results" id="noResults">
+                No applications found for this status.
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+
+    <footer class="footer">
+        © 2026 JobEntry. All rights reserved.
+    </footer>
+
+
+    <!-- JAVASCRIPT: FILTER APPLICATIONS -->
+
+    <script>
+
+        const filterButtons =
+            document.querySelectorAll(".filter-btn");
+
+        const applicationCards =
+            document.querySelectorAll(".application-card");
+
+        const noResults =
+            document.getElementById("noResults");
+
+        const applicationCount =
+            document.getElementById("applicationCount");
+
+
+        filterButtons.forEach(function(button) {
+
+            button.addEventListener("click", function() {
+
+                const selectedFilter = this.dataset.filter;
+
+                let visibleCount = 0;
+
+                filterButtons.forEach(function(btn) {
+                    btn.classList.remove("active");
+                });
+
+                this.classList.add("active");
+
+
+                applicationCards.forEach(function(card) {
+
+                    const status = card.dataset.status;
+
+                    if (
+                        selectedFilter === "all" ||
+                        selectedFilter === status
+                    ) {
+
+                        card.style.display = "flex";
+                        visibleCount++;
+
+                    } else {
+
+                        card.style.display = "none";
+
+                    }
+
+                });
+
+
+                applicationCount.textContent =
+                    visibleCount + " Applications";
+
+                noResults.style.display =
+                    visibleCount === 0 ? "block" : "none";
+
+            });
+
+        });
+
+    </script>
+
+</body>
+
+</html>

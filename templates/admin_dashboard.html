@@ -1,0 +1,665 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | JobEntry</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f5f7f7;
+            color: #222;
+        }
+
+        .topbar {
+            height: 70px;
+            background: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 35px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .logo {
+            color: #00b887;
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .topbar a {
+            text-decoration: none;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .admin-badge {
+            background: #e8faf5;
+            color: #009d73;
+            padding: 9px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .layout {
+            display: flex;
+            min-height: calc(100vh - 70px);
+        }
+
+        .sidebar {
+            width: 245px;
+            background: white;
+            padding: 28px 18px;
+            border-right: 1px solid #eee;
+            flex-shrink: 0;
+        }
+
+        .sidebar h3 {
+            font-size: 13px;
+            color: #999;
+            margin: 12px 12px 18px;
+            text-transform: uppercase;
+        }
+
+        .sidebar a {
+            display: block;
+            text-decoration: none;
+            color: #555;
+            padding: 13px 14px;
+            border-radius: 7px;
+            margin-bottom: 7px;
+            font-size: 14px;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #e8faf5;
+            color: #00a879;
+            font-weight: bold;
+        }
+
+        .main {
+            flex: 1;
+            padding: 35px;
+            min-width: 0;
+        }
+
+        .welcome {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 28px;
+        }
+
+        .welcome h1 {
+            font-size: 27px;
+            margin-bottom: 8px;
+        }
+
+        .welcome p {
+            color: #777;
+            font-size: 14px;
+        }
+
+        .date-label {
+            color: #888;
+            font-size: 13px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 22px;
+            border: 1px solid #eee;
+        }
+
+        .stat-icon {
+            width: 43px;
+            height: 43px;
+            border-radius: 10px;
+            background: #e8faf5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 21px;
+            margin-bottom: 17px;
+        }
+
+        .stat-card p {
+            color: #777;
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+
+        .stat-card h2 {
+            font-size: 28px;
+            margin-bottom: 7px;
+        }
+
+        .stat-card span {
+            font-size: 12px;
+            color: #00a879;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 22px;
+        }
+
+        .panel {
+            background: white;
+            padding: 23px;
+            border-radius: 10px;
+            border: 1px solid #eee;
+            margin-bottom: 22px;
+            min-width: 0;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .panel-header h2 {
+            font-size: 18px;
+        }
+
+        .panel-header a {
+            text-decoration: none;
+            color: #00a879;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: #e8faf5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .activity-info {
+            flex: 1;
+        }
+
+        .activity-info h4 {
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+
+        .activity-info p {
+            color: #888;
+            font-size: 11px;
+        }
+
+        .status {
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            white-space: nowrap;
+        }
+
+        .active-status {
+            background: #e8faf5;
+            color: #009d73;
+        }
+
+        .pending-status {
+            background: #fff4d6;
+            color: #a66b00;
+        }
+
+        .quick-links {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .quick-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-height: 78px;
+            padding: 14px;
+            border: 1px solid #e8eeee;
+            border-radius: 9px;
+            text-decoration: none;
+            color: #333;
+            font-size: 13px;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .quick-link:hover {
+            border-color: #00b887;
+            background: #f5fffc;
+            transform: translateY(-2px);
+        }
+
+        .quick-icon {
+            width: 40px;
+            height: 40px;
+            min-width: 40px;
+            border-radius: 9px;
+            background: #e8faf5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 19px;
+        }
+
+        .quick-link small {
+            display: block;
+            color: #888;
+            font-size: 11px;
+            font-weight: normal;
+            margin-top: 5px;
+        }
+
+        .overview-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+            font-size: 13px;
+        }
+
+        .overview-row:last-child {
+            border-bottom: none;
+        }
+
+        .overview-row span {
+            color: #777;
+        }
+
+        .overview-row strong {
+            color: #00a879;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 25px;
+            color: #888;
+            font-size: 12px;
+        }
+
+        @media (max-width: 1000px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 650px) {
+            .topbar {
+                padding: 0 15px;
+            }
+
+            .sidebar {
+                width: 65px;
+                padding: 20px 7px;
+            }
+
+            .sidebar h3 {
+                display: none;
+            }
+
+            .sidebar a {
+                font-size: 0;
+                text-align: center;
+                padding: 13px 5px;
+            }
+
+            .sidebar a span {
+                font-size: 19px;
+            }
+
+            .main {
+                padding: 20px 12px;
+            }
+
+            .stats {
+                gap: 10px;
+            }
+
+            .stat-card {
+                padding: 15px;
+            }
+
+            .stat-card h2 {
+                font-size: 23px;
+            }
+
+            .welcome h1 {
+                font-size: 22px;
+            }
+
+            .quick-links {
+                grid-template-columns: 1fr;
+            }
+
+            .panel {
+                padding: 17px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="topbar">
+    <div class="logo">JobEntry</div>
+
+    <div class="topbar-right">
+        <a href="{{ url_for('home') }}">Visit Website</a>
+        <span class="admin-badge">Administrator</span>
+    </div>
+</header>
+
+<div class="layout">
+
+    <aside class="sidebar">
+        <h3>Admin Menu</h3>
+
+        <a href="#overview" class="active"><span>📊</span> Overview</a>
+        <a href="{{ url_for('admin_users') }}"><span>👥</span> Users</a>
+        <a href="{{ url_for('admin_jobs') }}"><span>💼</span> Job Listings</a>
+        <a href="#activity"><span>🔔</span> Activity</a>
+        <a href="#quick-actions"><span>⚙️</span> Quick Actions</a>
+        <a href="{{ url_for('login') }}"><span>🚪</span> Logout</a>
+    </aside>
+
+    <main class="main" id="overview">
+
+        <div class="welcome">
+            <div>
+                <h1>Admin Dashboard</h1>
+                <p>Monitor and manage your JobEntry platform.</p>
+            </div>
+
+            <span class="date-label">Platform Overview</span>
+        </div>
+
+        <section class="stats">
+
+            <div class="stat-card">
+                <div class="stat-icon">👥</div>
+                <p>Total Registered Users</p>
+                <h2>1,250</h2>
+                <span>All platform users</span>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">💼</div>
+                <p>Total Job Listings</p>
+                <h2>320</h2>
+                <span>Posted by recruiters</span>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">📄</div>
+                <p>Total Applications</p>
+                <h2>2,840</h2>
+                <span>Candidate applications</span>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">⚠️</div>
+                <p>Reported Jobs</p>
+                <h2>8</h2>
+                <span>Require attention</span>
+            </div>
+
+        </section>
+
+        <div class="content-grid">
+
+            <div>
+
+                <section class="panel" id="users">
+                    <div class="panel-header">
+                        <h2>Recent Registered Users</h2>
+                        <a href="{{ url_for('admin_users') }}">View All</a>
+                    </div>
+
+                    <div class="activity-item">
+                        <div class="activity-icon">👤</div>
+                        <div class="activity-info">
+                            <h4>Rahul Sharma</h4>
+                            <p>Job Seeker · Registered recently</p>
+                        </div>
+                        <span class="status active-status">Active</span>
+                    </div>
+
+                    <div class="activity-item">
+                        <div class="activity-icon">🏢</div>
+                        <div class="activity-info">
+                            <h4>Priya Enterprises</h4>
+                            <p>Recruiter · Registered recently</p>
+                        </div>
+                        <span class="status active-status">Active</span>
+                    </div>
+
+                    <div class="activity-item">
+                        <div class="activity-icon">👤</div>
+                        <div class="activity-info">
+                            <h4>Amit Verma</h4>
+                            <p>Job Seeker · Registered recently</p>
+                        </div>
+                        <span class="status active-status">Active</span>
+                    </div>
+
+                    <div class="activity-item">
+                        <div class="activity-icon">🏢</div>
+                        <div class="activity-info">
+                            <h4>Tech Solutions</h4>
+                            <p>Recruiter · Registered recently</p>
+                        </div>
+                        <span class="status pending-status">Pending</span>
+                    </div>
+                </section>
+
+                <section class="panel" id="jobs">
+                    <div class="panel-header">
+                        <h2>Recent Job Listings</h2>
+                        <a href="{{ url_for('admin_jobs') }}">View All</a>
+                    </div>
+
+                    <div class="activity-item">
+                        <div class="activity-icon">💼</div>
+                        <div class="activity-info">
+                            <h4>Frontend Developer</h4>
+                            <p>Google · Mumbai</p>
+                        </div>
+                        <span class="status active-status">Active</span>
+                    </div>
+
+                    <div class="activity-item">
+                        <div class="activity-icon">💼</div>
+                        <div class="activity-info">
+                            <h4>Python Developer</h4>
+                            <p>Microsoft · Navi Mumbai</p>
+                        </div>
+                        <span class="status active-status">Active</span>
+                    </div>
+
+                    <div class="activity-item">
+                        <div class="activity-icon">💼</div>
+                        <div class="activity-info">
+                            <h4>Full Stack Developer</h4>
+                            <p>Amazon · Mumbai</p>
+                        </div>
+                        <span class="status pending-status">Under Review</span>
+                    </div>
+                </section>
+
+            </div>
+
+            <div>
+
+                <section class="panel">
+                    <div class="panel-header">
+                        <h2>Platform Overview</h2>
+                    </div>
+
+                    <div class="overview-row">
+                        <span>Job Seekers</span>
+                        <strong>980</strong>
+                    </div>
+
+                    <div class="overview-row">
+                        <span>Recruiters</span>
+                        <strong>270</strong>
+                    </div>
+
+                    <div class="overview-row">
+                        <span>Active Jobs</span>
+                        <strong>280</strong>
+                    </div>
+
+                    <div class="overview-row">
+                        <span>Pending Job Reviews</span>
+                        <strong>12</strong>
+                    </div>
+
+                    <div class="overview-row">
+                        <span>Reported Jobs</span>
+                        <strong>8</strong>
+                    </div>
+                </section>
+
+                <section class="panel" id="activity">
+                    <div class="panel-header">
+                        <h2>Recent Activity</h2>
+                    </div>
+
+                    <div class="activity-item">
+                        <div class="activity-icon">👤</div>
+                        <div class="activity-info">
+                            <h4>New user registered</h4>
+                            <p>A new job seeker joined.</p>
+                        </div>
+                    </div>
+
+                    <div class="activity-item">
+                        <div class="activity-icon">💼</div>
+                        <div class="activity-info">
+                            <h4>New job posted</h4>
+                            <p>A recruiter added a listing.</p>
+                        </div>
+                    </div>
+
+                    <div class="activity-item">
+                        <div class="activity-icon">⚠️</div>
+                        <div class="activity-info">
+                            <h4>Job reported</h4>
+                            <p>A job listing needs review.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="panel" id="quick-actions">
+
+                    <div class="panel-header">
+                        <h2>Quick Actions</h2>
+                    </div>
+
+                    <div class="quick-links">
+
+                        <a href="{{ url_for('admin_users') }}" class="quick-link">
+                            <span class="quick-icon">👥</span>
+                            <span>
+                                Manage Users
+                                <small>View registered users</small>
+                            </span>
+                        </a>
+
+                        <a href="{{ url_for('admin_jobs') }}" class="quick-link">
+                            <span class="quick-icon">💼</span>
+                            <span>
+                                Manage Jobs
+                                <small>Review job listings</small>
+                            </span>
+                        </a>
+
+                        <a href="{{ url_for('admin_reported_jobs') }}" class="quick-link">
+                            <span class="quick-icon">⚠️</span>
+                            <span>
+                                Reported Jobs
+                                <small>Check reported listings</small>
+                            </span>
+                        </a>
+
+                        <a href="{{ url_for('home') }}" class="quick-link">
+                            <span class="quick-icon">🌐</span>
+                            <span>
+                                Visit Website
+                                <small>Open JobEntry homepage</small>
+                            </span>
+                        </a>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+        </div>
+
+        <footer class="footer">
+            © 2026 JobEntry. All rights reserved.
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>

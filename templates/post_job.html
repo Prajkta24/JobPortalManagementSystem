@@ -1,0 +1,436 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Post a Job | JobEntry</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f5f7f7;
+            color: #222;
+        }
+
+        .navbar {
+            height: 70px;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 7%;
+            border-bottom: 1px solid #eee;
+        }
+
+        .logo {
+            color: #00b887;
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        .navbar a {
+            color: #333;
+            text-decoration: none;
+            font-size: 14px;
+            margin-left: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .page-heading {
+            margin-bottom: 25px;
+        }
+
+        .page-heading h1 {
+            font-size: 27px;
+            margin-bottom: 8px;
+        }
+
+        .page-heading p {
+            color: #777;
+            font-size: 14px;
+        }
+
+        .form-card {
+            background: white;
+            border: 1px solid #eee;
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 25px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+            margin-bottom: 22px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: bold;
+            color: #444;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 13px;
+            outline: none;
+            background: white;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #00b887;
+        }
+
+        textarea {
+            min-height: 130px;
+            resize: vertical;
+        }
+
+        .hint {
+            color: #999;
+            font-size: 11px;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .btn {
+            padding: 12px 22px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .cancel-btn {
+            background: #eee;
+            color: #444;
+        }
+
+        .submit-btn {
+            background: #00b887;
+            color: white;
+        }
+
+        .submit-btn:hover {
+            background: #009d73;
+        }
+
+        @media(max-width: 650px) {
+            .navbar {
+                padding: 0 15px;
+            }
+
+            .container {
+                padding: 0 12px;
+            }
+
+            .form-card {
+                padding: 20px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .full {
+                grid-column: auto;
+            }
+
+            .form-actions {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <div class="logo">JobEntry</div>
+
+    <div>
+        <a href="{{ url_for('recruiter_dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('home') }}">Home</a>
+    </div>
+</nav>
+
+<div class="container">
+
+    <div class="page-heading">
+        <h1>Post a New Job</h1>
+        <p>Provide job details to attract the right candidates.</p>
+    </div>
+
+    <form id="jobForm">
+
+        <section class="form-card">
+            <h2 class="section-title">Basic Job Information</h2>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="jobTitle">Job Title *</label>
+                    <input type="text" id="jobTitle"
+                           placeholder="e.g. Frontend Developer" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="companyName">Company Name *</label>
+                    <input type="text" id="companyName"
+                           placeholder="Enter company name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="category">Job Category *</label>
+                    <select id="category" required>
+                        <option value="">Select Category</option>
+                        <option>Information Technology</option>
+                        <option>Web Development</option>
+                        <option>Software / Programming</option>
+                        <option>Design</option>
+                        <option>Marketing</option>
+                        <option>Data Science</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="employmentType">Employment Type *</label>
+                    <select id="employmentType" required>
+                        <option value="">Select Type</option>
+                        <option>Full-time</option>
+                        <option>Part-time</option>
+                        <option>Internship</option>
+                        <option>Contract</option>
+                        <option>Freelance</option>
+                    </select>
+                </div>
+
+            </div>
+        </section>
+
+        <section class="form-card">
+            <h2 class="section-title">Job Description</h2>
+
+            <div class="form-grid">
+
+                <div class="form-group full">
+                    <label for="description">Job Description *</label>
+                    <textarea id="description"
+                              placeholder="Describe the role and responsibilities..."
+                              required></textarea>
+                </div>
+
+                <div class="form-group full">
+                    <label for="requirements">Requirements *</label>
+                    <textarea id="requirements"
+                              placeholder="Mention qualifications and experience required..."
+                              required></textarea>
+                </div>
+
+                <div class="form-group full">
+                    <label for="skills">Required Skills *</label>
+                    <input type="text" id="skills"
+                           placeholder="React, JavaScript, HTML, CSS" required>
+                    <span class="hint">Separate skills using commas.</span>
+                </div>
+
+            </div>
+        </section>
+
+        <section class="form-card">
+            <h2 class="section-title">Experience and Salary</h2>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="experience">Experience Level *</label>
+                    <select id="experience" required>
+                        <option value="">Select Experience</option>
+                        <option>Fresher</option>
+                        <option>0-1 Years</option>
+                        <option>1-3 Years</option>
+                        <option>3-5 Years</option>
+                        <option>5+ Years</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="salaryType">Salary Period *</label>
+                    <select id="salaryType" required>
+                        <option value="">Select Period</option>
+                        <option>Per Month</option>
+                        <option>Per Year</option>
+                        <option>Fixed Stipend</option>
+                        <option>Unpaid</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="minSalary">Minimum Salary / Stipend (₹)</label>
+                    <input type="number" id="minSalary"
+                           min="0" placeholder="e.g. 15000">
+                </div>
+
+                <div class="form-group">
+                    <label for="maxSalary">Maximum Salary / Stipend (₹)</label>
+                    <input type="number" id="maxSalary"
+                           min="0" placeholder="e.g. 30000">
+                </div>
+
+            </div>
+        </section>
+
+        <section class="form-card">
+            <h2 class="section-title">Location and Application Details</h2>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="location">Job Location *</label>
+                    <input type="text" id="location"
+                           placeholder="e.g. Navi Mumbai" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="workMode">Work Mode *</label>
+                    <select id="workMode" required>
+                        <option value="">Select Work Mode</option>
+                        <option>On-site</option>
+                        <option>Remote</option>
+                        <option>Hybrid</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="vacancies">Number of Vacancies *</label>
+                    <input type="number" id="vacancies"
+                           min="1" value="1" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="deadline">Application Deadline *</label>
+                    <input type="date" id="deadline" required>
+                </div>
+
+                <div class="form-group full">
+                    <label for="applicationEmail">Application Contact Email *</label>
+                    <input type="email" id="applicationEmail"
+                           placeholder="hr@company.com" required>
+                </div>
+
+            </div>
+        </section>
+
+        <div class="form-actions">
+            <button type="reset" class="btn cancel-btn">Clear Form</button>
+            <button type="submit" class="btn submit-btn">Post Job</button>
+        </div>
+
+    </form>
+
+</div>
+
+<script>
+    const jobForm = document.getElementById("jobForm");
+    const deadline = document.getElementById("deadline");
+
+    // Prevent selecting a past application deadline.
+    const today = new Date();
+    const localToday = new Date(
+        today.getTime() - today.getTimezoneOffset() * 60000
+    ).toISOString().split("T")[0];
+
+    deadline.min = localToday;
+
+    jobForm.addEventListener("submit", function(event) {
+        event.preventDefault();
+
+        const minSalary = document.getElementById("minSalary").value;
+        const maxSalary = document.getElementById("maxSalary").value;
+
+        if (minSalary && maxSalary &&
+            Number(maxSalary) < Number(minSalary)) {
+            alert("Maximum salary cannot be less than minimum salary.");
+            return;
+        }
+
+        const job = {
+            id: Date.now(),
+            jobTitle: document.getElementById("jobTitle").value.trim(),
+            companyName: document.getElementById("companyName").value.trim(),
+            category: document.getElementById("category").value,
+            employmentType: document.getElementById("employmentType").value,
+            description: document.getElementById("description").value.trim(),
+            requirements: document.getElementById("requirements").value.trim(),
+            skills: document.getElementById("skills").value.trim(),
+            experience: document.getElementById("experience").value,
+            salaryType: document.getElementById("salaryType").value,
+            minSalary: minSalary,
+            maxSalary: maxSalary,
+            location: document.getElementById("location").value.trim(),
+            workMode: document.getElementById("workMode").value,
+            vacancies: document.getElementById("vacancies").value,
+            deadline: document.getElementById("deadline").value,
+            applicationEmail: document.getElementById("applicationEmail").value.trim(),
+            status: "Active",
+            postedAt: new Date().toISOString()
+        };
+
+        let jobs = JSON.parse(localStorage.getItem("recruiterJobs") || "[]");
+        jobs.push(job);
+
+        try {
+            localStorage.setItem("recruiterJobs", JSON.stringify(jobs));
+            alert("Job posted successfully! It has been saved in your browser.");
+            jobForm.reset();
+        } catch (error) {
+            alert("Unable to save the job. Your browser storage may be full.");
+        }
+    });
+</script>
+
+</body>
+</html>

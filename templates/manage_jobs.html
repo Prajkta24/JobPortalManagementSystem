@@ -1,0 +1,500 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Jobs | JobEntry</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f5f7f7;
+            color: #222;
+        }
+
+        .topbar {
+            height: 70px;
+            background: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 35px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .logo {
+            color: #00b887;
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        .topbar a {
+            color: #333;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .main {
+            max-width: 1200px;
+            margin: 35px auto;
+            padding: 0 25px;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .page-header h1 {
+            font-size: 27px;
+            margin-bottom: 8px;
+        }
+
+        .page-header p {
+            color: #777;
+            font-size: 14px;
+        }
+
+        .primary-btn {
+            background: #00b887;
+            color: white;
+            padding: 12px 19px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .primary-btn:hover {
+            background: #009d73;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .summary-card {
+            background: white;
+            border: 1px solid #eee;
+            border-radius: 10px;
+            padding: 22px;
+        }
+
+        .summary-card p {
+            color: #777;
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        .summary-card h2 {
+            font-size: 27px;
+        }
+
+        .jobs-panel {
+            background: white;
+            border: 1px solid #eee;
+            border-radius: 10px;
+            padding: 23px;
+        }
+
+        .jobs-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+
+        .jobs-header h2 {
+            font-size: 19px;
+        }
+
+        .search-box {
+            padding: 10px 13px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            width: 240px;
+            outline: none;
+            font-size: 13px;
+        }
+
+        .search-box:focus {
+            border-color: #00b887;
+        }
+
+        .job-card {
+            border: 1px solid #eee;
+            border-radius: 9px;
+            padding: 20px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .job-card:last-child {
+            margin-bottom: 0;
+        }
+
+        .job-info {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .job-info h3 {
+            font-size: 16px;
+            margin-bottom: 9px;
+        }
+
+        .job-info p {
+            color: #777;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        .job-status {
+            display: inline-block;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .active {
+            color: #009d73;
+            background: #e8faf5;
+        }
+
+        .closed {
+            color: #b45309;
+            background: #fff4df;
+        }
+
+        .job-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            padding: 8px 12px;
+            border-radius: 5px;
+            font-size: 12px;
+            cursor: pointer;
+            background: white;
+        }
+
+        .edit-btn {
+            border: 1px solid #00b887;
+            color: #009d73;
+        }
+
+        .edit-btn:hover {
+            background: #e8faf5;
+        }
+
+        .status-btn {
+            border: 1px solid #d6a34a;
+            color: #a16b13;
+        }
+
+        .status-btn:hover {
+            background: #fff4df;
+        }
+
+        .delete-btn {
+            border: 1px solid #e4aaaa;
+            color: #d64545;
+        }
+
+        .delete-btn:hover {
+            background: #fff0f0;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 55px 15px;
+            color: #888;
+        }
+
+        .empty-state h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .empty-state a {
+            display: inline-block;
+            margin-top: 18px;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 22px;
+            color: #009d73;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        @media (max-width: 650px) {
+            .topbar {
+                padding: 0 16px;
+            }
+
+            .main {
+                padding: 0 14px;
+                margin: 25px auto;
+            }
+
+            .summary {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
+            .jobs-panel {
+                padding: 15px;
+            }
+
+            .search-box {
+                width: 100%;
+            }
+
+            .jobs-header {
+                align-items: stretch;
+            }
+
+            .job-card {
+                padding: 15px;
+            }
+
+            .job-actions {
+                width: 100%;
+            }
+
+            .action-btn {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="topbar">
+    <div class="logo">JobEntry</div>
+    <a href="{{ url_for('recruiter_dashboard') }}">← Back to Dashboard</a>
+</header>
+
+<main class="main">
+
+    <div class="page-header">
+        <div>
+            <h1>Manage Jobs</h1>
+            <p>View, edit and manage all your job postings.</p>
+        </div>
+
+        <a href="{{ url_for('post_job') }}" class="primary-btn">
+            + Post a New Job
+        </a>
+    </div>
+
+    <section class="summary">
+        <div class="summary-card">
+            <p>Total Jobs</p>
+            <h2 id="totalJobs">0</h2>
+        </div>
+
+        <div class="summary-card">
+            <p>Active Jobs</p>
+            <h2 id="activeJobs">0</h2>
+        </div>
+
+        <div class="summary-card">
+            <p>Closed Jobs</p>
+            <h2 id="closedJobs">0</h2>
+        </div>
+    </section>
+
+    <section class="jobs-panel">
+
+        <div class="jobs-header">
+            <h2>Your Job Listings</h2>
+
+            <input
+                type="text"
+                id="searchJobs"
+                class="search-box"
+                placeholder="Search job title or location..."
+                oninput="renderJobs()"
+            >
+        </div>
+
+        <div id="jobsContainer"></div>
+
+    </section>
+
+    <a href="{{ url_for('recruiter_dashboard') }}" class="back-link">
+        ← Back to Recruiter Dashboard
+    </a>
+
+</main>
+
+<script>
+    let jobs = JSON.parse(localStorage.getItem("recruiterJobs")) || [];
+
+    function saveJobs() {
+        localStorage.setItem("recruiterJobs", JSON.stringify(jobs));
+    }
+
+    function renderJobs() {
+        const container = document.getElementById("jobsContainer");
+        const search = document.getElementById("searchJobs").value.toLowerCase();
+
+        const activeCount = jobs.filter(job => job.status !== "Closed").length;
+        const closedCount = jobs.length - activeCount;
+
+        document.getElementById("totalJobs").textContent = jobs.length;
+        document.getElementById("activeJobs").textContent = activeCount;
+        document.getElementById("closedJobs").textContent = closedCount;
+
+        container.innerHTML = "";
+
+        const filteredJobs = jobs
+            .map((job, index) => ({ job, index }))
+            .filter(({ job }) =>
+                (job.title || "").toLowerCase().includes(search) ||
+                (job.location || "").toLowerCase().includes(search)
+            );
+
+        if (filteredJobs.length === 0) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    <h3>${jobs.length === 0 ? "No Jobs Posted Yet" : "No Matching Jobs Found"}</h3>
+                    <p>${jobs.length === 0
+                        ? "Start by posting your first job listing."
+                        : "Try searching with another keyword."}</p>
+                    ${jobs.length === 0
+                        ? `<a href="{{ url_for('post_job') }}" class="primary-btn">Post a Job</a>`
+                        : ""}
+                </div>
+            `;
+            return;
+        }
+
+        filteredJobs.forEach(({ job, index }) => {
+            const isClosed = job.status === "Closed";
+
+            const card = document.createElement("div");
+            card.className = "job-card";
+
+            const info = document.createElement("div");
+            info.className = "job-info";
+
+            const title = document.createElement("h3");
+            title.textContent = job.title || "Untitled Job";
+
+            const details = document.createElement("p");
+            details.textContent =
+                (job.company || "Company not specified") + " · " +
+                (job.location || "Location not specified") + " · " +
+                (job.employmentType || "Employment type not specified");
+
+            const status = document.createElement("span");
+            status.className = "job-status " + (isClosed ? "closed" : "active");
+            status.textContent = isClosed ? "Closed" : "Active";
+
+            info.append(title, details, status);
+
+            const actions = document.createElement("div");
+            actions.className = "job-actions";
+
+            const editButton = document.createElement("button");
+            editButton.className = "action-btn edit-btn";
+            editButton.textContent = "Edit";
+            editButton.onclick = () => editJob(index);
+
+            const statusButton = document.createElement("button");
+            statusButton.className = "action-btn status-btn";
+            statusButton.textContent = isClosed ? "Reopen" : "Close Job";
+            statusButton.onclick = () => toggleStatus(index);
+
+            const deleteButton = document.createElement("button");
+            deleteButton.className = "action-btn delete-btn";
+            deleteButton.textContent = "Delete";
+            deleteButton.onclick = () => deleteJob(index);
+
+            actions.append(editButton, statusButton, deleteButton);
+            card.append(info, actions);
+            container.appendChild(card);
+        });
+    }
+
+    function editJob(index) {
+        const job = jobs[index];
+
+        const newTitle = prompt("Enter job title:", job.title || "");
+
+        if (newTitle === null) return;
+
+        if (!newTitle.trim()) {
+            alert("Job title cannot be empty.");
+            return;
+        }
+
+        const newLocation = prompt("Enter job location:", job.location || "");
+
+        if (newLocation === null) return;
+
+        jobs[index].title = newTitle.trim();
+        jobs[index].location = newLocation.trim();
+
+        saveJobs();
+        renderJobs();
+
+        alert("Job updated successfully!");
+    }
+
+    function toggleStatus(index) {
+        jobs[index].status =
+            jobs[index].status === "Closed" ? "Active" : "Closed";
+
+        saveJobs();
+        renderJobs();
+    }
+
+    function deleteJob(index) {
+        if (!confirm("Are you sure you want to delete this job?")) {
+            return;
+        }
+
+        jobs.splice(index, 1);
+
+        saveJobs();
+        renderJobs();
+
+        alert("Job deleted successfully!");
+    }
+
+    renderJobs();
+</script>
+
+</body>
+</html>

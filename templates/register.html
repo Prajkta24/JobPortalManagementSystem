@@ -1,0 +1,309 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | JobEntry</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        body {
+            min-height: 100vh;
+            margin: 0;
+            background: #f4f8f6;
+            font-family: Arial, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .auth-container {
+            width: 100%;
+            max-width: 430px;
+            background: white;
+            padding: 38px;
+            border-radius: 16px;
+            box-shadow: 0 8px 35px rgba(0, 60, 40, 0.08);
+            box-sizing: border-box;
+        }
+
+        .auth-logo {
+            text-align: center;
+            font-size: 27px;
+            font-weight: bold;
+            color: #00a878;
+            margin-bottom: 25px;
+        }
+
+        .auth-logo span {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            margin-right: 7px;
+            background: #00b887;
+            color: white;
+            border-radius: 9px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #17221d;
+            font-size: 26px;
+            margin-bottom: 8px;
+        }
+
+        .auth-subtitle {
+            text-align: center;
+            color: #77847e;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 17px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #26352e;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #dce7e1;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .form-group input:focus {
+            border-color: #00b887;
+        }
+
+        .terms {
+            display: flex;
+            align-items: flex-start;
+            gap: 9px;
+            color: #77847e;
+            font-size: 12px;
+            margin: 5px 0 18px;
+            line-height: 1.5;
+        }
+
+        .terms input {
+            margin-top: 2px;
+            accent-color: #00b887;
+        }
+
+        .terms a {
+            color: #00a878;
+            text-decoration: none;
+        }
+
+        .register-submit {
+            width: 100%;
+            padding: 14px;
+            background: #00b887;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .register-submit:hover {
+            background: #009d71;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #929d97;
+            font-size: 12px;
+            margin: 23px 0;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: #e5ebe7;
+        }
+
+        .google-btn {
+            width: 100%;
+            padding: 12px;
+            background: white;
+            border: 1px solid #dce5df;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            font-size: 14px;
+            font-weight: bold;
+            color: #34423a;
+            cursor: pointer;
+        }
+
+        .google-icon {
+            font-size: 19px;
+            font-weight: bold;
+            color: #4285F4;
+        }
+
+        .auth-switch {
+            text-align: center;
+            color: #77847e;
+            font-size: 13px;
+            margin-top: 23px;
+        }
+
+        .auth-switch a,
+        .back-home {
+            color: #00a878;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .back-home {
+            display: block;
+            text-align: center;
+            margin-top: 18px;
+            color: #77847e;
+            font-size: 13px;
+            font-weight: normal;
+        }
+
+        @media (max-width: 480px) {
+            .auth-container {
+                padding: 27px 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="auth-container">
+
+        <div class="auth-logo">
+            <span>J</span> JobEntry
+        </div>
+
+        <h1>Create Account</h1>
+
+        <p class="auth-subtitle">
+            Join JobEntry and find your next opportunity.
+        </p>
+
+        <form id="registerForm">
+
+            <div class="form-group">
+                <label for="fullName">Full Name</label>
+                <input
+                    type="text"
+                    id="fullName"
+                    placeholder="Enter your full name"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input
+                    type="email"
+                    id="email"
+                    placeholder="Enter your email"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Create a password"
+                    minlength="8"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="confirmPassword">Confirm Password</label>
+                <input
+                    type="password"
+                    id="confirmPassword"
+                    placeholder="Confirm your password"
+                    minlength="8"
+                    required
+                >
+            </div>
+
+            <label class="terms">
+                <input type="checkbox" id="terms" required>
+                <span>
+                    I agree to the
+                    <a href="#">Terms and Conditions</a>.
+                </span>
+            </label>
+
+            <button type="submit" class="register-submit">
+                Create Account
+            </button>
+
+        </form>
+
+        <div class="divider">OR</div>
+
+        <button type="button" class="google-btn"
+                onclick="alert('Google sign-up will be connected during authentication setup.')">
+            <span class="google-icon">G</span>
+            Sign up with Google
+        </button>
+
+        <p class="auth-switch">
+            Already have an account?
+            <a href="/login">Login</a>
+        </p>
+
+        <a href="/" class="back-home">
+            ← Back to Home
+        </a>
+
+    </div>
+
+    <script>
+        document.getElementById("registerForm").addEventListener("submit", function(event) {
+            event.preventDefault();
+
+            const password = document.getElementById("password").value;
+            const confirmPassword = document.getElementById("confirmPassword").value;
+
+            if (password !== confirmPassword) {
+                alert("Passwords do not match!");
+                return;
+            }
+
+            alert("Registration will be connected during backend development.");
+        });
+    </script>
+
+</body>
+</html>

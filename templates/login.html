@@ -1,0 +1,253 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | JobEntry</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        body {
+            min-height: 100vh;
+            margin: 0;
+            background: #f4f8f6;
+            font-family: Arial, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .auth-container {
+            width: 100%;
+            max-width: 430px;
+            background: white;
+            padding: 38px;
+            border-radius: 16px;
+            box-shadow: 0 8px 35px rgba(0, 60, 40, 0.08);
+            box-sizing: border-box;
+        }
+
+        .auth-logo {
+            text-align: center;
+            font-size: 27px;
+            font-weight: bold;
+            color: #00a878;
+            margin-bottom: 25px;
+        }
+
+        .auth-logo span {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            margin-right: 7px;
+            background: #00b887;
+            color: white;
+            border-radius: 9px;
+        }
+
+        .auth-container h1 {
+            text-align: center;
+            color: #17221d;
+            font-size: 26px;
+            margin-bottom: 8px;
+        }
+
+        .auth-subtitle {
+            text-align: center;
+            color: #77847e;
+            font-size: 14px;
+            margin-bottom: 28px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #26352e;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #dce7e1;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .form-group input:focus {
+            border-color: #00b887;
+        }
+
+        .login-submit {
+            width: 100%;
+            padding: 14px;
+            background: #00b887;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 5px;
+        }
+
+        .login-submit:hover {
+            background: #009d71;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #929d97;
+            font-size: 12px;
+            margin: 23px 0;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: #e5ebe7;
+        }
+
+        .google-btn {
+            width: 100%;
+            padding: 12px;
+            background: white;
+            border: 1px solid #dce5df;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            font-size: 14px;
+            font-weight: bold;
+            color: #34423a;
+            cursor: pointer;
+        }
+
+        .google-btn:hover {
+            background: #f8fbf9;
+        }
+
+        .google-icon {
+            font-size: 19px;
+            font-weight: bold;
+            color: #4285F4;
+        }
+
+        .auth-switch {
+            text-align: center;
+            color: #77847e;
+            font-size: 13px;
+            margin-top: 25px;
+        }
+
+        .auth-switch a {
+            color: #00a878;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .back-home {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #77847e;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        @media (max-width: 480px) {
+            .auth-container {
+                padding: 27px 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="auth-container">
+
+        <div class="auth-logo">
+            <span>J</span> JobEntry
+        </div>
+
+        <h1>Welcome Back!</h1>
+        <p class="auth-subtitle">
+            Login to continue your job search.
+        </p>
+
+        <form id="loginForm">
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input
+                    type="email"
+                    id="email"
+                    placeholder="Enter your email"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Enter your password"
+                    required
+                >
+            </div>
+
+            <button type="submit" class="login-submit">
+                Login
+            </button>
+
+        </form>
+
+        <div class="divider">OR</div>
+
+        <button type="button" class="google-btn"
+                onclick="alert('Google sign-in will be connected during authentication setup.')">
+            <span class="google-icon">G</span>
+            Continue with Google
+        </button>
+
+        <p class="auth-switch">
+            Don't have an account?
+            <a href="/register">Sign Up</a>
+        </p>
+
+        <a href="/" class="back-home">
+            ← Back to Home
+        </a>
+
+    </div>
+
+    <script>
+        document.getElementById("loginForm").addEventListener("submit", function(event) {
+            event.preventDefault();
+            alert("Login authentication will be connected during backend development.");
+        });
+    </script>
+
+</body>
+</html>
