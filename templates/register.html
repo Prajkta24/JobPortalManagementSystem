@@ -78,7 +78,8 @@
             margin-bottom: 8px;
         }
 
-        .form-group input {
+        .form-group input,
+        .form-group select {
             width: 100%;
             padding: 13px;
             border: 1px solid #dce7e1;
@@ -88,7 +89,8 @@
             outline: none;
         }
 
-        .form-group input:focus {
+        .form-group input:focus,
+        .form-group select:focus {
             border-color: #00b887;
         }
 
@@ -225,6 +227,26 @@
             </div>
 
             <div class="form-group">
+                <label for="role">Register As</label>
+                <select
+                    id="role"
+                    required
+                >
+                    <option value="job_seeker">Job Seeker</option>
+                    <option value="recruiter">Recruiter</option>
+                </select>
+            </div>
+
+            <div class="form-group" id="companyNameGroup" style="display:none;">
+                <label for="companyName">Company Name</label>
+                <input
+                    type="text"
+                    id="companyName"
+                    placeholder="Enter your company name"
+                >
+            </div>
+
+            <div class="form-group">
                 <label for="email">Email Address</label>
                 <input
                     type="email"
@@ -289,19 +311,67 @@
 
     </div>
 
+    {% include "_jobentry_api_config.html" %}
+    <script src="{{ url_for('static', filename='js/api.js') }}"></script>
+
     <script>
-        document.getElementById("registerForm").addEventListener("submit", function(event) {
-            event.preventDefault();
+        document.addEventListener("DOMContentLoaded", function() {
 
-            const password = document.getElementById("password").value;
-            const confirmPassword = document.getElementById("confirmPassword").value;
+            const form = document.getElementById("registerForm");
+            const submitButton = form.querySelector("[type='submit']");
+            const roleSelect = document.getElementById("role");
+            const companyGroup = document.getElementById("companyNameGroup");
+            const companyInput = document.getElementById("companyName");
 
-            if (password !== confirmPassword) {
-                alert("Passwords do not match!");
-                return;
+            function syncRoleFields() {
+                const isRecruiter = roleSelect.value === "recruiter";
+                companyGroup.style.display = isRecruiter ? "block" : "none";
+                companyInput.required = isRecruiter;
             }
 
-            alert("Registration will be connected during backend development.");
+            roleSelect.addEventListener("change", syncRoleFields);
+            syncRoleFields();
+
+            form.addEventListener("submit", async function(event) {
+
+                event.preventDefault();
+                JobEntryUI.clearMessage(form);
+
+                const password = document.getElementById("password").value;
+                const confirmPassword = document.getElementById("confirmPassword").value;
+
+                if (password !== confirmPassword) {
+                    JobEntryUI.showMessage(form, "Passwords do not match!", "error");
+                    return;
+                }
+
+                const payload = {
+                    full_name: document.getElementById("fullName").value.trim(),
+                    email: document.getElementById("email").value.trim(),
+                    password: password,
+                    confirm_password: confirmPassword,
+                    role: roleSelect.value
+                };
+
+                if (roleSelect.value === "recruiter") {
+                    payload.company_name = companyInput.value.trim();
+                }
+
+                JobEntryUI.setLoading(submitButton, true, "Creating account...");
+
+                try {
+                    const user = await JobEntryAuth.register(payload);
+                    const next = JobEntryUI.getSafeNext();
+                    window.location.href = next || JobEntryAuth.dashboardFor(user);
+                } catch (error) {
+                    JobEntryUI.showMessage(
+                        form,
+                        JobEntryAPI.getErrorMessage(error),
+                        "error"
+                    );
+                    JobEntryUI.setLoading(submitButton, false);
+                }
+            });
         });
     </script>
 

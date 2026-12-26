@@ -1,7 +1,122 @@
 
+import os
+import re
+from urllib.parse import urlparse
+
 from flask import Flask, render_template
 
+
+DEFAULT_JOBENTRY_API_BASE = 'http://127.0.0.1:8000/api'
+_API_PATH_RE = re.compile(r'^/[A-Za-z0-9._~/-]+$')
+_LOCAL_API_HOSTS = {'localhost', '::1', '0:0:0:0:0:0:0:1', '0.0.0.0'}
+
+
+def _is_local_api_host(host):
+    return (
+        host in _LOCAL_API_HOSTS
+        or host.endswith('.localhost')
+        or host.startswith('127.')
+    )
+
+
+def _is_safe_relative_api_base(value):
+    if (
+        value.startswith('//')
+        or '\\' in value
+        or any(ch.isspace() or ord(ch) < 32 for ch in value)
+        or not _API_PATH_RE.match(value)
+    ):
+        return False
+
+    return all(
+        segment not in ('', '.', '..')
+        for segment in value.split('/')[1:]
+    )
+
+
+def _resolve_jobentry_api_base():
+    env_mode = os.getenv('JOBENTRY_ENV', 'development').strip().lower()
+    if env_mode not in ('development', 'production'):
+        raise RuntimeError(
+            "JOBENTRY_ENV must be either 'development' or 'production'."
+        )
+
+    is_production = env_mode == 'production'
+    raw_base = os.getenv('JOBENTRY_API_BASE')
+
+    if not raw_base or not raw_base.strip():
+        if is_production:
+            raise RuntimeError(
+                'JOBENTRY_API_BASE must be explicitly set in production.'
+            )
+        return env_mode, DEFAULT_JOBENTRY_API_BASE
+
+    api_base = raw_base.strip().rstrip('/')
+    if not api_base:
+        raise RuntimeError('JOBENTRY_API_BASE must be a valid URL or path.')
+
+    if api_base.startswith('/'):
+        if not _is_safe_relative_api_base(api_base):
+            raise RuntimeError(
+                'JOBENTRY_API_BASE must be a safe root-relative path such as /api.'
+            )
+        return env_mode, api_base
+
+    parsed = urlparse(api_base)
+    try:
+        parsed.port
+    except ValueError:
+        raise RuntimeError('JOBENTRY_API_BASE must be a valid URL.')
+
+    scheme = parsed.scheme.lower()
+    host = (parsed.hostname or '').lower()
+    invalid_url = (
+        scheme not in ('http', 'https')
+        or not host
+        or any(ch.isspace() for ch in api_base)
+        or not all(ch.isalnum() or ch in '.-:' for ch in host)
+        or bool(parsed.username)
+        or bool(parsed.password)
+        or bool(parsed.params)
+        or bool(parsed.query)
+        or bool(parsed.fragment)
+        or (parsed.path and not _is_safe_relative_api_base(parsed.path))
+    )
+    if invalid_url:
+        raise RuntimeError('JOBENTRY_API_BASE must be a valid URL.')
+
+    if is_production:
+        if scheme != 'https':
+            raise RuntimeError(
+                'JOBENTRY_API_BASE must use https:// in production.'
+            )
+        if _is_local_api_host(host):
+            raise RuntimeError(
+                'JOBENTRY_API_BASE must not point to localhost in production.'
+            )
+        if host.endswith('.invalid'):
+            raise RuntimeError(
+                'JOBENTRY_API_BASE must not use a placeholder host in production.'
+            )
+
+    return env_mode, api_base
+
+
+JOBENTRY_ENV, JOBENTRY_API_BASE = _resolve_jobentry_api_base()
+
 app = Flask(__name__)
+app.config['JOBENTRY_ENV'] = JOBENTRY_ENV
+app.config['JOBENTRY_API_BASE'] = JOBENTRY_API_BASE
+
+
+@app.context_processor
+def inject_jobentry_api_base():
+    return {'jobentry_api_base': app.config['JOBENTRY_API_BASE']}
+
+
+@app.route("/favicon.ico")
+def favicon():
+    return "", 204
 
 
 @app.route("/")

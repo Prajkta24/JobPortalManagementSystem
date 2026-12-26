@@ -407,13 +407,13 @@
 </head>
 
 <body>
-
 <header class="topbar">
     <div class="logo">JobEntry</div>
 
     <div class="topbar-right">
         <a href="{{ url_for('home') }}">Visit Website</a>
-        <div class="profile-circle">R</div>
+        <a href="{{ url_for('notifications') }}">Notifications</a>
+        <div class="profile-circle" id="recruiterInitial">R</div>
     </div>
 </header>
 
@@ -426,14 +426,19 @@
         <a href="#jobs"><span>💼</span> My Jobs</a>
         <a href="#applicants"><span>👥</span> Applicants</a>
         <a href="#quick-actions"><span>➕</span> Quick Actions</a>
-        <a href="{{ url_for('login') }}"><span>🚪</span> Logout</a>
+        <a href="{{ url_for('recruiter_profile') }}"><span>🏢</span> Company Profile</a>
+        <a href="{{ url_for('notifications') }}"><span>🔔</span> Notifications</a>
+        <a href="{{ url_for('login') }}" id="logoutLink"><span>🚪</span> Logout</a>
     </aside>
 
     <main class="main" id="overview">
 
+        <div id="recruiterDashboardMessage" role="status"
+             style="display:none;margin-bottom:18px;padding:10px 12px;border-radius:8px;font-size:13px;"></div>
+
         <div class="welcome">
             <div>
-                <h1>Recruiter Dashboard</h1>
+                <h1 id="recruiterWelcome">Recruiter Dashboard</h1>
                 <p>Welcome back! Here's what's happening with your job postings.</p>
             </div>
 
@@ -444,25 +449,25 @@
 
             <div class="stat-card">
                 <p>Total Jobs Posted</p>
-                <h2>12</h2>
+                <h2 id="statTotalJobs">0</h2>
                 <span>Active job listings</span>
             </div>
 
             <div class="stat-card">
                 <p>Total Applicants</p>
-                <h2>86</h2>
+                <h2 id="statTotalApplicants">0</h2>
                 <span>Across all job posts</span>
             </div>
 
             <div class="stat-card">
                 <p>Shortlisted</p>
-                <h2>18</h2>
+                <h2 id="statShortlisted">0</h2>
                 <span>Potential candidates</span>
             </div>
 
             <div class="stat-card">
                 <p>Pending Reviews</p>
-                <h2>24</h2>
+                <h2 id="statPendingReviews">0</h2>
                 <span>Applications to review</span>
             </div>
 
@@ -478,36 +483,8 @@
                         <a href="{{ url_for('manage_jobs') }}">Manage Jobs</a>
                     </div>
 
-                    <div class="job-item">
-                        <div>
-                            <h3>Frontend Developer</h3>
-                            <p>Mumbai · Full-time · 25 Applicants</p>
-                        </div>
-                        <span class="job-status">Active</span>
-                    </div>
-
-                    <div class="job-item">
-                        <div>
-                            <h3>Python Developer</h3>
-                            <p>Navi Mumbai · Hybrid · 18 Applicants</p>
-                        </div>
-                        <span class="job-status">Active</span>
-                    </div>
-
-                    <div class="job-item">
-                        <div>
-                            <h3>Full Stack Developer</h3>
-                            <p>Mumbai · Remote · 32 Applicants</p>
-                        </div>
-                        <span class="job-status">Active</span>
-                    </div>
-
-                    <div class="job-item">
-                        <div>
-                            <h3>UI/UX Designer</h3>
-                            <p>Thane · On-site · 11 Applicants</p>
-                        </div>
-                        <span class="job-status">Active</span>
+                    <div id="recentJobs">
+                        <p style="font-size:13px;color:#777;">Loading recent jobs...</p>
                     </div>
                 </section>
 
@@ -517,31 +494,8 @@
                         <a href="{{ url_for('recruiter_applicants') }}">View All</a>
                     </div>
 
-                    <div class="applicant">
-                        <div class="avatar">A</div>
-                        <div class="applicant-info">
-                            <h4>Aditya Sharma</h4>
-                            <p>Frontend Developer · Applied recently</p>
-                        </div>
-                        <button class="view-btn" onclick="viewApplicant('Aditya Sharma')">View</button>
-                    </div>
-
-                    <div class="applicant">
-                        <div class="avatar">P</div>
-                        <div class="applicant-info">
-                            <h4>Priya Patel</h4>
-                            <p>Python Developer · Applied recently</p>
-                        </div>
-                        <button class="view-btn" onclick="viewApplicant('Priya Patel')">View</button>
-                    </div>
-
-                    <div class="applicant">
-                        <div class="avatar">R</div>
-                        <div class="applicant-info">
-                            <h4>Rahul Verma</h4>
-                            <p>Full Stack Developer · Applied recently</p>
-                        </div>
-                        <button class="view-btn" onclick="viewApplicant('Rahul Verma')">View</button>
+                    <div id="recentApplicants">
+                        <p style="font-size:13px;color:#777;">Loading recent applicants...</p>
                     </div>
                 </section>
 
@@ -563,7 +517,7 @@
                             <h3>Pending Review</h3>
                             <p>Awaiting your review</p>
                         </div>
-                        <strong>24</strong>
+                        <strong id="overviewPending">0</strong>
                     </div>
 
                     <div class="job-item">
@@ -571,7 +525,7 @@
                             <h3>Shortlisted</h3>
                             <p>Selected candidates</p>
                         </div>
-                        <strong>18</strong>
+                        <strong id="overviewShortlisted">0</strong>
                     </div>
 
                     <div class="job-item">
@@ -579,7 +533,7 @@
                             <h3>Rejected</h3>
                             <p>Not selected</p>
                         </div>
-                        <strong>44</strong>
+                        <strong id="overviewRejected">0</strong>
                     </div>
                 </section>
 
@@ -634,12 +588,143 @@
     </main>
 </div>
 
+{% include "_jobentry_api_config.html" %}
+<script src="{{ url_for('static', filename='js/api.js') }}"></script>
 <script>
-    function viewApplicant(name) {
-        alert("Applicant details for " + name +
-              " will be connected during backend development.");
-    }
-</script>
+document.addEventListener("DOMContentLoaded", async function () {
+    const user = await JobEntryAuth.require("recruiter");
+    if (!user) return;
 
+    const name = user.full_name || user.first_name || "Recruiter";
+    const initial = name.trim().charAt(0).toUpperCase() || "R";
+    JobEntryUI.setText("recruiterWelcome", "Welcome back, " + name + "!");
+    JobEntryUI.setText("recruiterInitial", initial);
+
+    const logoutLink = document.getElementById("logoutLink");
+    if (logoutLink) {
+        logoutLink.addEventListener("click", async function (event) {
+            event.preventDefault();
+            await JobEntryAuth.logout();
+            window.location.href = "/login";
+        });
+    }
+
+    const message = document.getElementById("recruiterDashboardMessage");
+
+    function approvalStyle(value) {
+        const status = String(value || "").toLowerCase();
+        if (status === "approved") return "background:#e5f8ed;color:#0a8f68;";
+        if (status === "rejected") return "background:#ffe8e8;color:#d04444;";
+        return "background:#fff4dc;color:#bd8110;";
+    }
+
+    function statusStyle(value) {
+        const status = String(value || "").toLowerCase();
+        if (status === "active") return "background:#e5f8ed;color:#0a8f68;";
+        return "background:#f1f3f3;color:#666;";
+    }
+
+    function renderRecentJobs(jobs) {
+        const container = document.getElementById("recentJobs");
+        container.innerHTML = "";
+
+        if (!jobs.length) {
+            const empty = document.createElement("p");
+            empty.style.cssText = "font-size:13px;color:#777;";
+            empty.textContent = "You have not posted any jobs yet.";
+            container.appendChild(empty);
+            return;
+        }
+
+        jobs.forEach(function (job) {
+            const item = document.createElement("div");
+            item.className = "job-item";
+            const applicants = job.applications_count || 0;
+            const company = job.company_name || "Company not specified";
+            const location = job.location || "Location not specified";
+
+            item.innerHTML =
+                '<div>' +
+                    '<h3>' + JobEntryUI.escapeHtml(job.job_title || "Untitled Job") + '</h3>' +
+                    '<p>' + JobEntryUI.escapeHtml(company) + ' · ' +
+                        JobEntryUI.escapeHtml(location) + ' · ' +
+                        JobEntryUI.escapeHtml(job.work_mode || job.job_type || "Job") + ' · ' +
+                        applicants + ' ' + (applicants === 1 ? "Applicant" : "Applicants") + '</p>' +
+                    '<span class="job-status" style="' + approvalStyle(job.approval_status) +
+                        'margin-right:6px;">' + JobEntryUI.escapeHtml(job.approval_status || "Pending") + '</span>' +
+                    '<span class="job-status" style="' + statusStyle(job.status) + '">' +
+                        JobEntryUI.escapeHtml(job.status || "Active") + '</span>' +
+                '</div>';
+
+            container.appendChild(item);
+        });
+    }
+
+    function renderRecentApplicants(applicants) {
+        const container = document.getElementById("recentApplicants");
+        container.innerHTML = "";
+
+        if (!applicants.length) {
+            const empty = document.createElement("p");
+            empty.style.cssText = "font-size:13px;color:#777;";
+            empty.textContent = "No applications received yet.";
+            container.appendChild(empty);
+            return;
+        }
+
+        const labels = {
+            pending: "Pending",
+            review: "Under Review",
+            shortlisted: "Shortlisted",
+            rejected: "Rejected",
+            selected: "Selected"
+        };
+
+        applicants.forEach(function (application) {
+            const candidate = application.candidate_name || "Candidate";
+            const initialChar = candidate.trim().charAt(0).toUpperCase() || "A";
+            const key = String(application.application_status || "pending").toLowerCase();
+            const item = document.createElement("div");
+            item.className = "applicant";
+
+            item.innerHTML =
+                '<div class="avatar">' + JobEntryUI.escapeHtml(initialChar) + '</div>' +
+                '<div class="applicant-info">' +
+                    '<h4>' + JobEntryUI.escapeHtml(candidate) + '</h4>' +
+                    '<p>' + JobEntryUI.escapeHtml(application.job_title || "Untitled Job") +
+                        ' · ' + JobEntryUI.escapeHtml(labels[key] || key) +
+                        ' · Applied ' + JobEntryUI.escapeHtml(JobEntryUI.formatDate(application.applied_at)) + '</p>' +
+                '</div>' +
+                '<button type="button" class="view-btn">View</button>';
+
+            item.querySelector(".view-btn").addEventListener("click", function () {
+                window.location.href = "{{ url_for('recruiter_applicants') }}";
+            });
+
+            container.appendChild(item);
+        });
+    }
+
+    try {
+        const data = await JobEntryAPI.get("/recruiter/dashboard/");
+        const stats = data.stats || {};
+
+        JobEntryUI.setText("statTotalJobs", stats.total_jobs || 0);
+        JobEntryUI.setText("statTotalApplicants", stats.total_applicants || 0);
+        JobEntryUI.setText("statShortlisted", stats.shortlisted || 0);
+        JobEntryUI.setText("statPendingReviews", stats.pending_reviews || 0);
+        JobEntryUI.setText("overviewPending", stats.pending_reviews || 0);
+        JobEntryUI.setText("overviewShortlisted", stats.shortlisted || 0);
+        JobEntryUI.setText("overviewRejected", stats.rejected || 0);
+
+        renderRecentJobs(data.recent_jobs || []);
+        renderRecentApplicants(data.recent_applicants || []);
+    } catch (error) {
+        JobEntryUI.showMessage(message, JobEntryAPI.getErrorMessage(error), "error");
+        document.getElementById("recentJobs").innerHTML = '<p style="font-size:13px;color:#777;">Recent jobs could not be loaded.</p>';
+        document.getElementById("recentApplicants").innerHTML = '<p style="font-size:13px;color:#777;">Recent applicants could not be loaded.</p>';
+    }
+});
+</script>
 </body>
 </html>

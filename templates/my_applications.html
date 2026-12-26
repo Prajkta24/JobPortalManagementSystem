@@ -289,6 +289,20 @@
             color: #d04444;
         }
 
+        .selected {
+            background: #e8faf4;
+            color: #009c72;
+        }
+
+        .state-message {
+            display: none;
+            margin-bottom: 16px;
+            padding: 12px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            line-height: 1.45;
+        }
+
         .applied-date {
             color: #999;
             font-size: 11px;
@@ -317,6 +331,117 @@
             padding: 40px 15px;
             color: var(--grey);
             font-size: 14px;
+        }
+
+        /* JOB OFFERS */
+
+        .offers-panel {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-top: 30px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+        }
+
+        .offers-panel .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .offers-panel .panel-header h2 {
+            font-size: 20px;
+        }
+
+        .offer-card {
+            border: 1px solid #eee;
+            border-radius: 10px;
+            padding: 18px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .offer-card h3 {
+            font-size: 15px;
+            margin-bottom: 6px;
+        }
+
+        .offer-card p {
+            color: var(--grey);
+            font-size: 13px;
+            line-height: 1.65;
+        }
+
+        .offer-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .offer-btn {
+            border: none;
+            padding: 9px 14px;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .offer-btn.accept {
+            background: var(--green);
+            color: white;
+        }
+
+        .offer-btn.reject {
+            background: #ffe8e8;
+            color: #d04444;
+        }
+
+        .offer-btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .offer-state {
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .offer-state.accepted {
+            background: #e5f8ed;
+            color: #16864a;
+        }
+
+        .offer-state.rejected {
+            background: #ffe8e8;
+            color: #d04444;
+        }
+
+        .offer-state.withdrawn {
+            background: #f1f3f3;
+            color: #666;
+        }
+
+        .offer-state.pending,
+        .offer-state.sent {
+            background: #fff4dc;
+            color: #bd8110;
+        }
+
+        .offers-empty {
+            text-align: center;
+            padding: 25px 12px;
+            color: var(--grey);
+            font-size: 13px;
         }
 
         /* FOOTER */
@@ -438,25 +563,25 @@
 
             <div class="summary-card">
                 <div class="summary-icon">📄</div>
-                <h2>4</h2>
+                <h2 id="statTotal">0</h2>
                 <p>Total Applications</p>
             </div>
 
             <div class="summary-card">
                 <div class="summary-icon">⏳</div>
-                <h2>1</h2>
+                <h2 id="statPending">0</h2>
                 <p>Pending</p>
             </div>
 
             <div class="summary-card">
                 <div class="summary-icon">👁</div>
-                <h2>1</h2>
+                <h2 id="statReview">0</h2>
                 <p>Under Review</p>
             </div>
 
             <div class="summary-card">
                 <div class="summary-icon">⭐</div>
-                <h2>1</h2>
+                <h2 id="statShortlisted">0</h2>
                 <p>Shortlisted</p>
             </div>
 
@@ -472,7 +597,7 @@
                 <h2>All Applications</h2>
 
                 <span class="application-count" id="applicationCount">
-                    4 Applications
+                    0 Applications
                 </span>
 
             </div>
@@ -507,201 +632,40 @@
                     Rejected
                 </button>
 
-            </div>
-
-
-            <!-- APPLICATION 1 -->
-
-            <div class="application-card" data-status="review">
-
-                <div class="application-left">
-
-                    <div class="company-logo">G</div>
-
-                    <div class="job-info">
-
-                        <h3>Frontend Developer</h3>
-
-                        <p>
-                            Google · Mumbai
-                            <br>
-                            ₹35,000/month
-                        </p>
-
-                        <div class="job-meta">
-                            <span class="job-tag">Full-time</span>
-                            <span class="job-tag">On-site</span>
-                        </div>
-
-                    </div>
-
-                </div>
-
-                <div class="application-right">
-
-                    <span class="status review">
-                        Under Review
-                    </span>
-
-                    <span class="applied-date">
-                        Applied: 10 December 2026
-                    </span>
-
-                    <a href="{{ url_for('home') }}#jobs"
-                        class="view-btn">
-                        View Job
-                    </a>
-
-                </div>
+                <button class="filter-btn"
+                    data-filter="selected">
+                    Selected
+                </button>
 
             </div>
 
+            <div class="state-message" id="applicationsMessage" role="status"></div>
+            <div id="applicationList"></div>
 
-            <!-- APPLICATION 2 -->
-
-            <div class="application-card" data-status="shortlisted">
-
-                <div class="application-left">
-
-                    <div class="company-logo">M</div>
-
-                    <div class="job-info">
-
-                        <h3>Python Developer</h3>
-
-                        <p>
-                            Microsoft · Navi Mumbai
-                            <br>
-                            ₹40,000/month
-                        </p>
-
-                        <div class="job-meta">
-                            <span class="job-tag">Full-time</span>
-                            <span class="job-tag">Hybrid</span>
-                        </div>
-
-                    </div>
-
-                </div>
-
-                <div class="application-right">
-
-                    <span class="status shortlisted">
-                        Shortlisted
-                    </span>
-
-                    <span class="applied-date">
-                        Applied: 08 December 2026
-                    </span>
-
-                    <a href="{{ url_for('home') }}#jobs"
-                        class="view-btn">
-                        View Job
-                    </a>
-
-                </div>
-
+            <div class="no-results" id="noResults" style="display:block;">
+                Loading your applications...
             </div>
 
+        </section>
 
-            <!-- APPLICATION 3 -->
+        <!-- JOB OFFERS -->
 
-            <div class="application-card" data-status="pending">
+        <section class="offers-panel" id="jobOffers">
 
-                <div class="application-left">
+            <div class="panel-header">
+                <h2>Job Offers</h2>
 
-                    <div class="company-logo">A</div>
-
-                    <div class="job-info">
-
-                        <h3>Full Stack Developer</h3>
-
-                        <p>
-                            Amazon · Mumbai
-                            <br>
-                            ₹45,000/month
-                        </p>
-
-                        <div class="job-meta">
-                            <span class="job-tag">Full-time</span>
-                            <span class="job-tag">Remote</span>
-                        </div>
-
-                    </div>
-
-                </div>
-
-                <div class="application-right">
-
-                    <span class="status pending">
-                        Pending
-                    </span>
-
-                    <span class="applied-date">
-                        Applied: 05 December 2026
-                    </span>
-
-                    <a href="{{ url_for('home') }}#jobs"
-                        class="view-btn">
-                        View Job
-                    </a>
-
-                </div>
-
+                <span class="application-count" id="offerCount">
+                    0 Offers
+                </span>
             </div>
 
+            <div class="state-message" id="jobOffersMessage" role="status"></div>
 
-            <!-- APPLICATION 4 -->
+            <div id="offersList"></div>
 
-            <div class="application-card" data-status="rejected">
-
-                <div class="application-left">
-
-                    <div class="company-logo">T</div>
-
-                    <div class="job-info">
-
-                        <h3>UI/UX Designer</h3>
-
-                        <p>
-                            TCS · Thane
-                            <br>
-                            ₹20,000/month
-                        </p>
-
-                        <div class="job-meta">
-                            <span class="job-tag">Part-time</span>
-                            <span class="job-tag">On-site</span>
-                        </div>
-
-                    </div>
-
-                </div>
-
-                <div class="application-right">
-
-                    <span class="status rejected">
-                        Rejected
-                    </span>
-
-                    <span class="applied-date">
-                        Applied: 02 December 2026
-                    </span>
-
-                    <a href="{{ url_for('home') }}#jobs"
-                        class="view-btn">
-                        View Job
-                    </a>
-
-                </div>
-
-            </div>
-
-
-            <!-- NO RESULTS MESSAGE -->
-
-            <div class="no-results" id="noResults">
-                No applications found for this status.
+            <div class="offers-empty" id="offersEmpty">
+                Loading job offers...
             </div>
 
         </section>
@@ -716,69 +680,364 @@
     </footer>
 
 
-    <!-- JAVASCRIPT: FILTER APPLICATIONS -->
-
+    {% include "_jobentry_api_config.html" %}
+    <script src="{{ url_for('static', filename='js/api.js') }}"></script>
     <script>
+        const jobsUrl = "{{ url_for('home') }}#jobs";
+        const STATUS_LABELS = {
+            pending: "Pending",
+            review: "Under Review",
+            shortlisted: "Shortlisted",
+            rejected: "Rejected",
+            selected: "Selected"
+        };
 
-        const filterButtons =
-            document.querySelectorAll(".filter-btn");
+        const filterButtons = document.querySelectorAll(".filter-btn");
+        const applicationList = document.getElementById("applicationList");
+        const noResults = document.getElementById("noResults");
+        const applicationCount = document.getElementById("applicationCount");
+        const applicationsMessage = document.getElementById("applicationsMessage");
 
-        const applicationCards =
-            document.querySelectorAll(".application-card");
+        let allApplications = [];
+        let activeFilter = "all";
 
-        const noResults =
-            document.getElementById("noResults");
+        function statusKey(application) {
+            return String(application.application_status || "pending").toLowerCase();
+        }
 
-        const applicationCount =
-            document.getElementById("applicationCount");
+        function statusLabel(key) {
+            return STATUS_LABELS[key] || key.charAt(0).toUpperCase() + key.slice(1);
+        }
 
+        function formatSalary(application) {
+            const min = application.min_salary;
+            const max = application.max_salary;
+            const period = application.salary_period
+                ? " / " + application.salary_period
+                : "";
 
-        filterButtons.forEach(function(button) {
+            if (min && max && Number(min) !== Number(max)) {
+                return JobEntryUI.formatMoney(min) + " – " + JobEntryUI.formatMoney(max) + period;
+            }
 
-            button.addEventListener("click", function() {
+            if (min || max) {
+                return JobEntryUI.formatMoney(min || max) + period;
+            }
 
-                const selectedFilter = this.dataset.filter;
+            return "Salary not specified";
+        }
 
-                let visibleCount = 0;
+        function countStatus(key) {
+            return allApplications.filter(function (application) {
+                return statusKey(application) === key;
+            }).length;
+        }
 
-                filterButtons.forEach(function(btn) {
-                    btn.classList.remove("active");
-                });
+        function updateSummary() {
+            JobEntryUI.setText("statTotal", allApplications.length);
+            JobEntryUI.setText("statPending", countStatus("pending"));
+            JobEntryUI.setText("statReview", countStatus("review"));
+            JobEntryUI.setText("statShortlisted", countStatus("shortlisted"));
+        }
 
-                this.classList.add("active");
+        function visibleApplications() {
+            if (activeFilter === "all") {
+                return allApplications;
+            }
 
-
-                applicationCards.forEach(function(card) {
-
-                    const status = card.dataset.status;
-
-                    if (
-                        selectedFilter === "all" ||
-                        selectedFilter === status
-                    ) {
-
-                        card.style.display = "flex";
-                        visibleCount++;
-
-                    } else {
-
-                        card.style.display = "none";
-
-                    }
-
-                });
-
-
-                applicationCount.textContent =
-                    visibleCount + " Applications";
-
-                noResults.style.display =
-                    visibleCount === 0 ? "block" : "none";
-
+            return allApplications.filter(function (application) {
+                return statusKey(application) === activeFilter;
             });
+        }
 
+        function renderApplications() {
+            const visible = visibleApplications();
+            applicationList.innerHTML = "";
+            applicationCount.textContent = visible.length + " Applications";
+            updateSummary();
+
+            if (!visible.length) {
+                noResults.style.display = "block";
+                noResults.textContent = allApplications.length
+                    ? "No applications found for this status."
+                    : "You have not applied for any jobs yet.";
+                return;
+            }
+
+            noResults.style.display = "none";
+
+            visible.forEach(function (application) {
+                const key = statusKey(application);
+                const company = application.company_name || "Company";
+                const location = application.job_location || "Location not specified";
+                const card = document.createElement("div");
+                card.className = "application-card";
+                card.dataset.status = key;
+
+                card.innerHTML =
+                    '<div class="application-left">' +
+                        '<div class="company-logo">' + JobEntryUI.escapeHtml(company.charAt(0).toUpperCase()) + '</div>' +
+                        '<div class="job-info">' +
+                            '<h3>' + JobEntryUI.escapeHtml(application.job_title || "Untitled Job") + '</h3>' +
+                            '<p>' + JobEntryUI.escapeHtml(company + " · " + location) + '<br>' +
+                                JobEntryUI.escapeHtml(formatSalary(application)) +
+                            '</p>' +
+                            '<div class="job-meta">' +
+                                (application.job_type ? '<span class="job-tag">' + JobEntryUI.escapeHtml(application.job_type) + '</span>' : '') +
+                                (application.work_mode ? '<span class="job-tag">' + JobEntryUI.escapeHtml(application.work_mode) + '</span>' : '') +
+                            '</div>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="application-right">' +
+                        '<span class="status ' + JobEntryUI.escapeHtml(key) + '">' +
+                            JobEntryUI.escapeHtml(statusLabel(key)) +
+                        '</span>' +
+                        '<span class="applied-date">Applied: ' +
+                            JobEntryUI.escapeHtml(JobEntryUI.formatDate(application.applied_at)) +
+                        '</span>' +
+                        '<a href="' + jobsUrl + '" class="view-btn">View Job</a>' +
+                    '</div>';
+
+                applicationList.appendChild(card);
+            });
+        }
+
+        async function fetchAllApplications() {
+            const items = [];
+            let page = 1;
+
+            while (page) {
+                const data = await JobEntryAPI.get("/applications/", {
+                    params: { page: page, page_size: 100 }
+                });
+                const batch = Array.isArray(data) ? data : (data.results || []);
+                items.push.apply(items, batch);
+
+                if (!data || !data.next) {
+                    break;
+                }
+
+                page += 1;
+                if (page > 50) {
+                    break;
+                }
+            }
+
+            return items;
+        }
+
+        const offersList = document.getElementById("offersList");
+        const offersEmpty = document.getElementById("offersEmpty");
+        const offerCount = document.getElementById("offerCount");
+        const jobOffersMessage = document.getElementById("jobOffersMessage");
+
+        let jobOffers = [];
+
+        function offerStatusClass(status) {
+            const value = String(status || "pending").toLowerCase();
+            if (value === "accepted") return "accepted";
+            if (value === "rejected") return "rejected";
+            if (value === "withdrawn") return "withdrawn";
+            return "pending";
+        }
+
+        function renderOffers() {
+            offersList.innerHTML = "";
+            offerCount.textContent = jobOffers.length +
+                (jobOffers.length === 1 ? " Offer" : " Offers");
+
+            if (!jobOffers.length) {
+                offersEmpty.style.display = "block";
+                offersEmpty.textContent = "No job offers received yet.";
+                return;
+            }
+
+            offersEmpty.style.display = "none";
+
+            jobOffers.forEach(function (offer) {
+                const status = String(offer.offer_status || "Pending");
+                const statusKey = offerStatusClass(status);
+                const company = offer.company_name || "Company";
+                const card = document.createElement("div");
+                card.className = "offer-card";
+
+                const info = document.createElement("div");
+                info.innerHTML =
+                    '<h3>' + JobEntryUI.escapeHtml(offer.job_title || "Untitled Job") +
+                        ' · ' + JobEntryUI.escapeHtml(company) + '</h3>' +
+                    '<p>Offered Salary: <strong>' +
+                        JobEntryUI.escapeHtml(JobEntryUI.formatMoney(offer.offered_salary)) +
+                        '</strong>' +
+                        (offer.joining_date
+                            ? '<br>Joining Date: ' +
+                                JobEntryUI.escapeHtml(JobEntryUI.formatDate(offer.joining_date))
+                            : '') +
+                        (offer.offer_expiry_date
+                            ? '<br>Offer Expires: ' +
+                                JobEntryUI.escapeHtml(JobEntryUI.formatDate(offer.offer_expiry_date))
+                            : '') +
+                        '<br>Received: ' +
+                        JobEntryUI.escapeHtml(JobEntryUI.formatDate(offer.created_at)) +
+                    '</p>';
+
+                const actions = document.createElement("div");
+                actions.className = "offer-actions";
+
+                if (statusKey === "pending" || statusKey === "sent") {
+                    const acceptBtn = document.createElement("button");
+                    acceptBtn.type = "button";
+                    acceptBtn.className = "offer-btn accept";
+                    acceptBtn.textContent = "Accept Offer";
+                    acceptBtn.addEventListener("click", function () {
+                        respondToOffer(offer, "Accepted", acceptBtn);
+                    });
+
+                    const rejectBtn = document.createElement("button");
+                    rejectBtn.type = "button";
+                    rejectBtn.className = "offer-btn reject";
+                    rejectBtn.textContent = "Reject Offer";
+                    rejectBtn.addEventListener("click", function () {
+                        respondToOffer(offer, "Rejected", rejectBtn);
+                    });
+
+                    actions.appendChild(acceptBtn);
+                    actions.appendChild(rejectBtn);
+                } else {
+                    const badge = document.createElement("span");
+                    badge.className = "offer-state " + statusKey;
+                    badge.textContent = status;
+                    actions.appendChild(badge);
+                }
+
+                card.appendChild(info);
+                card.appendChild(actions);
+                offersList.appendChild(card);
+            });
+        }
+
+        async function respondToOffer(offer, decision, button) {
+            if (!window.confirm(
+                "Are you sure you want to " + decision.toLowerCase() + " this job offer?"
+            )) {
+                return;
+            }
+
+            JobEntryUI.clearMessage(jobOffersMessage);
+            JobEntryUI.setLoading(button, true, "Saving...");
+
+            try {
+                const updated = await JobEntryAPI.patch(
+                    "/job-offers/" + offer.offer_id + "/",
+                    { offer_status: decision }
+                );
+                const index = jobOffers.findIndex(function (item) {
+                    return item.offer_id === offer.offer_id;
+                });
+                if (index !== -1) {
+                    jobOffers[index] = updated;
+                }
+                renderOffers();
+                JobEntryUI.showMessage(
+                    jobOffersMessage,
+                    "Offer " + decision.toLowerCase() + ".",
+                    "success"
+                );
+            } catch (error) {
+                JobEntryUI.showMessage(
+                    jobOffersMessage,
+                    JobEntryAPI.getErrorMessage(error),
+                    "error"
+                );
+                JobEntryUI.setLoading(button, false);
+            }
+        }
+
+        async function loadJobOffers() {
+            offersEmpty.style.display = "block";
+            offersEmpty.textContent = "Loading job offers...";
+
+            try {
+                jobOffers = await fetchAllPages("/job-offers/");
+                JobEntryUI.clearMessage(jobOffersMessage);
+                renderOffers();
+            } catch (error) {
+                jobOffers = [];
+                offersList.innerHTML = "";
+                offerCount.textContent = "0 Offers";
+                offersEmpty.style.display = "block";
+                offersEmpty.textContent = "Job offers could not be loaded.";
+                JobEntryUI.showMessage(
+                    jobOffersMessage,
+                    JobEntryAPI.getErrorMessage(error),
+                    "error"
+                );
+            }
+        }
+
+        async function fetchAllPages(path) {
+            const items = [];
+            let page = 1;
+
+            while (page) {
+                const data = await JobEntryAPI.get(path, {
+                    params: { page: page, page_size: 100 }
+                });
+                const batch = Array.isArray(data) ? data : (data.results || []);
+                items.push.apply(items, batch);
+
+                if (!data || !data.next) {
+                    break;
+                }
+
+                page += 1;
+                if (page > 50) {
+                    break;
+                }
+            }
+
+            return items;
+        }
+
+        filterButtons.forEach(function (button) {
+            button.addEventListener("click", function () {
+                activeFilter = this.dataset.filter || "all";
+                filterButtons.forEach(function (item) {
+                    item.classList.remove("active");
+                });
+                this.classList.add("active");
+                renderApplications();
+            });
         });
 
+        document.addEventListener("DOMContentLoaded", async function () {
+            const user = await JobEntryAuth.require("job_seeker");
+            if (!user) {
+                return;
+            }
+
+            noResults.style.display = "block";
+            noResults.textContent = "Loading your applications...";
+
+            loadJobOffers();
+
+            try {
+                allApplications = await fetchAllApplications();
+                JobEntryUI.clearMessage(applicationsMessage);
+                renderApplications();
+            } catch (error) {
+                allApplications = [];
+                applicationList.innerHTML = "";
+                applicationCount.textContent = "0 Applications";
+                updateSummary();
+                noResults.style.display = "block";
+                noResults.textContent = "Applications could not be loaded.";
+                JobEntryUI.showMessage(
+                    applicationsMessage,
+                    JobEntryAPI.getErrorMessage(error),
+                    "error"
+                );
+            }
+        });
     </script>
 
 </body>

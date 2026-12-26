@@ -1,328 +1,144 @@
-# JobEntry – Job Portal Management System
+# JobEntry — Job Portal Management System
 
-## 1. Project Overview
+JobEntry is a job portal with separate workflows for job seekers, recruiters,
+and administrators. The frontend is a Flask-served Jinja/HTML/CSS/JavaScript
+application and the backend is a Django REST API backed by MySQL in production.
 
-**JobEntry** is a web-based Job Portal Management System designed to connect job seekers with recruiters and simplify the recruitment process.
+## Features
 
-The platform provides separate interfaces for job seekers, recruiters, and administrators. Job seekers can explore job opportunities, save jobs, manage their profiles, and track applications. Recruiters can manage job postings and applicants, while administrators can manage users and job listings.
+### Public
+- Home page with live job listings, search/filtering, categories, and companies
+- Registration, login, logout, and forgot/reset password flows
+- Report a job listing
 
-The project is currently following a **frontend-first development approach**. The frontend is being developed before the planned Django backend integration.
+### Job seeker
+- Dashboard with application/profile stats and recommended jobs
+- Profile management with image upload, skills, and profile completion
+- Resume upload, default resume selection, download, and deletion
+- Job applications, saved jobs, notifications
 
-## 2. Project Objectives
+### Recruiter
+- Dashboard with job and applicant stats
+- Company/recruiter profile with company logo upload
+- Post, edit, and manage jobs
+- Review applicants and update application status (shortlist/reject)
+- Interviews and job offers APIs
 
-The main objectives are:
+### Administrator
+- Dashboard stats, user management, job moderation, reported-job handling
+- Django admin at `/admin/` with hardened stored-file administration
 
-- Provide a user-friendly job search platform.
-- Allow job seekers to explore and save job opportunities.
-- Enable job seekers to manage profiles and resumes.
-- Allow recruiters to post and manage job listings.
-- Help recruiters review and manage applicants.
-- Provide administrators with platform management features.
-- Integrate the application with an existing MySQL database through a Django backend in a future phase.
+## Technology stack
 
-## 3. Project Features
+| Component | Technology |
+|---|---|
+| Frontend | Flask, Jinja templates, HTML5, CSS3, JavaScript |
+| Backend API | Django, Django REST Framework, SimpleJWT |
+| Database | MySQL (`jobportal`) via Django ORM |
+| Upload security | Private quarantine, content validation, ClamAV scanner adapter, background worker, gated serving |
+| Email | Django email backend; SMTP configured via environment variables |
+| Tests | Django test suite on isolated in-memory SQLite with temporary storage |
 
-### 3.1 Public Features
-
-- Home page with job listings.
-- Job search and filtering.
-- Job categories and featured companies.
-- User login and registration interfaces.
-- Forgot password interface.
-
-### 3.2 Job Seeker Features
-
-- Job seeker dashboard.
-- Profile management.
-- View job applications.
-- Application status filters.
-- Resume selection interface.
-- Saved jobs.
-- Notifications.
-
-### 3.3 Recruiter Features
-
-- Recruiter dashboard.
-- Recruiter and company profile management.
-- Post new jobs.
-- Manage job postings.
-- Search and review applicants.
-- Shortlist or reject applicants.
-
-### 3.4 Administrator Features
-
-- Administrator dashboard.
-- Manage users.
-- Manage job listings.
-- Approve or reject job listings.
-- Manage reported job listings.
-
-**Note:** Some features currently use fictional sample data or browser-side storage. They are not yet connected to the backend database.
-
-## 4. Technology Stack
-
-| Technology | Purpose | Status |
-|---|---|---|
-| HTML5 | Page structure | Implemented |
-| CSS3 | Styling and layout | Implemented |
-| JavaScript | Frontend interactions | Implemented |
-| Python | Backend programming | Planned |
-| Django | Backend framework | Planned |
-| MySQL | Database management | Existing database |
-| Postman | API testing | Planned |
-| Git and GitHub | Version control and repository hosting | Planned |
-| Vercel | Frontend deployment | Planned |
-
-**Architecture:** The intended final application will use HTML, CSS and JavaScript for the frontend, Django for backend processing and MySQL for persistent data storage.
-
-## 5. Project Design
-
-The application uses a modern job portal interface with:
-
-- Emerald green accent colour.
-- White content panels.
-- Light grey page backgrounds.
-- Dark text.
-- Responsive dashboard layouts.
-- Job listing and filtering sections.
-
-Primary theme colour: `#00B887`
-
-## 6. Project Folder Structure
+## Project layout
 
 ```text
 JobPortalWebsite/
-│
-├── docs/
-│   ├── frontend_pages.md
-│   ├── API_DOCUMENTATION.md
-│   └── database_analysis.md
-│
-├── templates/
-│   ├── index.html
-│   ├── login.html
-│   ├── register.html
-│   ├── forgot_password.html
-│   ├── job_seeker_dashboard.html
-│   ├── job_seeker_profile.html
-│   ├── my_applications.html
-│   ├── my_resume.html
-│   ├── notifications.html
-│   ├── recruiter_dashboard.html
-│   ├── recruiter_profile.html
-│   ├── post_job.html
-│   ├── manage_jobs.html
-│   ├── recruiter_applicants.html
-│   ├── admin_dashboard.html
-│   ├── admin_users.html
-│   ├── admin_jobs.html
-│   └── admin_reported_jobs.html
-│
-├── static/
-│   ├── css/
-│   │   └── style.css
-│   │
-│   └── js/
-│       └── script.js
-│
-├── app.py
-├── db.py
-├── requirements.txt
-├── .gitignore
-├── README.md
-├── DEPLOYMENT.md
-└── .env
+  app.py                     Flask frontend routes
+  templates/                 Jinja pages
+  static/                    CSS and JavaScript
+  backend/
+    config/                  Django settings and URLs
+    api/                     Models, serializers, views, permissions, services
+      management/commands/   register_legacy_media, process_stored_files, audit_media
+      tests*.py              Isolated regression test suites
+  docs/                      API reference, roadmap progress, audits, database analysis
+  DEPLOYMENT.md              Production deployment requirements and checklist
 ```
 
-The structure represents the current project layout and planned documentation files. Some files may be added or adjusted during development.
+## Local development
 
-## 7. Database Information
-
-**Database Name:** `jobportal`  
-**Database Type:** MySQL
-
-The existing database contains the following tables:
-
-1. applications
-2. assessments
-3. candidate_skills
-4. categories
-5. companies
-6. interviews
-7. job_offers
-8. job_seekers
-9. jobs
-10. notifications
-11. recruiters
-12. resumes
-13. saved_jobs
-14. users
-
-The database also contains three views:
-
-- `vw_candidate_applications`
-- `vw_job_listings`
-- `vw_recruitment_summary`
-
-The database structure and relationships are documented separately in `docs/database_analysis.md`.
-
-The existing database will be integrated with the planned Django backend after its schema and relationships are verified.
-
-## 8. Current Development Status
-
-| Component | Status |
-|---|---|
-| Home page | Implemented |
-| Login interface | Implemented |
-| Registration interface | Implemented |
-| Forgot password interface | Implemented |
-| Job seeker dashboard | Implemented |
-| Job seeker profile | Implemented |
-| My Applications page | Implemented |
-| My Resume page | Implemented |
-| Notifications page | Implemented |
-| Recruiter dashboard | Implemented |
-| Recruiter profile | Implemented |
-| Post Job page | Implemented |
-| Manage Jobs page | Implemented |
-| Recruiter Applicants page | Implemented |
-| Admin dashboard | Implemented |
-| Admin Manage Users page | Implemented |
-| Admin Manage Jobs page | Implemented |
-| Admin Reported Jobs page | Implemented |
-| Django backend | Planned |
-| REST API integration | Planned |
-| MySQL backend integration | Planned |
-| Full-stack testing | Planned |
-| Vercel deployment | Pending |
-
-**Important:** Implemented frontend interfaces and browser-side interactions do not mean that authentication, file uploads, or database operations are implemented.
-
-## 9. Running the Project Locally
-
-### Prerequisites
-
-- Python installed.
-- Visual Studio Code.
-- Required Python packages.
-- Project files available locally.
-
-### Steps
-
-**Step 1: Open the project folder**
-
-Open `JobPortalWebsite` in Visual Studio Code.
-
-**Step 2: Activate the virtual environment**
-
-For Windows PowerShell:
+### Frontend
 
 ```powershell
-.\venv\Scripts\Activate.ps1
+.\venv\Scripts\python.exe app.py
 ```
 
-**Step 3: Install dependencies**
+Open `http://127.0.0.1:5000/`. By default the frontend points at
+`http://127.0.0.1:8000/api`. Configure `JOBENTRY_API_BASE` (and
+`JOBENTRY_ENV=production` when applicable) for other environments.
+
+### Backend
+
+The backend has its own virtual environment under `backend/venv`.
 
 ```powershell
-pip install -r requirements.txt
+cd backend
+.\venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000
 ```
 
-**Step 4: Run the current frontend server**
+Development settings read `backend/.env` (never commit real credentials).
+Production settings require explicit environment variables and fail closed when
+security, storage, scanner, database, or email configuration is missing; see
+`DEPLOYMENT.md`.
+
+### Upload scanning worker
+
+Uploaded profile images, company logos, and resumes are stored in quarantine
+and are not served until scanned clean and promoted:
 
 ```powershell
-python app.py
+cd backend
+.\venv\Scripts\python.exe manage.py process_stored_files            # read-only preview
+.\venv\Scripts\python.exe manage.py process_stored_files --run     # scan and promote
+.\venv\Scripts\python.exe manage.py process_stored_files --run --retry-failed
 ```
 
-**Step 5: Open the application**
+Production requires the real ClamAV adapter (`JOBENTRY_FILE_SCANNER_BACKEND=clamav`)
+and a working `clamscan` executable with updated virus definitions.
 
-Visit:
+## Automated tests
 
-```text
-http://127.0.0.1:5000/
+From `backend/`, run the full isolated suite using the documented test settings
+outside the repository (in-memory SQLite and temporary media/quarantine roots,
+with no real `.env`, MySQL, or media access):
+
+```powershell
+$env:PYTHONPATH = "<temp-test-settings-dir>;<repo>\backend"
+.\venv\Scripts\python.exe manage.py test api --settings=jobentry_test_settings
 ```
 
-The current Flask application is being used to serve and test the frontend pages. The intended backend framework for the final project is Django.
+Additional verification performed without restricting production systems:
 
-## 10. Frontend Data Handling
+- Django `manage.py check`
+- Production `manage.py check --deploy` with synthetic environment values
+- Python `py_compile` and JavaScript `node --check`
+- Flask page smoke checks
+- Browser end-to-end checks with isolated local storage for auth, uploads,
+  scanning/promotion states, job application, notifications, profile/logo
+  display, and role dashboards
 
-The current frontend uses fictional sample data and browser-side storage for selected interactions.
-
-Examples include:
-
-- Saved jobs.
-- Job seeker profile information.
-- Company profile information.
-- Recruiter job postings.
-- Applicant status updates.
-- Notification status.
-
-These interactions are currently browser-side and do not represent permanent MySQL database operations.
-
-They will be connected to backend APIs in the future.
-
-## 11. Future Development Plan
-
-The next development phases are:
-
-### Phase 1 – Frontend Development
-- Complete all frontend pages.
-- Improve navigation and responsiveness.
-- Test frontend interactions.
-- Verify links between pages.
-
-### Phase 2 – Frontend Deployment
-- Prepare the frontend for production.
-- Configure Git and GitHub.
-- Deploy the frontend on Vercel.
-- Test the deployed application.
-- Share the actual deployment URL with the instructor and project group.
-
-### Phase 3 – Backend Development
-- Set up the Django project.
-- Configure the MySQL database connection.
-- Map Django models to the existing database.
-- Implement authentication.
-- Develop REST APIs.
-
-### Phase 4 – Full-Stack Integration
-- Connect frontend pages to Django APIs.
-- Replace sample data with database records.
-- Implement persistent application functionality.
-- Test user, recruiter and administrator workflows.
-
-### Phase 5 – Final Testing
-- Perform functional testing.
-- Test database operations.
-- Verify permissions and security.
-- Fix errors and improve performance.
-- Prepare final project documentation.
-
-## 12. Project Documentation
-
-The following documentation is maintained in the `docs/` folder:
+## Documentation
 
 | Document | Description |
 |---|---|
-| `frontend_pages.md` | Frontend pages, features and navigation. |
-| `API_DOCUMENTATION.md` | Proposed REST API endpoints. |
-| `database_analysis.md` | Existing MySQL database analysis. |
+| `docs/BACKEND_API_REFERENCE.md` | Authoritative implemented API routes and upload behavior |
+| `docs/API_DOCUMENTATION.md` | Original API proposal/requirements |
+| `docs/STAGE_PROGRESS.md` | Roadmap progress, test baseline, and approval-gated items |
+| `docs/SECURITY_PERFORMANCE_AUDIT.md` | Security/performance audit results and residual deployment controls |
+| `docs/database_analysis.md` | Existing MySQL database analysis |
+| `docs/frontend_pages.md` | Frontend page and navigation documentation |
+| `DEPLOYMENT.md` | Production configuration, worker, storage, email, and release checklist |
 
-Additional documentation may be added as the project progresses.
+## Current status
 
-## 13. Project Status
-
-**Current Phase:** Frontend Development and Deployment Preparation
-
-**Current Frontend Server:** Flask development server
-
-**Planned Final Backend:** Python Django
-
-**Database:** MySQL (`jobportal`)
-
-**Frontend Deployment:** Vercel – Pending
-
-**Backend Integration:** Planned
+- Frontend pages, navigation, and API integration: implemented
+- Django REST API, authentication/authorization, notifications, and upload
+  security pipeline: implemented and covered by isolated automated tests
+- Production configuration validation: implemented and tested
+- Deployment, applying migrations to populated databases, real storage/media
+  backfill, ClamAV host installation, Git push, and live verification: pending
+  the required approvals and production credentials
 
 ---
 
-**JobEntry – Connecting Job Seekers and Recruiters.**
+**JobEntry — Connecting Job Seekers and Recruiters.**

@@ -3,3 +3,71 @@ venv/
 .env
 __pycache__/
 *.pyc
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+!**/.env.example
+
+# Python virtual environments
+venv/
+.venv/
+
+# Python cache files
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+
+# Archives and temporary development files
+/.git.zip
+*.bak
+*.log
+*.tmp
+*.swp
+*.sqlite3
+*.sql
+*.dump
+
+# Generated and runtime files
+backend/media/
+backend/staticfiles/
+.e2e_assets/
+# Local databases, backups, and dumps
+*.db
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+*.sql.gz
+*.dump.gz
+*.mysqldump
+*.backup
+*.backup.*
+
+# Private keys and certificates
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+*.der
+
+# User uploads and private file storage (any project directory)
+media/
+uploads/
+quarantine/
+staticfiles/
+
+# Additional virtual environments, caches, and generated build output
+env/
+ENV/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+build/
+dist/
+*.egg-info/

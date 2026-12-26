@@ -98,6 +98,106 @@
             justify-content: center;
             font-size: 34px;
             font-weight: bold;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .avatar-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .avatar-upload-label,
+        .avatar-remove-btn {
+            display: inline-block;
+            padding: 6px 11px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+        }
+
+        .avatar-upload-label {
+            background: var(--light-green);
+            color: var(--dark-green);
+        }
+
+        .avatar-upload-label input {
+            display: none;
+        }
+
+        .avatar-remove-btn {
+            background: #fff0f0;
+            color: #d93025;
+            display: none;
+        }
+
+        .skill-builder {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 0.8fr auto;
+            gap: 10px;
+            margin-top: 12px;
+            align-items: center;
+        }
+
+        .skill-add-btn {
+            padding: 13px 16px;
+            border: none;
+            border-radius: 7px;
+            background: var(--light-green);
+            color: var(--dark-green);
+            font-weight: bold;
+            font-size: 13px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .skill-add-btn:hover {
+            background: #d2f3e5;
+        }
+
+        .skills-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .skill-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--light-green);
+            color: #16654a;
+            padding: 7px 11px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .skill-chip small {
+            font-weight: normal;
+            color: #4f7264;
+        }
+
+        .skill-chip button {
+            background: none;
+            border: none;
+            color: #c0394b;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            line-height: 1;
+            padding: 0 2px;
         }
 
         .profile-header h2 {
@@ -236,6 +336,10 @@
             .profile-header {
                 align-items: flex-start;
             }
+
+            .skill-builder {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
@@ -290,9 +394,21 @@
 
                     <p>Job Seeker</p>
 
+                    <div class="avatar-actions">
+                        <label class="avatar-upload-label">
+                            Upload Photo
+                            <input type="file" id="profileImageInput" accept="image/png,image/jpeg,image/webp">
+                        </label>
+                        <button type="button" class="avatar-remove-btn" id="removePhotoBtn">
+                            Remove Photo
+                        </button>
+                    </div>
+
                 </div>
 
             </div>
+
+            <div class="api-message" id="profileMessage" role="status" style="display:none;margin-bottom:18px;"></div>
 
 
             <form id="profileForm">
@@ -325,7 +441,7 @@
                             type="email"
                             id="email"
                             placeholder="Enter your email"
-                            required
+                            readonly
                         >
 
                     </div>
@@ -425,7 +541,7 @@
                     <div class="form-group full">
 
                         <label for="skills">
-                            Skills
+                            Skills Summary
                         </label>
 
                         <input
@@ -436,8 +552,23 @@
                         >
 
                         <p class="skills-note">
-                            Separate your skills using commas.
+                            Separate your skills using commas, or add structured skills below.
                         </p>
+
+                        <div class="skill-builder">
+                            <input type="text" id="newSkillName" placeholder="Add skill (e.g. Django)">
+                            <select id="newSkillLevel">
+                                <option value="">Proficiency (optional)</option>
+                                <option value="Beginner">Beginner</option>
+                                <option value="Intermediate">Intermediate</option>
+                                <option value="Advanced">Advanced</option>
+                                <option value="Expert">Expert</option>
+                            </select>
+                            <input type="number" id="newSkillYears" min="0" max="50" placeholder="Years">
+                            <button type="button" class="skill-add-btn" id="addSkillBtn">+ Add Skill</button>
+                        </div>
+
+                        <div class="skills-chips" id="skillsChips"></div>
 
                     </div>
 
@@ -503,109 +634,291 @@
 
     <!-- JAVASCRIPT -->
 
+    {% include "_jobentry_api_config.html" %}
+    <script src="{{ url_for('static', filename='js/api.js') }}"></script>
+
     <script>
 
-        const profileForm =
-            document.getElementById("profileForm");
+        document.addEventListener("DOMContentLoaded", async function() {
 
-        const fields = [
-            "fullName",
-            "email",
-            "phone",
-            "location",
-            "experience",
-            "education",
-            "headline",
-            "about",
-            "skills",
-            "linkedin",
-            "github"
-        ];
+            const profileForm = document.getElementById("profileForm");
+            const profileMessage = document.getElementById("profileMessage");
+            const saveBtn = profileForm.querySelector(".save-btn");
+            const cancelBtn = document.getElementById("cancelBtn");
+            const avatarEl = document.getElementById("avatar");
+            const profileImageInput = document.getElementById("profileImageInput");
+            const removePhotoBtn = document.getElementById("removePhotoBtn");
+            const skillsChipsEl = document.getElementById("skillsChips");
+            const addSkillBtn = document.getElementById("addSkillBtn");
 
+            let currentProfile = null;
+            let currentAvatarUrl = null;
 
-        // Load saved profile details
+            const user = await JobEntryAuth.require("job_seeker");
+            if (!user) return;
 
-        function loadProfile() {
-
-            const profile =
-                JSON.parse(localStorage.getItem("jobSeekerProfile")) || {};
-
-            fields.forEach(function(field) {
-
-                document.getElementById(field).value =
-                    profile[field] || "";
-
-            });
-
-            updateProfileHeader();
-
-        }
-
-
-        // Update profile name and avatar
-
-        function updateProfileHeader() {
-
-            const name =
-                document.getElementById("fullName").value.trim();
-
-            document.getElementById("profileName").textContent =
-                name || "Your Name";
-
-            document.getElementById("avatar").textContent =
-                name ? name.charAt(0).toUpperCase() : "U";
-
-        }
-
-
-        document.getElementById("fullName").addEventListener(
-            "input",
-            updateProfileHeader
-        );
-
-
-        // Save profile using browser localStorage
-
-        profileForm.addEventListener("submit", function(event) {
-
-            event.preventDefault();
-
-            const profile = {};
-
-            fields.forEach(function(field) {
-
-                profile[field] =
-                    document.getElementById(field).value.trim();
-
-            });
-
-            localStorage.setItem(
-                "jobSeekerProfile",
-                JSON.stringify(profile)
-            );
-
-            updateProfileHeader();
-
-            alert("Profile saved successfully!");
-
-        });
-
-
-        // Cancel changes and reload saved information
-
-        document.getElementById("cancelBtn").addEventListener(
-            "click",
-            function() {
-
-                loadProfile();
-
+            function setSelectValue(selectId, value) {
+                const select = document.getElementById(selectId);
+                if (!select) return;
+                const target = value || "";
+                if (target && !Array.from(select.options).some(opt => opt.value === target || opt.text === target)) {
+                    const extra = document.createElement("option");
+                    extra.value = target;
+                    extra.textContent = target;
+                    select.appendChild(extra);
+                }
+                select.value = target;
             }
-        );
 
+            function updateProfileHeader() {
+                const name = document.getElementById("fullName").value.trim();
+                document.getElementById("profileName").textContent = name || "Your Name";
+                if (!currentAvatarUrl) {
+                    avatarEl.textContent = name ? name.charAt(0).toUpperCase() : "U";
+                }
+            }
 
-        // Load profile when page opens
+            async function loadProfileAvatar(hasImage) {
+                if (currentAvatarUrl) {
+                    URL.revokeObjectURL(currentAvatarUrl);
+                    currentAvatarUrl = null;
+                }
 
-        loadProfile();
+                if (!hasImage) {
+                    avatarEl.innerHTML = "";
+                    removePhotoBtn.style.display = "none";
+                    updateProfileHeader();
+                    return;
+                }
+
+                try {
+                    const blob = await JobEntryAPI.requestBlob("/auth/profile-image/");
+                    currentAvatarUrl = URL.createObjectURL(blob);
+                    avatarEl.innerHTML = "";
+                    const img = document.createElement("img");
+                    img.src = currentAvatarUrl;
+                    img.alt = "Profile photo";
+                    avatarEl.appendChild(img);
+                    removePhotoBtn.style.display = "inline-block";
+                } catch (error) {
+                    avatarEl.innerHTML = "";
+                    removePhotoBtn.style.display = "none";
+                    updateProfileHeader();
+                }
+            }
+
+            function populateForm(profile) {
+                currentProfile = profile || {};
+                document.getElementById("fullName").value = profile.full_name || user.full_name || "";
+                document.getElementById("email").value = profile.email || user.email || "";
+                document.getElementById("phone").value = profile.phone || "";
+                document.getElementById("location").value = profile.location || "";
+                setSelectValue("experience", profile.experience_level || "");
+                setSelectValue("education", profile.qualification || "");
+                document.getElementById("headline").value = profile.headline || "";
+                document.getElementById("about").value = profile.about || "";
+                document.getElementById("skills").value = profile.skills_summary || "";
+                document.getElementById("linkedin").value = profile.linkedin_url || "";
+                document.getElementById("github").value = profile.github_url || "";
+                updateProfileHeader();
+            }
+
+            function renderSkills(skills) {
+                skillsChipsEl.innerHTML = "";
+                if (!skills || !skills.length) {
+                    const note = document.createElement("span");
+                    note.style.cssText = "color:#888;font-size:12px;";
+                    note.textContent = "No structured skills added yet.";
+                    skillsChipsEl.appendChild(note);
+                    return;
+                }
+
+                skills.forEach(function(skill) {
+                    const chip = document.createElement("span");
+                    chip.className = "skill-chip";
+
+                    const label = document.createElement("span");
+                    label.textContent = skill.skill_name;
+                    chip.appendChild(label);
+
+                    const metaParts = [];
+                    if (skill.proficiency_level) metaParts.push(skill.proficiency_level);
+                    if (skill.years_experience !== null && skill.years_experience !== undefined && skill.years_experience !== "") {
+                        metaParts.push(skill.years_experience + "y");
+                    }
+                    if (metaParts.length) {
+                        const meta = document.createElement("small");
+                        meta.textContent = "(" + metaParts.join(", ") + ")";
+                        chip.appendChild(meta);
+                    }
+
+                    const removeBtn = document.createElement("button");
+                    removeBtn.type = "button";
+                    removeBtn.title = "Remove skill";
+                    removeBtn.textContent = "×";
+                    removeBtn.addEventListener("click", async function() {
+                        removeBtn.disabled = true;
+                        try {
+                            await JobEntryAPI.delete("/candidate-skills/" + skill.skill_id + "/");
+                            await loadSkills();
+                        } catch (error) {
+                            JobEntryUI.showMessage(profileMessage, JobEntryAPI.getErrorMessage(error), "error");
+                            removeBtn.disabled = false;
+                        }
+                    });
+                    chip.appendChild(removeBtn);
+
+                    skillsChipsEl.appendChild(chip);
+                });
+            }
+
+            async function loadSkills() {
+                try {
+                    const skills = await JobEntryAPI.get("/candidate-skills/");
+                    renderSkills(Array.isArray(skills) ? skills : (skills.results || []));
+                } catch (error) {
+                    renderSkills([]);
+                }
+            }
+
+            async function loadProfile() {
+                JobEntryUI.clearMessage(profileMessage);
+                try {
+                    const profile = await JobEntryAPI.get("/job-seeker/profile/");
+                    populateForm(profile);
+                    await Promise.all([
+                        loadProfileAvatar(Boolean(profile.profile_image_url)),
+                        loadSkills()
+                    ]);
+                } catch (error) {
+                    JobEntryUI.showMessage(profileMessage, JobEntryAPI.getErrorMessage(error), "error");
+                }
+            }
+
+            document.getElementById("fullName").addEventListener("input", updateProfileHeader);
+
+            profileImageInput.addEventListener("change", async function() {
+                const file = this.files[0];
+                if (!file) return;
+
+                JobEntryUI.clearMessage(profileMessage);
+                if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
+                    JobEntryUI.showMessage(profileMessage, "Please select a PNG, JPG, or WEBP image.", "error");
+                    this.value = "";
+                    return;
+                }
+                if (file.size > 2 * 1024 * 1024) {
+                    JobEntryUI.showMessage(profileMessage, "Profile photo must be 2 MB or less.", "error");
+                    this.value = "";
+                    return;
+                }
+
+                const formData = new FormData();
+                formData.append("profile_image", file);
+
+                try {
+                    const response = await JobEntryAPI.post("/auth/profile-image/", formData);
+                    const pending = response && response.status === "pending";
+                    if (pending) {
+                        JobEntryUI.showMessage(
+                            profileMessage,
+                            "Profile photo uploaded and queued for security scanning. It will appear once the scan is complete.",
+                            "success"
+                        );
+                    } else {
+                        await loadProfileAvatar(true);
+                        JobEntryUI.showMessage(profileMessage, "Profile photo updated successfully!", "success");
+                    }
+                } catch (error) {
+                    JobEntryUI.showMessage(profileMessage, JobEntryAPI.getErrorMessage(error), "error");
+                } finally {
+                    this.value = "";
+                }
+            });
+
+            removePhotoBtn.addEventListener("click", async function() {
+                JobEntryUI.clearMessage(profileMessage);
+                JobEntryUI.setLoading(removePhotoBtn, true, "Removing...");
+                try {
+                    await JobEntryAPI.delete("/auth/profile-image/");
+                    await loadProfileAvatar(false);
+                    JobEntryUI.showMessage(profileMessage, "Profile photo removed.", "success");
+                } catch (error) {
+                    JobEntryUI.showMessage(profileMessage, JobEntryAPI.getErrorMessage(error), "error");
+                } finally {
+                    JobEntryUI.setLoading(removePhotoBtn, false);
+                }
+            });
+
+            addSkillBtn.addEventListener("click", async function() {
+                JobEntryUI.clearMessage(profileMessage);
+                const skillName = document.getElementById("newSkillName").value.trim();
+                const level = document.getElementById("newSkillLevel").value;
+                const yearsRaw = document.getElementById("newSkillYears").value.trim();
+
+                if (!skillName) {
+                    JobEntryUI.showMessage(profileMessage, "Enter a skill name before adding.", "error");
+                    return;
+                }
+
+                const payload = { skill_name: skillName };
+                if (level) payload.proficiency_level = level;
+                if (yearsRaw !== "") payload.years_experience = Number(yearsRaw);
+
+                JobEntryUI.setLoading(addSkillBtn, true, "Adding...");
+                try {
+                    await JobEntryAPI.post("/candidate-skills/", payload);
+                    document.getElementById("newSkillName").value = "";
+                    document.getElementById("newSkillLevel").value = "";
+                    document.getElementById("newSkillYears").value = "";
+                    await loadSkills();
+                } catch (error) {
+                    JobEntryUI.showMessage(profileMessage, JobEntryAPI.getErrorMessage(error), "error");
+                } finally {
+                    JobEntryUI.setLoading(addSkillBtn, false);
+                }
+            });
+
+            profileForm.addEventListener("submit", async function(event) {
+                event.preventDefault();
+                JobEntryUI.clearMessage(profileMessage);
+
+                const payload = {
+                    full_name: document.getElementById("fullName").value.trim(),
+                    phone: document.getElementById("phone").value.trim() || null,
+                    location: document.getElementById("location").value.trim() || null,
+                    experience_level: document.getElementById("experience").value || null,
+                    qualification: document.getElementById("education").value || null,
+                    headline: document.getElementById("headline").value.trim() || null,
+                    about: document.getElementById("about").value.trim() || null,
+                    skills_summary: document.getElementById("skills").value.trim() || null,
+                    linkedin_url: document.getElementById("linkedin").value.trim() || null,
+                    github_url: document.getElementById("github").value.trim() || null
+                };
+
+                JobEntryUI.setLoading(saveBtn, true, "Saving...");
+                try {
+                    const updated = await JobEntryAPI.patch("/job-seeker/profile/", payload);
+                    populateForm(updated);
+                    JobEntryUI.showMessage(profileMessage, "Profile saved successfully!", "success");
+                } catch (error) {
+                    JobEntryUI.showMessage(profileMessage, JobEntryAPI.getErrorMessage(error), "error");
+                } finally {
+                    JobEntryUI.setLoading(saveBtn, false);
+                }
+            });
+
+            cancelBtn.addEventListener("click", function() {
+                if (currentProfile) {
+                    populateForm(currentProfile);
+                    JobEntryUI.clearMessage(profileMessage);
+                } else {
+                    loadProfile();
+                }
+            });
+
+            await loadProfile();
+        });
 
     </script>
 

@@ -321,6 +321,125 @@
 </head>
 
 <body>
+    <style>
+        .state-message {
+            display: none;
+            margin-bottom: 16px;
+            padding: 12px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            line-height: 1.45;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin-top: 20px;
+            font-size: 13px;
+            color: #788581;
+        }
+
+        .pagination button {
+            border: 1px solid #dfe7e4;
+            background: white;
+            padding: 8px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+            color: #374151;
+        }
+
+        .pagination button:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .loading-row td {
+            text-align: center;
+            color: #788581;
+            padding: 30px 12px;
+        }
+
+        .status.pending {
+            background: #fff4d6;
+            color: #a66b00;
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 30, 26, 0.45);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 1000;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 520px;
+            padding: 25px;
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.18);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 15px;
+            margin-bottom: 16px;
+        }
+
+        .modal-header h2 {
+            font-size: 19px;
+        }
+
+        .modal-close {
+            border: none;
+            background: #f1f5f4;
+            color: #374151;
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 11px 0;
+            border-bottom: 1px solid #edf1ef;
+            font-size: 13px;
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .detail-row span {
+            color: #788581;
+            flex-shrink: 0;
+        }
+
+        .detail-row strong {
+            color: #202b29;
+            text-align: right;
+            word-break: break-word;
+        }
+    </style>
 
     <header class="topbar">
         <div class="logo">Job<span>Entry</span></div>
@@ -345,22 +464,22 @@
 
             <div class="stat-card">
                 <p>Total Users</p>
-                <h2 id="totalUsers">6</h2>
+                <h2 id="totalUsers">0</h2>
             </div>
 
             <div class="stat-card">
                 <p>Job Seekers</p>
-                <h2 class="green" id="jobSeekerCount">3</h2>
+                <h2 class="green" id="jobSeekerCount">0</h2>
             </div>
 
             <div class="stat-card">
                 <p>Recruiters</p>
-                <h2 id="recruiterCount">2</h2>
+                <h2 id="recruiterCount">0</h2>
             </div>
 
             <div class="stat-card">
                 <p>Active Users</p>
-                <h2 class="green" id="activeUsers">5</h2>
+                <h2 class="green" id="activeUsers">0</h2>
             </div>
 
         </section>
@@ -370,8 +489,10 @@
 
             <div class="panel-heading">
                 <h2>Registered Users</h2>
-                <span id="showingCount">Showing 6 users</span>
+                <span id="showingCount">Loading users...</span>
             </div>
+
+            <div class="state-message" id="usersMessage" role="status"></div>
 
             <!-- Search and Filters -->
             <div class="filters">
@@ -379,20 +500,21 @@
                 <input
                     type="text"
                     id="searchInput"
-                    placeholder="Search by name or email..."
+                    placeholder="Search by name, username or email..."
                 >
 
                 <select id="roleFilter">
                     <option value="all">All Roles</option>
-                    <option value="Job Seeker">Job Seeker</option>
-                    <option value="Recruiter">Recruiter</option>
-                    <option value="Admin">Admin</option>
+                    <option value="job_seeker">Job Seeker</option>
+                    <option value="recruiter">Recruiter</option>
+                    <option value="admin">Admin</option>
                 </select>
 
                 <select id="statusFilter">
                     <option value="all">All Status</option>
                     <option value="Active">Active</option>
                     <option value="Inactive">Inactive</option>
+                    <option value="Pending">Pending</option>
                 </select>
 
             </div>
@@ -411,288 +533,345 @@
                     </thead>
 
                     <tbody id="usersTable">
-
-                        <tr data-name="Rahul Sharma"
-                            data-email="rahul@gmail.com"
-                            data-role="Job Seeker"
-                            data-status="Active"
-                            data-date="10 Dec 2026">
-
-                            <td>
-                                <div class="user-name">Rahul Sharma</div>
-                                <div class="user-email">rahul@gmail.com</div>
-                            </td>
-
-                            <td><span class="role job-seeker">Job Seeker</span></td>
-                            <td>10 Dec 2026</td>
-                            <td><span class="status active">Active</span></td>
-
-                            <td>
-                                <div class="actions">
-                                    <button class="action-btn view-btn" onclick="viewUser(this)">View</button>
-                                    <button class="action-btn deactivate-btn" onclick="toggleUser(this)">Deactivate</button>
-                                </div>
-                            </td>
+                        <tr class="loading-row">
+                            <td colspan="5">Loading users...</td>
                         </tr>
-
-                        <tr data-name="Priya Patil"
-                            data-email="priya@gmail.com"
-                            data-role="Recruiter"
-                            data-status="Active"
-                            data-date="09 Dec 2026">
-
-                            <td>
-                                <div class="user-name">Priya Patil</div>
-                                <div class="user-email">priya@gmail.com</div>
-                            </td>
-
-                            <td><span class="role recruiter">Recruiter</span></td>
-                            <td>09 Dec 2026</td>
-                            <td><span class="status active">Active</span></td>
-
-                            <td>
-                                <div class="actions">
-                                    <button class="action-btn view-btn" onclick="viewUser(this)">View</button>
-                                    <button class="action-btn deactivate-btn" onclick="toggleUser(this)">Deactivate</button>
-                                </div>
-                            </td>
-                        </tr>
-
-                        <tr data-name="Amit Verma"
-                            data-email="amit@gmail.com"
-                            data-role="Job Seeker"
-                            data-status="Active"
-                            data-date="08 Dec 2026">
-
-                            <td>
-                                <div class="user-name">Amit Verma</div>
-                                <div class="user-email">amit@gmail.com</div>
-                            </td>
-
-                            <td><span class="role job-seeker">Job Seeker</span></td>
-                            <td>08 Dec 2026</td>
-                            <td><span class="status active">Active</span></td>
-
-                            <td>
-                                <div class="actions">
-                                    <button class="action-btn view-btn" onclick="viewUser(this)">View</button>
-                                    <button class="action-btn deactivate-btn" onclick="toggleUser(this)">Deactivate</button>
-                                </div>
-                            </td>
-                        </tr>
-
-                        <tr data-name="Neha Desai"
-                            data-email="neha@gmail.com"
-                            data-role="Recruiter"
-                            data-status="Inactive"
-                            data-date="07 Dec 2026">
-
-                            <td>
-                                <div class="user-name">Neha Desai</div>
-                                <div class="user-email">neha@gmail.com</div>
-                            </td>
-
-                            <td><span class="role recruiter">Recruiter</span></td>
-                            <td>07 Dec 2026</td>
-                            <td><span class="status inactive">Inactive</span></td>
-
-                            <td>
-                                <div class="actions">
-                                    <button class="action-btn view-btn" onclick="viewUser(this)">View</button>
-                                    <button class="action-btn toggle-btn" onclick="toggleUser(this)">Activate</button>
-                                </div>
-                            </td>
-                        </tr>
-
-                        <tr data-name="Sneha Kulkarni"
-                            data-email="sneha@gmail.com"
-                            data-role="Job Seeker"
-                            data-status="Active"
-                            data-date="06 Dec 2026">
-
-                            <td>
-                                <div class="user-name">Sneha Kulkarni</div>
-                                <div class="user-email">sneha@gmail.com</div>
-                            </td>
-
-                            <td><span class="role job-seeker">Job Seeker</span></td>
-                            <td>06 Dec 2026</td>
-                            <td><span class="status active">Active</span></td>
-
-                            <td>
-                                <div class="actions">
-                                    <button class="action-btn view-btn" onclick="viewUser(this)">View</button>
-                                    <button class="action-btn deactivate-btn" onclick="toggleUser(this)">Deactivate</button>
-                                </div>
-                            </td>
-                        </tr>
-
-                        <tr data-name="Admin User"
-                            data-email="admin@jobentry.com"
-                            data-role="Admin"
-                            data-status="Active"
-                            data-date="01 Dec 2026">
-
-                            <td>
-                                <div class="user-name">Admin User</div>
-                                <div class="user-email">admin@jobentry.com</div>
-                            </td>
-
-                            <td><span class="role admin">Admin</span></td>
-                            <td>01 Dec 2026</td>
-                            <td><span class="status active">Active</span></td>
-
-                            <td>
-                                <div class="actions">
-                                    <button class="action-btn view-btn" onclick="viewUser(this)">View</button>
-                                    <span style="color:#89938f;font-size:12px;">Protected</span>
-                                </div>
-                            </td>
-                        </tr>
-
                     </tbody>
                 </table>
 
                 <div class="no-results" id="noResults">
-                    No users found matching your search.
+                    No users found matching your filters.
                 </div>
 
+            </div>
+
+            <div class="pagination" id="pagination">
+                <button type="button" id="prevPage" disabled>← Previous</button>
+                <span id="pageInfo">Page 1</span>
+                <button type="button" id="nextPage" disabled>Next →</button>
             </div>
 
         </section>
 
     </main>
 
+    <div class="modal-backdrop" id="userModal" aria-hidden="true">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="userModalTitle">
+            <div class="modal-header">
+                <h2 id="userModalTitle">User Details</h2>
+                <button type="button" class="modal-close" id="userModalClose" aria-label="Close">✕</button>
+            </div>
+            <div id="userModalBody"></div>
+        </div>
+    </div>
+
     <footer class="footer">
         © 2026 JobEntry. All rights reserved.
     </footer>
 
+    {% include "_jobentry_api_config.html" %}
+    <script src="{{ url_for('static', filename='js/api.js') }}"></script>
     <script>
+    document.addEventListener("DOMContentLoaded", async function () {
+        const currentUser = await JobEntryAuth.require("admin");
+        if (!currentUser) return;
+
+        const ROLE_LABELS = {
+            job_seeker: "Job Seeker",
+            recruiter: "Recruiter",
+            admin: "Admin"
+        };
+
+        const ROLE_CLASSES = {
+            job_seeker: "job-seeker",
+            recruiter: "recruiter",
+            admin: "admin"
+        };
+
         const searchInput = document.getElementById("searchInput");
         const roleFilter = document.getElementById("roleFilter");
         const statusFilter = document.getElementById("statusFilter");
+        const usersTable = document.getElementById("usersTable");
+        const noResults = document.getElementById("noResults");
+        const showingCount = document.getElementById("showingCount");
+        const message = document.getElementById("usersMessage");
+        const prevPage = document.getElementById("prevPage");
+        const nextPage = document.getElementById("nextPage");
+        const pageInfo = document.getElementById("pageInfo");
+        const userModal = document.getElementById("userModal");
+        const userModalTitle = document.getElementById("userModalTitle");
+        const userModalBody = document.getElementById("userModalBody");
+        const userModalClose = document.getElementById("userModalClose");
 
-        function filterUsers() {
-            const searchValue = searchInput.value.toLowerCase().trim();
-            const selectedRole = roleFilter.value;
-            const selectedStatus = statusFilter.value;
+        const PAGE_SIZE = 10;
 
-            const rows = document.querySelectorAll("#usersTable tr");
+        let currentPage = 1;
+        let totalCount = 0;
+        let nextUrl = null;
+        let previousUrl = null;
+        let users = [];
+        let searchTimer = null;
+        let requestToken = 0;
 
-            let visibleCount = 0;
+        function initials(name) {
+            const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
+            if (!parts.length) return "U";
+            return (parts[0].charAt(0) + (parts.length > 1 ? parts[parts.length - 1].charAt(0) : ""))
+                .toUpperCase();
+        }
 
-            rows.forEach(row => {
-                const name = row.dataset.name.toLowerCase();
-                const email = row.dataset.email.toLowerCase();
-                const role = row.dataset.role;
-                const status = row.dataset.status;
+        function statusClass(status) {
+            const value = String(status || "").toLowerCase();
+            if (value === "active") return "active";
+            if (value === "inactive") return "inactive";
+            return "pending";
+        }
 
-                const matchesSearch =
-                    name.includes(searchValue) ||
-                    email.includes(searchValue);
+        function isProtected(user) {
+            return user.role === "admin" || user.user_id === currentUser.user_id;
+        }
 
-                const matchesRole =
-                    selectedRole === "all" || role === selectedRole;
+        function renderStats(data) {
+            JobEntryUI.setText("totalUsers", data.total_users || 0);
+            JobEntryUI.setText("jobSeekerCount", data.job_seekers || 0);
+            JobEntryUI.setText("recruiterCount", data.recruiters || 0);
+        }
 
-                const matchesStatus =
-                    selectedStatus === "all" || status === selectedStatus;
+        async function loadStats() {
+            try {
+                const [dashboard, activeUsers] = await Promise.all([
+                    JobEntryAPI.get("/admin/dashboard/"),
+                    JobEntryAPI.get("/admin/users/", {
+                        params: { status: "Active", page: 1, page_size: 1 }
+                    })
+                ]);
+                renderStats(dashboard.stats || {});
+                JobEntryUI.setText("activeUsers", activeUsers.count || 0);
+            } catch (error) {
+                /* Stats remain at their last values. */
+            }
+        }
 
-                if (matchesSearch && matchesRole && matchesStatus) {
-                    row.style.display = "";
-                    visibleCount++;
+        function renderUsers() {
+            usersTable.innerHTML = "";
+
+            if (!users.length) {
+                noResults.style.display = "block";
+                showingCount.textContent = "Showing 0 users";
+                return;
+            }
+
+            noResults.style.display = "none";
+
+            users.forEach(function (item) {
+                const displayName = item.full_name || item.username || "User";
+                const roleLabel = ROLE_LABELS[item.role] || item.role || "User";
+                const roleClass = ROLE_CLASSES[item.role] || "job-seeker";
+                const status = item.status || "Active";
+                const protectedAccount = isProtected(item);
+
+                const row = document.createElement("tr");
+
+                const userCell = document.createElement("td");
+                userCell.innerHTML =
+                    '<div class="user-name">' + JobEntryUI.escapeHtml(displayName) + '</div>' +
+                    '<div class="user-email">' + JobEntryUI.escapeHtml(item.email || "") + '</div>';
+
+                const roleCell = document.createElement("td");
+                roleCell.innerHTML =
+                    '<span class="role ' + JobEntryUI.escapeHtml(roleClass) + '">' +
+                        JobEntryUI.escapeHtml(roleLabel) + '</span>';
+
+                const dateCell = document.createElement("td");
+                dateCell.textContent = JobEntryUI.formatDate(item.created_at);
+
+                const statusCell = document.createElement("td");
+                statusCell.innerHTML =
+                    '<span class="status ' + statusClass(status) + '">' +
+                        JobEntryUI.escapeHtml(status) + '</span>';
+
+                const actionsCell = document.createElement("td");
+                const actions = document.createElement("div");
+                actions.className = "actions";
+
+                const viewBtn = document.createElement("button");
+                viewBtn.type = "button";
+                viewBtn.className = "action-btn view-btn";
+                viewBtn.textContent = "View";
+                viewBtn.addEventListener("click", function () {
+                    openUserModal(item);
+                });
+                actions.appendChild(viewBtn);
+
+                if (protectedAccount) {
+                    const protectedText = document.createElement("span");
+                    protectedText.style.cssText = "color:#89938f;font-size:12px;align-self:center;";
+                    protectedText.textContent = "Protected";
+                    actions.appendChild(protectedText);
                 } else {
-                    row.style.display = "none";
+                    const toggleBtn = document.createElement("button");
+                    toggleBtn.type = "button";
+                    const isActive = status === "Active";
+                    toggleBtn.className = "action-btn " + (isActive ? "deactivate-btn" : "toggle-btn");
+                    toggleBtn.textContent = isActive ? "Deactivate" : "Activate";
+                    toggleBtn.addEventListener("click", function () {
+                        toggleUser(item, toggleBtn);
+                    });
+                    actions.appendChild(toggleBtn);
                 }
+
+                actionsCell.appendChild(actions);
+                row.appendChild(userCell);
+                row.appendChild(roleCell);
+                row.appendChild(dateCell);
+                row.appendChild(statusCell);
+                row.appendChild(actionsCell);
+                usersTable.appendChild(row);
             });
-
-            document.getElementById("showingCount").textContent =
-                `Showing ${visibleCount} users`;
-
-            document.getElementById("noResults").style.display =
-                visibleCount === 0 ? "block" : "none";
         }
 
-        searchInput.addEventListener("input", filterUsers);
-        roleFilter.addEventListener("change", filterUsers);
-        statusFilter.addEventListener("change", filterUsers);
-
-        function updateStats() {
-            const rows = document.querySelectorAll("#usersTable tr");
-
-            let jobSeekers = 0;
-            let recruiters = 0;
-            let active = 0;
-
-            rows.forEach(row => {
-                if (row.dataset.role === "Job Seeker") jobSeekers++;
-                if (row.dataset.role === "Recruiter") recruiters++;
-                if (row.dataset.status === "Active") active++;
-            });
-
-            document.getElementById("totalUsers").textContent = rows.length;
-            document.getElementById("jobSeekerCount").textContent = jobSeekers;
-            document.getElementById("recruiterCount").textContent = recruiters;
-            document.getElementById("activeUsers").textContent = active;
+        function updatePagination() {
+            const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
+            pageInfo.textContent = "Page " + currentPage + " of " + totalPages;
+            prevPage.disabled = !previousUrl;
+            nextPage.disabled = !nextUrl;
         }
 
-        function toggleUser(button) {
-            const row = button.closest("tr");
+        async function loadUsers(page) {
+            const token = ++requestToken;
+            currentPage = page || 1;
+            JobEntryUI.clearMessage(message);
+            noResults.style.display = "none";
 
-            if (row.dataset.role === "Admin") {
-                alert("Admin account cannot be changed from this page.");
-                return;
+            usersTable.innerHTML =
+                '<tr class="loading-row"><td colspan="5">Loading users...</td></tr>';
+
+            const params = {
+                page: currentPage,
+                page_size: PAGE_SIZE
+            };
+            const search = searchInput.value.trim();
+            if (search) params.search = search;
+            if (roleFilter.value !== "all") params.role = roleFilter.value;
+            if (statusFilter.value !== "all") params.status = statusFilter.value;
+
+            try {
+                const data = await JobEntryAPI.get("/admin/users/", { params: params });
+                if (token !== requestToken) return;
+
+                users = data.results || [];
+                totalCount = data.count || 0;
+                nextUrl = data.next || null;
+                previousUrl = data.previous || null;
+
+                showingCount.textContent =
+                    "Showing " + users.length + " of " + totalCount +
+                    (totalCount === 1 ? " user" : " users");
+
+                renderUsers();
+                updatePagination();
+            } catch (error) {
+                if (token !== requestToken) return;
+                users = [];
+                totalCount = 0;
+                nextUrl = null;
+                previousUrl = null;
+                renderUsers();
+                updatePagination();
+                showingCount.textContent = "Users could not be loaded";
+                JobEntryUI.showMessage(message, JobEntryAPI.getErrorMessage(error), "error");
             }
+        }
 
-            const currentStatus = row.dataset.status;
-            const newStatus = currentStatus === "Active" ? "Inactive" : "Active";
-
+        async function toggleUser(user, button) {
+            const newStatus = user.status === "Active" ? "Inactive" : "Active";
             const action = newStatus === "Active" ? "activate" : "deactivate";
-
-            if (!confirm(`Are you sure you want to ${action} this user?`)) {
+            if (!window.confirm("Are you sure you want to " + action + " " +
+                (user.full_name || user.email) + "?")) {
                 return;
             }
 
-            row.dataset.status = newStatus;
+            JobEntryUI.clearMessage(message);
+            JobEntryUI.setLoading(button, true, "Saving...");
 
-            const statusCell = row.querySelector(".status");
-
-            statusCell.textContent = newStatus;
-            statusCell.className =
-                newStatus === "Active" ? "status active" : "status inactive";
-
-            if (newStatus === "Active") {
-                button.textContent = "Deactivate";
-                button.className = "action-btn deactivate-btn";
-            } else {
-                button.textContent = "Activate";
-                button.className = "action-btn toggle-btn";
+            try {
+                const updated = await JobEntryAPI.patch(
+                    "/admin/users/" + user.user_id + "/",
+                    { status: newStatus }
+                );
+                const index = users.findIndex(function (item) {
+                    return item.user_id === user.user_id;
+                });
+                if (index !== -1) users[index] = updated;
+                renderUsers();
+                updatePagination();
+                await loadStats();
+                JobEntryUI.showMessage(
+                    message,
+                    (updated.full_name || updated.email) + " is now " + updated.status + ".",
+                    "success"
+                );
+            } catch (error) {
+                JobEntryUI.showMessage(message, JobEntryAPI.getErrorMessage(error), "error");
+                JobEntryUI.setLoading(button, false);
+                renderUsers();
             }
-
-            updateStats();
-            filterUsers();
         }
 
-        function viewUser(button) {
-            const row = button.closest("tr");
-
-            const name = row.dataset.name;
-            const email = row.dataset.email;
-            const role = row.dataset.role;
-            const status = row.dataset.status;
-            const date = row.dataset.date;
-
-            alert(
-                "USER DETAILS\n\n" +
-                "Name: " + name + "\n" +
-                "Email: " + email + "\n" +
-                "Role: " + role + "\n" +
-                "Joined: " + date + "\n" +
-                "Status: " + status
-            );
+        function openUserModal(item) {
+            userModalTitle.textContent = item.full_name || item.username || "User Details";
+            userModalBody.innerHTML =
+                '<div class="detail-row"><span>Full Name</span><strong>' +
+                    JobEntryUI.escapeHtml(item.full_name || "—") + '</strong></div>' +
+                '<div class="detail-row"><span>Username</span><strong>' +
+                    JobEntryUI.escapeHtml(item.username || "—") + '</strong></div>' +
+                '<div class="detail-row"><span>Email</span><strong>' +
+                    JobEntryUI.escapeHtml(item.email || "—") + '</strong></div>' +
+                '<div class="detail-row"><span>Phone</span><strong>' +
+                    JobEntryUI.escapeHtml(item.phone || "Not provided") + '</strong></div>' +
+                '<div class="detail-row"><span>Role</span><strong>' +
+                    JobEntryUI.escapeHtml(ROLE_LABELS[item.role] || item.role) + '</strong></div>' +
+                '<div class="detail-row"><span>Status</span><strong>' +
+                    JobEntryUI.escapeHtml(item.status || "—") + '</strong></div>' +
+                '<div class="detail-row"><span>Account Active</span><strong>' +
+                    (item.is_active ? "Yes" : "No") + '</strong></div>' +
+                '<div class="detail-row"><span>Joined On</span><strong>' +
+                    JobEntryUI.escapeHtml(JobEntryUI.formatDate(item.created_at, true)) + '</strong></div>';
+            userModal.classList.add("open");
+            userModal.setAttribute("aria-hidden", "false");
         }
 
-        updateStats();
+        function closeModal() {
+            userModal.classList.remove("open");
+            userModal.setAttribute("aria-hidden", "true");
+        }
+
+        userModalClose.addEventListener("click", closeModal);
+        userModal.addEventListener("click", function (event) {
+            if (event.target === userModal) closeModal();
+        });
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape") closeModal();
+        });
+
+        searchInput.addEventListener("input", function () {
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(function () { loadUsers(1); }, 350);
+        });
+
+        roleFilter.addEventListener("change", function () { loadUsers(1); });
+        statusFilter.addEventListener("change", function () { loadUsers(1); });
+
+        prevPage.addEventListener("click", function () {
+            if (currentPage > 1) loadUsers(currentPage - 1);
+        });
+
+        nextPage.addEventListener("click", function () {
+            if (nextUrl) loadUsers(currentPage + 1);
+        });
+
+        await Promise.all([loadStats(), loadUsers(1)]);
+    });
     </script>
-
 </body>
 </html>

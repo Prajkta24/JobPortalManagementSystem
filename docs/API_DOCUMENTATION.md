@@ -6,6 +6,13 @@
 **Planned Backend:** Python Django  
 **Database:** MySQL  
 **API Architecture:** REST API  
+
+> **Implementation note:** The Django API is now implemented under
+> `backend/api/`. For the authoritative list of implemented routes,
+> permissions, upload scanning behavior, and response codes, see
+> [`BACKEND_API_REFERENCE.md`](BACKEND_API_REFERENCE.md). This document remains
+> the original requirements/proposal reference and contains some proposed
+> paths that differ from the final implemented API.
 **Current Status:** Proposed — Backend Not Implemented
 
 ---

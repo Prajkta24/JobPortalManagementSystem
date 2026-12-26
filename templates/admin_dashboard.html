@@ -339,7 +339,31 @@
 
         @media (max-width: 650px) {
             .topbar {
-                padding: 0 15px;
+                padding: 0 12px;
+                gap: 8px;
+            }
+
+            .logo {
+                font-size: 21px;
+            }
+
+            .topbar-right {
+                gap: 8px;
+                min-width: 0;
+            }
+
+            .topbar a {
+                font-size: 12px;
+            }
+
+            .topbar-right a:first-child {
+                display: none;
+            }
+
+            .admin-badge {
+                padding: 6px 9px;
+                font-size: 11px;
+                white-space: nowrap;
             }
 
             .sidebar {
@@ -393,13 +417,13 @@
 </head>
 
 <body>
-
 <header class="topbar">
     <div class="logo">JobEntry</div>
 
     <div class="topbar-right">
         <a href="{{ url_for('home') }}">Visit Website</a>
-        <span class="admin-badge">Administrator</span>
+        <a href="{{ url_for('notifications') }}">Notifications</a>
+        <span class="admin-badge" id="adminBadge">Administrator</span>
     </div>
 </header>
 
@@ -411,20 +435,25 @@
         <a href="#overview" class="active"><span>📊</span> Overview</a>
         <a href="{{ url_for('admin_users') }}"><span>👥</span> Users</a>
         <a href="{{ url_for('admin_jobs') }}"><span>💼</span> Job Listings</a>
-        <a href="#activity"><span>🔔</span> Activity</a>
+        <a href="{{ url_for('admin_reported_jobs') }}"><span>🚩</span> Reported Jobs</a>
+        <a href="#activity"><span>🔔</span> Applications</a>
         <a href="#quick-actions"><span>⚙️</span> Quick Actions</a>
-        <a href="{{ url_for('login') }}"><span>🚪</span> Logout</a>
+        <a href="{{ url_for('notifications') }}"><span>📩</span> Notifications</a>
+        <a href="{{ url_for('login') }}" id="logoutLink"><span>🚪</span> Logout</a>
     </aside>
 
     <main class="main" id="overview">
 
+        <div id="adminDashboardMessage" role="status"
+             style="display:none;margin-bottom:18px;padding:10px 12px;border-radius:8px;font-size:13px;"></div>
+
         <div class="welcome">
             <div>
-                <h1>Admin Dashboard</h1>
+                <h1 id="adminWelcome">Admin Dashboard</h1>
                 <p>Monitor and manage your JobEntry platform.</p>
             </div>
 
-            <span class="date-label">Platform Overview</span>
+            <span class="date-label" id="dateLabel">Platform Overview</span>
         </div>
 
         <section class="stats">
@@ -432,28 +461,28 @@
             <div class="stat-card">
                 <div class="stat-icon">👥</div>
                 <p>Total Registered Users</p>
-                <h2>1,250</h2>
+                <h2 id="statTotalUsers">0</h2>
                 <span>All platform users</span>
             </div>
 
             <div class="stat-card">
                 <div class="stat-icon">💼</div>
                 <p>Total Job Listings</p>
-                <h2>320</h2>
+                <h2 id="statTotalJobs">0</h2>
                 <span>Posted by recruiters</span>
             </div>
 
             <div class="stat-card">
                 <div class="stat-icon">📄</div>
                 <p>Total Applications</p>
-                <h2>2,840</h2>
+                <h2 id="statTotalApplications">0</h2>
                 <span>Candidate applications</span>
             </div>
 
             <div class="stat-card">
                 <div class="stat-icon">⚠️</div>
-                <p>Reported Jobs</p>
-                <h2>8</h2>
+                <p>Pending Reported Jobs</p>
+                <h2 id="statReportedJobs">0</h2>
                 <span>Require attention</span>
             </div>
 
@@ -469,40 +498,8 @@
                         <a href="{{ url_for('admin_users') }}">View All</a>
                     </div>
 
-                    <div class="activity-item">
-                        <div class="activity-icon">👤</div>
-                        <div class="activity-info">
-                            <h4>Rahul Sharma</h4>
-                            <p>Job Seeker · Registered recently</p>
-                        </div>
-                        <span class="status active-status">Active</span>
-                    </div>
-
-                    <div class="activity-item">
-                        <div class="activity-icon">🏢</div>
-                        <div class="activity-info">
-                            <h4>Priya Enterprises</h4>
-                            <p>Recruiter · Registered recently</p>
-                        </div>
-                        <span class="status active-status">Active</span>
-                    </div>
-
-                    <div class="activity-item">
-                        <div class="activity-icon">👤</div>
-                        <div class="activity-info">
-                            <h4>Amit Verma</h4>
-                            <p>Job Seeker · Registered recently</p>
-                        </div>
-                        <span class="status active-status">Active</span>
-                    </div>
-
-                    <div class="activity-item">
-                        <div class="activity-icon">🏢</div>
-                        <div class="activity-info">
-                            <h4>Tech Solutions</h4>
-                            <p>Recruiter · Registered recently</p>
-                        </div>
-                        <span class="status pending-status">Pending</span>
+                    <div id="recentUsers">
+                        <p style="color:#888;font-size:13px;padding:12px 0;">Loading recent users...</p>
                     </div>
                 </section>
 
@@ -512,31 +509,8 @@
                         <a href="{{ url_for('admin_jobs') }}">View All</a>
                     </div>
 
-                    <div class="activity-item">
-                        <div class="activity-icon">💼</div>
-                        <div class="activity-info">
-                            <h4>Frontend Developer</h4>
-                            <p>Google · Mumbai</p>
-                        </div>
-                        <span class="status active-status">Active</span>
-                    </div>
-
-                    <div class="activity-item">
-                        <div class="activity-icon">💼</div>
-                        <div class="activity-info">
-                            <h4>Python Developer</h4>
-                            <p>Microsoft · Navi Mumbai</p>
-                        </div>
-                        <span class="status active-status">Active</span>
-                    </div>
-
-                    <div class="activity-item">
-                        <div class="activity-icon">💼</div>
-                        <div class="activity-info">
-                            <h4>Full Stack Developer</h4>
-                            <p>Amazon · Mumbai</p>
-                        </div>
-                        <span class="status pending-status">Under Review</span>
+                    <div id="recentJobs">
+                        <p style="color:#888;font-size:13px;padding:12px 0;">Loading recent jobs...</p>
                     </div>
                 </section>
 
@@ -551,57 +525,52 @@
 
                     <div class="overview-row">
                         <span>Job Seekers</span>
-                        <strong>980</strong>
+                        <strong id="overviewSeekers">0</strong>
                     </div>
 
                     <div class="overview-row">
                         <span>Recruiters</span>
-                        <strong>270</strong>
+                        <strong id="overviewRecruiters">0</strong>
+                    </div>
+
+                    <div class="overview-row">
+                        <span>Total Companies</span>
+                        <strong id="overviewCompanies">0</strong>
                     </div>
 
                     <div class="overview-row">
                         <span>Active Jobs</span>
-                        <strong>280</strong>
+                        <strong id="overviewActiveJobs">0</strong>
                     </div>
 
                     <div class="overview-row">
                         <span>Pending Job Reviews</span>
-                        <strong>12</strong>
+                        <strong id="overviewPendingJobs">0</strong>
                     </div>
 
                     <div class="overview-row">
                         <span>Reported Jobs</span>
-                        <strong>8</strong>
+                        <strong id="overviewReportedJobs">0</strong>
                     </div>
                 </section>
 
                 <section class="panel" id="activity">
                     <div class="panel-header">
-                        <h2>Recent Activity</h2>
+                        <h2>Recent Applications</h2>
                     </div>
 
-                    <div class="activity-item">
-                        <div class="activity-icon">👤</div>
-                        <div class="activity-info">
-                            <h4>New user registered</h4>
-                            <p>A new job seeker joined.</p>
-                        </div>
+                    <div id="recentApplications">
+                        <p style="color:#888;font-size:13px;padding:12px 0;">Loading recent applications...</p>
+                    </div>
+                </section>
+
+                <section class="panel" id="companies">
+                    <div class="panel-header">
+                        <h2>Recent Companies</h2>
                     </div>
 
-                    <div class="activity-item">
-                        <div class="activity-icon">💼</div>
-                        <div class="activity-info">
-                            <h4>New job posted</h4>
-                            <p>A recruiter added a listing.</p>
-                        </div>
-                    </div>
-
-                    <div class="activity-item">
-                        <div class="activity-icon">⚠️</div>
-                        <div class="activity-info">
-                            <h4>Job reported</h4>
-                            <p>A job listing needs review.</p>
-                        </div>
+                    <div id="recentCompanies">
+                        <p style="color:#888;font-size:13px;padding:12px 0;">Loading companies...</p>
                     </div>
                 </section>
 
@@ -661,5 +630,189 @@
 
 </div>
 
+{% include "_jobentry_api_config.html" %}
+<script src="{{ url_for('static', filename='js/api.js') }}"></script>
+<script>
+document.addEventListener("DOMContentLoaded", async function () {
+    const user = await JobEntryAuth.require("admin");
+    if (!user) return;
+
+    const message = document.getElementById("adminDashboardMessage");
+
+    const roleLabels = {
+        job_seeker: "Job Seeker",
+        recruiter: "Recruiter",
+        admin: "Admin"
+    };
+
+    const today = new Date();
+    document.getElementById("dateLabel").textContent =
+        today.toLocaleDateString("en-GB", { day: "2-digit", month: "long", year: "numeric" });
+
+    const name = user.full_name || user.username || "Administrator";
+    JobEntryUI.setText("adminWelcome", "Welcome back, " + name + "!");
+    JobEntryUI.setText("adminBadge", "Administrator · " + name);
+
+    const logoutLink = document.getElementById("logoutLink");
+    logoutLink.addEventListener("click", async function (event) {
+        event.preventDefault();
+        await JobEntryAuth.logout();
+        window.location.href = "/login";
+    });
+
+    function approvalStyle(value) {
+        const status = String(value || "").toLowerCase();
+        if (status === "approved") return "background:#e8faf5;color:#009d73;";
+        if (status === "rejected") return "background:#ffe9e9;color:#d04444;";
+        return "background:#fff4d6;color:#a66b00;";
+    }
+
+    function userStatusStyle(value) {
+        const status = String(value || "").toLowerCase();
+        if (status === "active") return "background:#e8faf5;color:#009d73;";
+        if (status === "inactive") return "background:#ffe9e9;color:#d04444;";
+        return "background:#fff4d6;color:#a66b00;";
+    }
+
+    function emptyRow(container, text) {
+        const p = document.createElement("p");
+        p.style.cssText = "color:#888;font-size:13px;padding:12px 0;";
+        p.textContent = text;
+        container.appendChild(p);
+    }
+
+    function renderRecentUsers(users) {
+        const container = document.getElementById("recentUsers");
+        container.innerHTML = "";
+        if (!users.length) {
+            emptyRow(container, "No registered users yet.");
+            return;
+        }
+
+        users.forEach(function (item) {
+            const row = document.createElement("div");
+            row.className = "activity-item";
+            const label = roleLabels[item.role] || item.role || "User";
+            const icon = item.role === "recruiter" ? "🏢" : (item.role === "admin" ? "🛡" : "👤");
+            row.innerHTML =
+                '<div class="activity-icon">' + icon + '</div>' +
+                '<div class="activity-info">' +
+                    '<h4>' + JobEntryUI.escapeHtml(item.full_name || item.username || "User") + '</h4>' +
+                    '<p>' + JobEntryUI.escapeHtml(label + " · " + (item.email || "") +
+                        " · " + JobEntryUI.formatDate(item.created_at)) + '</p>' +
+                '</div>' +
+                '<span class="status" style="' + userStatusStyle(item.status) + '">' +
+                    JobEntryUI.escapeHtml(item.status || "Active") + '</span>';
+            container.appendChild(row);
+        });
+    }
+
+    function renderRecentJobs(jobs) {
+        const container = document.getElementById("recentJobs");
+        container.innerHTML = "";
+        if (!jobs.length) {
+            emptyRow(container, "No job listings posted yet.");
+            return;
+        }
+
+        jobs.forEach(function (job) {
+            const row = document.createElement("div");
+            row.className = "activity-item";
+            const applicants = Number(job.applications_count || 0);
+            row.innerHTML =
+                '<div class="activity-icon">💼</div>' +
+                '<div class="activity-info">' +
+                    '<h4>' + JobEntryUI.escapeHtml(job.job_title || "Untitled Job") + '</h4>' +
+                    '<p>' + JobEntryUI.escapeHtml(
+                        (job.company_name || "Company") + " · " +
+                        (job.location || "Location not specified") + " · " +
+                        applicants + (applicants === 1 ? " applicant" : " applicants")
+                    ) + '</p>' +
+                '</div>' +
+                '<span class="status" style="' + approvalStyle(job.approval_status) + '">' +
+                    JobEntryUI.escapeHtml(job.approval_status || "Pending") + '</span>';
+            container.appendChild(row);
+        });
+    }
+
+    function renderRecentApplications(applications) {
+        const container = document.getElementById("recentApplications");
+        container.innerHTML = "";
+        if (!applications.length) {
+            emptyRow(container, "No applications received yet.");
+            return;
+        }
+
+        applications.forEach(function (application) {
+            const row = document.createElement("div");
+            row.className = "activity-item";
+            row.innerHTML =
+                '<div class="activity-icon">📄</div>' +
+                '<div class="activity-info">' +
+                    '<h4>' + JobEntryUI.escapeHtml(application.candidate_name || "Candidate") +
+                        ' → ' + JobEntryUI.escapeHtml(application.job_title || "Untitled Job") + '</h4>' +
+                    '<p>' + JobEntryUI.escapeHtml(
+                        (application.company_name || "Company") + " · " +
+                        (application.application_status || "Pending") + " · " +
+                        JobEntryUI.formatDate(application.applied_at)
+                    ) + '</p>' +
+                '</div>';
+            container.appendChild(row);
+        });
+    }
+
+    function renderRecentCompanies(companies) {
+        const container = document.getElementById("recentCompanies");
+        container.innerHTML = "";
+        if (!companies.length) {
+            emptyRow(container, "No companies registered yet.");
+            return;
+        }
+
+        companies.forEach(function (company) {
+            const row = document.createElement("div");
+            row.className = "activity-item";
+            row.innerHTML =
+                '<div class="activity-icon">🏢</div>' +
+                '<div class="activity-info">' +
+                    '<h4>' + JobEntryUI.escapeHtml(company.company_name || "Company") + '</h4>' +
+                    '<p>' + JobEntryUI.escapeHtml(
+                        (company.industry || "Industry not specified") + " · " +
+                        (company.location || "Location not specified")
+                    ) + '</p>' +
+                '</div>';
+            container.appendChild(row);
+        });
+    }
+
+    try {
+        const data = await JobEntryAPI.get("/admin/dashboard/");
+        const stats = data.stats || {};
+
+        JobEntryUI.setText("statTotalUsers", stats.total_users || 0);
+        JobEntryUI.setText("statTotalJobs", stats.total_jobs || 0);
+        JobEntryUI.setText("statTotalApplications", stats.total_applications || 0);
+        JobEntryUI.setText("statReportedJobs", stats.reported_jobs || 0);
+        JobEntryUI.setText("overviewSeekers", stats.job_seekers || 0);
+        JobEntryUI.setText("overviewRecruiters", stats.recruiters || 0);
+        JobEntryUI.setText("overviewCompanies", stats.total_companies || 0);
+        JobEntryUI.setText("overviewActiveJobs", stats.active_jobs || 0);
+        JobEntryUI.setText("overviewPendingJobs", stats.pending_job_reviews || 0);
+        JobEntryUI.setText("overviewReportedJobs", stats.reported_jobs || 0);
+
+        renderRecentUsers(data.recent_users || []);
+        renderRecentJobs(data.recent_jobs || []);
+        renderRecentApplications(data.recent_applications || []);
+        renderRecentCompanies(data.recent_companies || []);
+    } catch (error) {
+        JobEntryUI.showMessage(message, JobEntryAPI.getErrorMessage(error), "error");
+        ["recentUsers", "recentJobs", "recentApplications", "recentCompanies"].forEach(function (id) {
+            const container = document.getElementById(id);
+            container.innerHTML = "";
+            emptyRow(container, "This data could not be loaded.");
+        });
+    }
+});
+</script>
 </body>
 </html>

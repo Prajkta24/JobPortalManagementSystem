@@ -233,6 +233,11 @@
             color: #2563a8;
         }
 
+        .selected {
+            background: #e5f8ed;
+            color: #16864a;
+        }
+
         .actions {
             display: flex;
             gap: 8px;
@@ -309,6 +314,267 @@
 </head>
 
 <body>
+    <style>
+        .state-message {
+            display: none;
+            margin-bottom: 16px;
+            padding: 12px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            line-height: 1.45;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin-top: 20px;
+            font-size: 13px;
+            color: #718096;
+        }
+
+        .pagination button {
+            border: 1px solid #dce2e7;
+            background: white;
+            padding: 8px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+            color: #374151;
+        }
+
+        .pagination button:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 30, 26, 0.45);
+            display: none;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 40px 15px;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 680px;
+            padding: 25px;
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.18);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 15px;
+            margin-bottom: 18px;
+        }
+
+        .modal-header h2 {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+
+        .modal-header p {
+            color: #718096;
+            font-size: 13px;
+        }
+
+        .modal-close {
+            border: none;
+            background: #f1f5f4;
+            color: #374151;
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 17px;
+            flex-shrink: 0;
+        }
+
+        .modal-section {
+            border-top: 1px solid #edf1ef;
+            padding-top: 16px;
+            margin-top: 16px;
+        }
+
+        .modal-section h3 {
+            font-size: 14px;
+            margin-bottom: 10px;
+            color: #26332e;
+        }
+
+        .modal-section p {
+            font-size: 13px;
+            color: #4b5563;
+            line-height: 1.65;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px 16px;
+            font-size: 13px;
+        }
+
+        .detail-grid div span {
+            display: block;
+            color: #89938f;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            margin-bottom: 3px;
+        }
+
+        .detail-grid div strong {
+            color: #26332e;
+            font-weight: bold;
+            word-break: break-word;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .modal-actions button,
+        .offer-form button,
+        .notes-form button {
+            border: none;
+            padding: 10px 14px;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .modal-actions .view-btn,
+        .secondary-btn {
+            background: #edf2f7;
+            color: #374151;
+        }
+
+        .offer-form,
+        .notes-form {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .offer-form label,
+        .notes-form label {
+            display: block;
+            font-size: 12px;
+            color: #4b5563;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .offer-form input,
+        .notes-form textarea {
+            width: 100%;
+            padding: 10px 11px;
+            border: 1px solid #dce2e7;
+            border-radius: 7px;
+            font-size: 13px;
+            font-family: inherit;
+            outline: none;
+        }
+
+        .offer-form input:focus,
+        .notes-form textarea:focus {
+            border-color: #00b887;
+        }
+
+        .offer-form .full,
+        .notes-form .full,
+        .notes-form .actions,
+        .offer-form .actions {
+            grid-column: 1 / -1;
+        }
+
+        .offer-form select {
+            width: 100%;
+            padding: 10px 11px;
+            border: 1px solid #dce2e7;
+            border-radius: 7px;
+            font-size: 13px;
+            background: white;
+        }
+
+        .offer-item {
+            border: 1px solid #e8edf0;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 9px;
+            font-size: 13px;
+            color: #4b5563;
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .offer-item strong {
+            color: #26332e;
+        }
+
+        .offer-status {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            background: #fff4d6;
+            color: #a66b00;
+        }
+
+        .offer-status.accepted {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .offer-status.rejected,
+        .offer-status.withdrawn {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .offer-status.sent {
+            background: #e0edff;
+            color: #2563a8;
+        }
+
+        .selected-status {
+            background: #e8faf4;
+            color: #009c72;
+        }
+
+        @media (max-width: 550px) {
+            .detail-grid,
+            .offer-form,
+            .notes-form {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
 
     <nav class="navbar">
         <div class="logo">JobEntry</div>
@@ -316,6 +582,7 @@
         <div class="nav-links">
             <a href="{{ url_for('recruiter_dashboard') }}">Dashboard</a>
             <a href="{{ url_for('manage_jobs') }}">My Jobs</a>
+            <a href="{{ url_for('notifications') }}">Notifications</a>
             <a href="{{ url_for('home') }}">Home</a>
         </div>
     </nav>
@@ -336,22 +603,22 @@
         <section class="stats">
             <div class="stat-card">
                 <p>Total Applicants</p>
-                <h2 id="totalCount">5</h2>
+                <h2 id="totalCount">0</h2>
             </div>
 
             <div class="stat-card">
                 <p>Pending Review</p>
-                <h2 id="pendingCount">2</h2>
+                <h2 id="pendingCount">0</h2>
             </div>
 
             <div class="stat-card">
                 <p>Shortlisted</p>
-                <h2 id="shortlistedCount">2</h2>
+                <h2 id="shortlistedCount">0</h2>
             </div>
 
             <div class="stat-card">
                 <p>Rejected</p>
-                <h2 id="rejectedCount">1</h2>
+                <h2 id="rejectedCount">0</h2>
             </div>
         </section>
 
@@ -362,11 +629,16 @@
                 placeholder="Search by applicant name or job title..."
             >
 
+            <select id="jobFilter">
+                <option value="">All Jobs</option>
+            </select>
+
             <select id="statusFilter">
                 <option value="all">All Applications</option>
                 <option value="pending">Pending</option>
                 <option value="review">Under Review</option>
                 <option value="shortlisted">Shortlisted</option>
+                <option value="selected">Selected</option>
                 <option value="rejected">Rejected</option>
             </select>
         </section>
@@ -374,96 +646,13 @@
         <section class="applicants-panel">
             <div class="panel-heading">
                 <h2>All Applicants</h2>
-                <span id="resultCount">5 applicants</span>
+                <span id="resultCount">0 applicants</span>
             </div>
 
+            <div class="state-message" id="applicantsMessage" role="status"></div>
+
             <div id="applicantList">
-
-                <div class="applicant-card" data-name="rahul sharma" data-job="frontend developer" data-status="pending">
-                    <div class="applicant-info">
-                        <div class="avatar">RS</div>
-                        <div>
-                            <h3>Rahul Sharma</h3>
-                            <p>Frontend Developer</p>
-                            <p>rahul.sharma@example.com</p>
-                            <span class="status pending">Pending</span>
-                        </div>
-                    </div>
-                    <div class="actions">
-                        <button class="view-btn" onclick="viewApplicant('Rahul Sharma', 'Frontend Developer', 'rahul.sharma@example.com', 'Mumbai')">View</button>
-                        <button class="shortlist-btn" onclick="updateStatus(this, 'shortlisted')">Shortlist</button>
-                        <button class="reject-btn" onclick="updateStatus(this, 'rejected')">Reject</button>
-                    </div>
-                </div>
-
-                <div class="applicant-card" data-name="priya patil" data-job="python developer" data-status="shortlisted">
-                    <div class="applicant-info">
-                        <div class="avatar">PP</div>
-                        <div>
-                            <h3>Priya Patil</h3>
-                            <p>Python Developer</p>
-                            <p>priya.patil@example.com</p>
-                            <span class="status shortlisted">Shortlisted</span>
-                        </div>
-                    </div>
-                    <div class="actions">
-                        <button class="view-btn" onclick="viewApplicant('Priya Patil', 'Python Developer', 'priya.patil@example.com', 'Navi Mumbai')">View</button>
-                        <button class="shortlist-btn" onclick="updateStatus(this, 'shortlisted')">Shortlist</button>
-                        <button class="reject-btn" onclick="updateStatus(this, 'rejected')">Reject</button>
-                    </div>
-                </div>
-
-                <div class="applicant-card" data-name="amit verma" data-job="full stack developer" data-status="review">
-                    <div class="applicant-info">
-                        <div class="avatar">AV</div>
-                        <div>
-                            <h3>Amit Verma</h3>
-                            <p>Full Stack Developer</p>
-                            <p>amit.verma@example.com</p>
-                            <span class="status review">Under Review</span>
-                        </div>
-                    </div>
-                    <div class="actions">
-                        <button class="view-btn" onclick="viewApplicant('Amit Verma', 'Full Stack Developer', 'amit.verma@example.com', 'Thane')">View</button>
-                        <button class="shortlist-btn" onclick="updateStatus(this, 'shortlisted')">Shortlist</button>
-                        <button class="reject-btn" onclick="updateStatus(this, 'rejected')">Reject</button>
-                    </div>
-                </div>
-
-                <div class="applicant-card" data-name="neha desai" data-job="ui ux designer" data-status="rejected">
-                    <div class="applicant-info">
-                        <div class="avatar">ND</div>
-                        <div>
-                            <h3>Neha Desai</h3>
-                            <p>UI/UX Designer</p>
-                            <p>neha.desai@example.com</p>
-                            <span class="status rejected">Rejected</span>
-                        </div>
-                    </div>
-                    <div class="actions">
-                        <button class="view-btn" onclick="viewApplicant('Neha Desai', 'UI/UX Designer', 'neha.desai@example.com', 'Mumbai')">View</button>
-                        <button class="shortlist-btn" onclick="updateStatus(this, 'shortlisted')">Shortlist</button>
-                        <button class="reject-btn" onclick="updateStatus(this, 'rejected')">Reject</button>
-                    </div>
-                </div>
-
-                <div class="applicant-card" data-name="sneha kulkarni" data-job="web developer intern" data-status="pending">
-                    <div class="applicant-info">
-                        <div class="avatar">SK</div>
-                        <div>
-                            <h3>Sneha Kulkarni</h3>
-                            <p>Web Developer Intern</p>
-                            <p>sneha.kulkarni@example.com</p>
-                            <span class="status pending">Pending</span>
-                        </div>
-                    </div>
-                    <div class="actions">
-                        <button class="view-btn" onclick="viewApplicant('Sneha Kulkarni', 'Web Developer Intern', 'sneha.kulkarni@example.com', 'Navi Mumbai')">View</button>
-                        <button class="shortlist-btn" onclick="updateStatus(this, 'shortlisted')">Shortlist</button>
-                        <button class="reject-btn" onclick="updateStatus(this, 'rejected')">Reject</button>
-                    </div>
-                </div>
-
+                <p style="color:#718096;font-size:13px;padding:20px 0;">Loading applicants...</p>
             </div>
 
             <div class="empty-message" id="emptyMessage">
@@ -473,105 +662,653 @@
 
     </main>
 
+    <div class="modal-backdrop" id="applicantModal" aria-hidden="true">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+            <div class="modal-header">
+                <div>
+                    <h2 id="modalTitle">Applicant Details</h2>
+                    <p id="modalSubtitle"></p>
+                </div>
+                <button type="button" class="modal-close" id="modalClose" aria-label="Close">✕</button>
+            </div>
+
+            <div class="state-message" id="modalMessage" role="status"></div>
+
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
     <footer class="footer">
         © 2026 JobEntry. All rights reserved.
     </footer>
 
+    {% include "_jobentry_api_config.html" %}
+    <script src="{{ url_for('static', filename='js/api.js') }}"></script>
     <script>
+    document.addEventListener("DOMContentLoaded", async function () {
+        const user = await JobEntryAuth.require("recruiter");
+        if (!user) return;
+
+        const STATUS_LABELS = {
+            pending: "Pending",
+            review: "Under Review",
+            shortlisted: "Shortlisted",
+            selected: "Selected",
+            rejected: "Rejected"
+        };
+
         const searchInput = document.getElementById("searchInput");
+        const jobFilter = document.getElementById("jobFilter");
         const statusFilter = document.getElementById("statusFilter");
-        const applicantCards = document.querySelectorAll(".applicant-card");
+        const applicantList = document.getElementById("applicantList");
+        const emptyMessage = document.getElementById("emptyMessage");
+        const resultCount = document.getElementById("resultCount");
+        const message = document.getElementById("applicantsMessage");
 
-        function filterApplicants() {
-            const search = searchInput.value.toLowerCase();
+        const modal = document.getElementById("applicantModal");
+        const modalTitle = document.getElementById("modalTitle");
+        const modalSubtitle = document.getElementById("modalSubtitle");
+        const modalBody = document.getElementById("modalBody");
+        const modalMessage = document.getElementById("modalMessage");
+        const modalClose = document.getElementById("modalClose");
+
+        let applications = [];
+        let offers = [];
+        let interviews = [];
+        let activeApplication = null;
+        let searchTimer = null;
+        let requestToken = 0;
+
+        function statusBadgeClass(status) {
+            const key = String(status || "pending").toLowerCase();
+            if (key === "shortlisted") return "shortlisted";
+            if (key === "rejected") return "rejected";
+            if (key === "review") return "review";
+            return "pending";
+        }
+
+        function statusLabel(status) {
+            const key = String(status || "pending").toLowerCase();
+            return STATUS_LABELS[key] || key.charAt(0).toUpperCase() + key.slice(1);
+        }
+
+        function initials(name) {
+            const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
+            if (!parts.length) return "A";
+            return (parts[0].charAt(0) + (parts.length > 1 ? parts[parts.length - 1].charAt(0) : ""))
+                .toUpperCase();
+        }
+
+        function renderStats(stats) {
+            JobEntryUI.setText("totalCount", stats.total_applicants || 0);
+            JobEntryUI.setText("pendingCount", stats.pending_reviews || 0);
+            JobEntryUI.setText("shortlistedCount", stats.shortlisted || 0);
+            JobEntryUI.setText("rejectedCount", stats.rejected || 0);
+        }
+
+        async function loadStats() {
+            try {
+                const data = await JobEntryAPI.get("/recruiter/dashboard/");
+                renderStats(data.stats || {});
+            } catch (error) {
+                /* Stats stay at zero if dashboard fails; list error is shown separately. */
+            }
+        }
+
+        function renderApplications() {
+            applicantList.innerHTML = "";
+            resultCount.textContent = applications.length +
+                (applications.length === 1 ? " applicant" : " applicants");
+
+            if (!applications.length) {
+                emptyMessage.style.display = "block";
+                emptyMessage.textContent = "No applicants found for these filters.";
+                return;
+            }
+
+            emptyMessage.style.display = "none";
+
+            applications.forEach(function (application) {
+                const name = application.candidate_name || "Candidate";
+                const statusKey = String(application.application_status || "pending").toLowerCase();
+
+                const card = document.createElement("div");
+                card.className = "applicant-card";
+                card.dataset.id = application.application_id;
+
+                const info = document.createElement("div");
+                info.className = "applicant-info";
+
+                const avatar = document.createElement("div");
+                avatar.className = "avatar";
+                avatar.textContent = initials(name);
+
+                const text = document.createElement("div");
+                text.innerHTML =
+                    '<h3>' + JobEntryUI.escapeHtml(name) + '</h3>' +
+                    '<p>' + JobEntryUI.escapeHtml(application.job_title || "Untitled Job") +
+                        ' · ' + JobEntryUI.escapeHtml(application.company_name || "Company") + '</p>' +
+                    '<p>' + JobEntryUI.escapeHtml(application.candidate_email || "") +
+                        (application.candidate_location
+                            ? ' · ' + JobEntryUI.escapeHtml(application.candidate_location)
+                            : '') + '</p>' +
+                    '<p style="font-size:12px;color:#94a3a0;">Applied ' +
+                        JobEntryUI.escapeHtml(JobEntryUI.formatDate(application.applied_at)) + '</p>' +
+                    '<span class="status ' + statusBadgeClass(statusKey) + '">' +
+                        JobEntryUI.escapeHtml(statusLabel(statusKey)) + '</span>';
+
+                info.appendChild(avatar);
+                info.appendChild(text);
+
+                const actions = document.createElement("div");
+                actions.className = "actions";
+
+                const viewBtn = document.createElement("button");
+                viewBtn.type = "button";
+                viewBtn.className = "view-btn";
+                viewBtn.textContent = "View";
+                viewBtn.addEventListener("click", function () {
+                    openApplicantModal(application);
+                });
+
+                const shortlistBtn = document.createElement("button");
+                shortlistBtn.type = "button";
+                shortlistBtn.className = "shortlist-btn";
+                shortlistBtn.textContent = "Shortlist";
+                shortlistBtn.disabled = statusKey === "shortlisted";
+                shortlistBtn.addEventListener("click", function () {
+                    updateStatus(application, "shortlisted", shortlistBtn);
+                });
+
+                const rejectBtn = document.createElement("button");
+                rejectBtn.type = "button";
+                rejectBtn.className = "reject-btn";
+                rejectBtn.textContent = "Reject";
+                rejectBtn.disabled = statusKey === "rejected";
+                rejectBtn.addEventListener("click", function () {
+                    updateStatus(application, "rejected", rejectBtn);
+                });
+
+                actions.appendChild(viewBtn);
+                actions.appendChild(shortlistBtn);
+                actions.appendChild(rejectBtn);
+
+                card.appendChild(info);
+                card.appendChild(actions);
+                applicantList.appendChild(card);
+            });
+        }
+
+        async function updateStatus(application, newStatus, button) {
+            JobEntryUI.clearMessage(message);
+            if (button) {
+                JobEntryUI.setLoading(button, true, "Saving...");
+            }
+
+            try {
+                const endpoint = newStatus === "shortlisted"
+                    ? "/recruiter/applications/" + application.application_id + "/shortlist/"
+                    : "/recruiter/applications/" + application.application_id + "/reject/";
+                const updated = await JobEntryAPI.post(endpoint);
+                const index = applications.findIndex(function (item) {
+                    return item.application_id === application.application_id;
+                });
+                if (index !== -1) {
+                    applications[index] = updated;
+                }
+                renderApplications();
+                await loadStats();
+                JobEntryUI.showMessage(
+                    message,
+                    (updated.candidate_name || "Applicant") + " marked as " +
+                        statusLabel(newStatus) + ".",
+                    "success"
+                );
+
+                if (activeApplication && activeApplication.application_id === application.application_id) {
+                    activeApplication = updated;
+                    renderModalBody(updated);
+                }
+            } catch (error) {
+                if (button && button.isConnected) {
+                    JobEntryUI.setLoading(button, false);
+                }
+                JobEntryUI.showMessage(message, JobEntryAPI.getErrorMessage(error), "error");
+            }
+        }
+
+        async function saveRecruiterNotes(application, notes, button) {
+            JobEntryUI.clearMessage(modalMessage);
+            JobEntryUI.setLoading(button, true, "Saving...");
+            try {
+                const updated = await JobEntryAPI.patch(
+                    "/recruiter/applications/" + application.application_id + "/status/",
+                    { recruiter_notes: notes }
+                );
+                replaceApplication(updated);
+                activeApplication = updated;
+                JobEntryUI.showMessage(modalMessage, "Recruiter notes saved.", "success");
+            } catch (error) {
+                JobEntryUI.showMessage(modalMessage, JobEntryAPI.getErrorMessage(error), "error");
+            } finally {
+                JobEntryUI.setLoading(button, false);
+            }
+        }
+
+        function replaceApplication(updated) {
+            const index = applications.findIndex(function (item) {
+                return item.application_id === updated.application_id;
+            });
+            if (index !== -1) applications[index] = updated;
+            renderApplications();
+        }
+
+        async function downloadResume(application, button) {
+            if (!application.resume || !application.resume_download_url) {
+                JobEntryUI.showMessage(modalMessage, "No resume attached to this application.", "error");
+                return;
+            }
+            JobEntryUI.clearMessage(modalMessage);
+            JobEntryUI.setLoading(button, true, "Downloading...");
+            try {
+                const blob = await JobEntryAPI.requestBlob(
+                    "/resumes/" + application.resume + "/download/"
+                );
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement("a");
+                const safeName = String(application.resume_title || "resume")
+                    .replace(/[\\/:*?"<>|]+/g, "_");
+                link.href = url;
+                link.download = safeName;
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+            } catch (error) {
+                JobEntryUI.showMessage(modalMessage, JobEntryAPI.getErrorMessage(error), "error");
+            } finally {
+                JobEntryUI.setLoading(button, false);
+            }
+        }
+
+        function applicationOffers(applicationId) {
+            return offers.filter(function (offer) {
+                return offer.application === applicationId;
+            });
+        }
+
+        async function loadOffersAndInterviews() {
+            try {
+                const [offerData, interviewData] = await Promise.all([
+                    fetchAllPages("/job-offers/"),
+                    fetchAllPages("/interviews/")
+                ]);
+                offers = offerData;
+                interviews = interviewData;
+            } catch (error) {
+                /* Keep existing lists; detail sections show empty state. */
+            }
+        }
+
+        async function fetchAllPages(path, params) {
+            const items = [];
+            let page = 1;
+
+            while (page) {
+                const data = await JobEntryAPI.get(path, {
+                    params: Object.assign({ page: page, page_size: 100 }, params || {})
+                });
+                const batch = Array.isArray(data) ? data : (data.results || []);
+                items.push.apply(items, batch);
+                if (!data || !data.next) break;
+                page += 1;
+                if (page > 50) break;
+            }
+            return items;
+        }
+
+        function renderModalBody(application) {
+            const statusKey = String(application.application_status || "pending").toLowerCase();
+            const applicationOffersList = applicationOffers(application.application_id);
+            const applicationInterviews = interviews.filter(function (interview) {
+                return interview.application === application.application_id;
+            });
+
+            modalSubtitle.textContent =
+                (application.company_name || "Company") + " · " +
+                (application.job_title || "Untitled Job");
+
+            modalBody.innerHTML = "";
+
+            const details = document.createElement("div");
+            details.className = "detail-grid";
+            details.innerHTML =
+                '<div><span>Candidate</span><strong>' + JobEntryUI.escapeHtml(application.candidate_name || "Candidate") + '</strong></div>' +
+                '<div><span>Email</span><strong>' + JobEntryUI.escapeHtml(application.candidate_email || "—") + '</strong></div>' +
+                '<div><span>Location</span><strong>' + JobEntryUI.escapeHtml(application.candidate_location || "Not specified") + '</strong></div>' +
+                '<div><span>Applied On</span><strong>' + JobEntryUI.escapeHtml(JobEntryUI.formatDate(application.applied_at)) + '</strong></div>' +
+                '<div><span>Current Status</span><strong>' + JobEntryUI.escapeHtml(statusLabel(statusKey)) + '</strong></div>' +
+                '<div><span>Resume</span><strong>' + JobEntryUI.escapeHtml(application.resume_title || "No resume attached") + '</strong></div>';
+            modalBody.appendChild(details);
+
+            const actions = document.createElement("div");
+            actions.className = "modal-actions";
+            actions.style.marginTop = "16px";
+
+            if (application.resume) {
+                const downloadBtn = document.createElement("button");
+                downloadBtn.type = "button";
+                downloadBtn.className = "secondary-btn";
+                downloadBtn.textContent = "Download Resume";
+                downloadBtn.addEventListener("click", function () {
+                    downloadResume(application, downloadBtn);
+                });
+                actions.appendChild(downloadBtn);
+            }
+
+            ["review", "selected", "shortlisted", "rejected"].forEach(function (status) {
+                if (statusKey === status) return;
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = status === "rejected" ? "reject-btn"
+                    : (status === "shortlisted" ? "shortlist-btn" : "secondary-btn");
+                btn.textContent = "Mark " + statusLabel(status);
+                btn.addEventListener("click", async function () {
+                    JobEntryUI.clearMessage(modalMessage);
+                    JobEntryUI.setLoading(btn, true, "Saving...");
+                    try {
+                        const updated = await JobEntryAPI.patch(
+                            "/recruiter/applications/" + application.application_id + "/status/",
+                            { application_status: status }
+                        );
+                        replaceApplication(updated);
+                        activeApplication = updated;
+                        renderModalBody(updated);
+                        await loadStats();
+                        JobEntryUI.showMessage(
+                            modalMessage,
+                            "Application marked as " + statusLabel(status) + ".",
+                            "success"
+                        );
+                    } catch (error) {
+                        JobEntryUI.showMessage(modalMessage, JobEntryAPI.getErrorMessage(error), "error");
+                        JobEntryUI.setLoading(btn, false);
+                    }
+                });
+                actions.appendChild(btn);
+            });
+            modalBody.appendChild(actions);
+
+            const coverSection = document.createElement("div");
+            coverSection.className = "modal-section";
+            coverSection.innerHTML =
+                '<h3>Cover Letter</h3><p>' +
+                JobEntryUI.escapeHtml(application.cover_letter || "No cover letter provided.") +
+                '</p>';
+            modalBody.appendChild(coverSection);
+
+            const notesSection = document.createElement("div");
+            notesSection.className = "modal-section";
+            notesSection.innerHTML = '<h3>Recruiter Notes</h3>';
+
+            const notesForm = document.createElement("div");
+            notesForm.className = "notes-form";
+            const notesField = document.createElement("div");
+            notesField.className = "full";
+            notesField.innerHTML = '<label for="recruiterNotes">Private notes about this candidate</label>';
+            const notesInput = document.createElement("textarea");
+            notesInput.id = "recruiterNotes";
+            notesInput.rows = 3;
+            notesInput.value = application.recruiter_notes || "";
+            notesField.appendChild(notesInput);
+
+            const notesActions = document.createElement("div");
+            notesActions.className = "actions";
+            const saveNotesBtn = document.createElement("button");
+            saveNotesBtn.type = "button";
+            saveNotesBtn.className = "shortlist-btn";
+            saveNotesBtn.textContent = "Save Notes";
+            saveNotesBtn.addEventListener("click", function () {
+                saveRecruiterNotes(application, notesInput.value.trim(), saveNotesBtn);
+            });
+            notesActions.appendChild(saveNotesBtn);
+
+            notesForm.appendChild(notesField);
+            notesForm.appendChild(notesActions);
+            notesSection.appendChild(notesForm);
+            modalBody.appendChild(notesSection);
+
+            const offersSection = document.createElement("div");
+            offersSection.className = "modal-section";
+            offersSection.innerHTML = '<h3>Job Offers</h3>';
+
+            const offersHost = document.createElement("div");
+            if (!applicationOffersList.length) {
+                offersHost.innerHTML =
+                    '<p style="font-size:13px;color:#718096;margin-bottom:10px;">No offer sent yet.</p>';
+            } else {
+                applicationOffersList.forEach(function (offer) {
+                    const statusValue = String(offer.offer_status || "Pending").toLowerCase();
+                    const item = document.createElement("div");
+                    item.className = "offer-item";
+                    item.innerHTML =
+                        '<div><strong>' + JobEntryUI.escapeHtml(
+                            JobEntryUI.formatMoney(offer.offered_salary)
+                        ) + '</strong>' +
+                            (offer.joining_date
+                                ? '<br>Joining: ' + JobEntryUI.escapeHtml(JobEntryUI.formatDate(offer.joining_date))
+                                : '') +
+                            (offer.offer_expiry_date
+                                ? '<br>Expires: ' + JobEntryUI.escapeHtml(JobEntryUI.formatDate(offer.offer_expiry_date))
+                                : '') +
+                            '<br>Sent ' + JobEntryUI.escapeHtml(JobEntryUI.formatDate(offer.created_at)) +
+                        '</div>' +
+                        '<div><span class="offer-status ' + JobEntryUI.escapeHtml(statusValue) + '">' +
+                            JobEntryUI.escapeHtml(offer.offer_status || "Pending") + '</span>';
+
+                    const withdrawWrap = document.createElement("div");
+                    withdrawWrap.style.marginTop = "8px";
+                    if (["pending", "sent"].indexOf(statusValue) !== -1) {
+                        const withdrawBtn = document.createElement("button");
+                        withdrawBtn.type = "button";
+                        withdrawBtn.className = "reject-btn";
+                        withdrawBtn.style.padding = "6px 10px";
+                        withdrawBtn.style.borderRadius = "6px";
+                        withdrawBtn.style.border = "none";
+                        withdrawBtn.style.cursor = "pointer";
+                        withdrawBtn.style.fontSize = "11px";
+                        withdrawBtn.style.fontWeight = "bold";
+                        withdrawBtn.textContent = "Withdraw";
+                        withdrawBtn.addEventListener("click", async function () {
+                            JobEntryUI.clearMessage(modalMessage);
+                            JobEntryUI.setLoading(withdrawBtn, true, "Saving...");
+                            try {
+                                const updated = await JobEntryAPI.patch(
+                                    "/job-offers/" + offer.offer_id + "/",
+                                    { offer_status: "Withdrawn" }
+                                );
+                                const idx = offers.findIndex(function (entry) {
+                                    return entry.offer_id === offer.offer_id;
+                                });
+                                if (idx !== -1) offers[idx] = updated;
+                                renderModalBody(application);
+                                JobEntryUI.showMessage(modalMessage, "Offer withdrawn.", "success");
+                            } catch (error) {
+                                JobEntryUI.showMessage(modalMessage, JobEntryAPI.getErrorMessage(error), "error");
+                                JobEntryUI.setLoading(withdrawBtn, false);
+                            }
+                        });
+                        withdrawWrap.appendChild(withdrawBtn);
+                    }
+                    item.appendChild(withdrawWrap);
+                    offersHost.appendChild(item);
+                });
+            }
+            offersSection.appendChild(offersHost);
+
+            const offerForm = document.createElement("div");
+            offerForm.className = "offer-form";
+            offerForm.innerHTML =
+                '<div><label for="offerSalary">Offered Salary (₹) *</label>' +
+                    '<input type="number" id="offerSalary" min="0" step="100" placeholder="e.g. 45000"></div>' +
+                '<div><label for="offerStatus">Offer Status</label>' +
+                    '<select id="offerStatus">' +
+                        '<option value="Sent">Sent</option>' +
+                        '<option value="Pending">Pending</option>' +
+                    '</select></div>' +
+                '<div><label for="joiningDate">Joining Date</label>' +
+                    '<input type="date" id="joiningDate"></div>' +
+                '<div><label for="offerExpiry">Offer Expiry Date</label>' +
+                    '<input type="date" id="offerExpiry"></div>' +
+                '<div class="actions"><button type="button" class="shortlist-btn" id="sendOfferBtn">Send Offer</button></div>';
+
+            offerForm.querySelector("#sendOfferBtn").addEventListener("click", async function () {
+                JobEntryUI.clearMessage(modalMessage);
+                const salaryValue = offerForm.querySelector("#offerSalary").value;
+                if (salaryValue === "" || Number(salaryValue) < 0) {
+                    JobEntryUI.showMessage(modalMessage, "Please enter a valid offered salary.", "error");
+                    return;
+                }
+                const joining = offerForm.querySelector("#joiningDate").value;
+                const expiry = offerForm.querySelector("#offerExpiry").value;
+                if (joining && expiry && expiry < joining) {
+                    JobEntryUI.showMessage(modalMessage, "Offer expiry cannot be before the joining date.", "error");
+                    return;
+                }
+
+                const btn = offerForm.querySelector("#sendOfferBtn");
+                JobEntryUI.setLoading(btn, true, "Sending...");
+                try {
+                    const payload = {
+                        application: application.application_id,
+                        offered_salary: Number(salaryValue),
+                        offer_status: offerForm.querySelector("#offerStatus").value
+                    };
+                    if (joining) payload.joining_date = joining;
+                    if (expiry) payload.offer_expiry_date = expiry;
+
+                    const created = await JobEntryAPI.post("/job-offers/", payload);
+                    offers.push(created);
+                    renderModalBody(application);
+                    JobEntryUI.showMessage(modalMessage, "Job offer sent to the candidate.", "success");
+                } catch (error) {
+                    JobEntryUI.showMessage(modalMessage, JobEntryAPI.getErrorMessage(error), "error");
+                    JobEntryUI.setLoading(btn, false);
+                }
+            });
+            offersSection.appendChild(offerForm);
+            modalBody.appendChild(offersSection);
+
+            if (applicationInterviews.length) {
+                const interviewSection = document.createElement("div");
+                interviewSection.className = "modal-section";
+                interviewSection.innerHTML = '<h3>Interviews</h3>';
+                applicationInterviews.forEach(function (interview) {
+                    const row = document.createElement("div");
+                    row.className = "offer-item";
+                    row.innerHTML =
+                        '<div><strong>' + JobEntryUI.escapeHtml(
+                            JobEntryUI.formatDate(interview.interview_date, true)
+                        ) + '</strong>' +
+                            (interview.interview_type
+                                ? ' · ' + JobEntryUI.escapeHtml(interview.interview_type)
+                                : '') +
+                            (interview.interview_mode
+                                ? ' · ' + JobEntryUI.escapeHtml(interview.interview_mode)
+                                : '') +
+                        '</div>' +
+                        '<span class="offer-status">' +
+                            JobEntryUI.escapeHtml(interview.interview_status || "Scheduled") +
+                        '</span>';
+                    interviewSection.appendChild(row);
+                });
+                modalBody.appendChild(interviewSection);
+            }
+        }
+
+        async function openApplicantModal(application) {
+            activeApplication = application;
+            JobEntryUI.clearMessage(modalMessage);
+            modalTitle.textContent = application.candidate_name || "Applicant Details";
+            renderModalBody(application);
+            modal.classList.add("open");
+            modal.setAttribute("aria-hidden", "false");
+            document.body.style.overflow = "hidden";
+            await loadOffersAndInterviews();
+            if (activeApplication && activeApplication.application_id === application.application_id) {
+                renderModalBody(activeApplication);
+            }
+        }
+
+        function closeModal() {
+            modal.classList.remove("open");
+            modal.setAttribute("aria-hidden", "true");
+            document.body.style.overflow = "";
+            activeApplication = null;
+        }
+
+        modalClose.addEventListener("click", closeModal);
+        modal.addEventListener("click", function (event) {
+            if (event.target === modal) closeModal();
+        });
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape" && modal.classList.contains("open")) closeModal();
+        });
+
+        async function loadJobsFilter() {
+            try {
+                const jobs = await fetchAllPages("/recruiter/jobs/");
+                jobs.forEach(function (job) {
+                    const option = document.createElement("option");
+                    option.value = String(job.job_id);
+                    option.textContent = job.job_title || "Untitled Job";
+                    jobFilter.appendChild(option);
+                });
+            } catch (error) {
+                /* Job filter remains "All Jobs" if jobs cannot be loaded. */
+            }
+        }
+
+        async function loadApplicants() {
+            const token = ++requestToken;
+            const params = { page_size: 100 };
+            const search = searchInput.value.trim();
             const status = statusFilter.value;
-            let visible = 0;
+            const jobId = jobFilter.value;
 
-            applicantCards.forEach(card => {
-                const name = card.dataset.name;
-                const job = card.dataset.job;
-                const cardStatus = card.dataset.status;
+            if (search) params.search = search;
+            if (status && status !== "all") params.status = status;
+            if (jobId) params.job_id = jobId;
 
-                const matchesSearch =
-                    name.includes(search) || job.includes(search);
+            JobEntryUI.clearMessage(message);
 
-                const matchesStatus =
-                    status === "all" || cardStatus === status;
-
-                if (matchesSearch && matchesStatus) {
-                    card.style.display = "flex";
-                    visible++;
-                } else {
-                    card.style.display = "none";
-                }
-            });
-
-            document.getElementById("resultCount").textContent =
-                visible + (visible === 1 ? " applicant" : " applicants");
-
-            document.getElementById("emptyMessage").style.display =
-                visible === 0 ? "block" : "none";
+            try {
+                const items = await fetchAllPages("/recruiter/applications/", params);
+                if (token !== requestToken) return;
+                applications = items;
+                renderApplications();
+            } catch (error) {
+                if (token !== requestToken) return;
+                applications = [];
+                renderApplications();
+                emptyMessage.style.display = "block";
+                emptyMessage.textContent = "Applicants could not be loaded.";
+                JobEntryUI.showMessage(message, JobEntryAPI.getErrorMessage(error), "error");
+            }
         }
 
-        searchInput.addEventListener("input", filterApplicants);
-        statusFilter.addEventListener("change", filterApplicants);
+        searchInput.addEventListener("input", function () {
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(loadApplicants, 350);
+        });
 
-        function updateCounts() {
-            let pending = 0;
-            let shortlisted = 0;
-            let rejected = 0;
+        jobFilter.addEventListener("change", loadApplicants);
+        statusFilter.addEventListener("change", loadApplicants);
 
-            applicantCards.forEach(card => {
-                const status = card.dataset.status;
-
-                if (status === "pending" || status === "review") {
-                    pending++;
-                } else if (status === "shortlisted") {
-                    shortlisted++;
-                } else if (status === "rejected") {
-                    rejected++;
-                }
-            });
-
-            document.getElementById("totalCount").textContent = applicantCards.length;
-            document.getElementById("pendingCount").textContent = pending;
-            document.getElementById("shortlistedCount").textContent = shortlisted;
-            document.getElementById("rejectedCount").textContent = rejected;
-        }
-
-        function updateStatus(button, newStatus) {
-            const card = button.closest(".applicant-card");
-            const statusLabel = card.querySelector(".status");
-
-            card.dataset.status = newStatus;
-
-            statusLabel.className = "status " + newStatus;
-
-            const labels = {
-                pending: "Pending",
-                review: "Under Review",
-                shortlisted: "Shortlisted",
-                rejected: "Rejected"
-            };
-
-            statusLabel.textContent = labels[newStatus];
-
-            updateCounts();
-            filterApplicants();
-        }
-
-        function viewApplicant(name, job, email, location) {
-            alert(
-                "Applicant Details\n\n" +
-                "Name: " + name + "\n" +
-                "Job: " + job + "\n" +
-                "Email: " + email + "\n" +
-                "Location: " + location
-            );
-        }
-
-        updateCounts();
+        renderStats({});
+        await Promise.all([loadJobsFilter(), loadStats()]);
+        await loadApplicants();
+    });
     </script>
-
 </body>
 </html>

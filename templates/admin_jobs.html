@@ -297,6 +297,156 @@
 </head>
 
 <body>
+    <style>
+        .state-message {
+            display: none;
+            margin-bottom: 16px;
+            padding: 12px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            line-height: 1.45;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin-top: 20px;
+            font-size: 13px;
+            color: #777;
+        }
+
+        .pagination button {
+            border: 1px solid #dfe7e4;
+            background: white;
+            padding: 8px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+            color: #374151;
+        }
+
+        .pagination button:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .loading-row td {
+            text-align: center;
+            color: #777;
+            padding: 30px 12px;
+        }
+
+        .status.pending {
+            background: #fff4d6;
+            color: #a66b00;
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 30, 26, 0.45);
+            display: none;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 40px 15px;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 680px;
+            padding: 25px;
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.18);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 15px;
+            margin-bottom: 18px;
+        }
+
+        .modal-header h2 {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+
+        .modal-header p {
+            color: #777;
+            font-size: 13px;
+        }
+
+        .modal-close {
+            border: none;
+            background: #f1f5f4;
+            color: #374151;
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px 18px;
+            font-size: 13px;
+            margin-bottom: 18px;
+        }
+
+        .detail-grid div span {
+            display: block;
+            color: #89938f;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            margin-bottom: 3px;
+        }
+
+        .detail-grid div strong {
+            color: #26332e;
+            word-break: break-word;
+        }
+
+        .modal-section {
+            border-top: 1px solid #edf1ef;
+            padding-top: 16px;
+            margin-top: 16px;
+        }
+
+        .modal-section h3 {
+            font-size: 14px;
+            margin-bottom: 9px;
+            color: #26332e;
+        }
+
+        .modal-section p {
+            font-size: 13px;
+            color: #4b5563;
+            line-height: 1.65;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        @media (max-width: 550px) {
+            .detail-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
 
 <header class="topbar">
     <div class="logo">JobEntry</div>
@@ -322,22 +472,22 @@
 
         <div class="stat-card">
             <p>Total Job Listings</p>
-            <h2 id="totalJobs">6</h2>
+            <h2 id="totalJobs">0</h2>
         </div>
 
         <div class="stat-card">
             <p>Approved Jobs</p>
-            <h2 class="green" id="approvedJobs">3</h2>
+            <h2 class="green" id="approvedJobs">0</h2>
         </div>
 
         <div class="stat-card">
             <p>Pending Review</p>
-            <h2 id="pendingJobs">2</h2>
+            <h2 id="pendingJobs">0</h2>
         </div>
 
         <div class="stat-card">
             <p>Rejected Jobs</p>
-            <h2 id="rejectedJobs">1</h2>
+            <h2 id="rejectedJobs">0</h2>
         </div>
 
     </section>
@@ -348,8 +498,10 @@
 
         <div class="panel-heading">
             <h2>All Job Listings</h2>
-            <span id="showingCount">Showing 6 jobs</span>
+            <span id="showingCount">Loading jobs...</span>
         </div>
+
+        <div class="state-message" id="adminJobsMessage" role="status"></div>
 
         <div class="filters">
 
@@ -378,159 +530,15 @@
                         <th>LOCATION</th>
                         <th>JOB TYPE</th>
                         <th>POSTED DATE</th>
-                        <th>STATUS</th>
+                        <th>APPROVAL STATUS</th>
                         <th>ACTIONS</th>
                     </tr>
                 </thead>
 
                 <tbody id="jobsTable">
-
-                    <tr data-title="Frontend Developer"
-                        data-company="Google"
-                        data-location="Mumbai"
-                        data-type="Full-time"
-                        data-date="10 Dec 2026"
-                        data-status="Approved">
-
-                        <td>
-                            <div class="job-title">Frontend Developer</div>
-                            <div class="company">Google</div>
-                        </td>
-                        <td>Mumbai</td>
-                        <td>Full-time</td>
-                        <td>10 Dec 2026</td>
-                        <td><span class="status approved">Approved</span></td>
-                        <td>
-                            <div class="actions">
-                                <button class="action-btn view-btn" onclick="viewJob(this)">View</button>
-                                <button class="action-btn reject-btn" onclick="updateStatus(this, 'Rejected')">Reject</button>
-                                <button class="action-btn delete-btn" onclick="deleteJob(this)">Delete</button>
-                            </div>
-                        </td>
+                    <tr class="loading-row">
+                        <td colspan="6">Loading job listings...</td>
                     </tr>
-
-                    <tr data-title="Python Developer"
-                        data-company="Microsoft"
-                        data-location="Navi Mumbai"
-                        data-type="Full-time"
-                        data-date="09 Dec 2026"
-                        data-status="Pending">
-
-                        <td>
-                            <div class="job-title">Python Developer</div>
-                            <div class="company">Microsoft</div>
-                        </td>
-                        <td>Navi Mumbai</td>
-                        <td>Full-time</td>
-                        <td>09 Dec 2026</td>
-                        <td><span class="status pending">Pending</span></td>
-                        <td>
-                            <div class="actions">
-                                <button class="action-btn view-btn" onclick="viewJob(this)">View</button>
-                                <button class="action-btn approve-btn" onclick="updateStatus(this, 'Approved')">Approve</button>
-                                <button class="action-btn reject-btn" onclick="updateStatus(this, 'Rejected')">Reject</button>
-                                <button class="action-btn delete-btn" onclick="deleteJob(this)">Delete</button>
-                            </div>
-                        </td>
-                    </tr>
-
-                    <tr data-title="Full Stack Developer"
-                        data-company="Amazon"
-                        data-location="Mumbai"
-                        data-type="Full-time"
-                        data-date="08 Dec 2026"
-                        data-status="Approved">
-
-                        <td>
-                            <div class="job-title">Full Stack Developer</div>
-                            <div class="company">Amazon</div>
-                        </td>
-                        <td>Mumbai</td>
-                        <td>Full-time</td>
-                        <td>08 Dec 2026</td>
-                        <td><span class="status approved">Approved</span></td>
-                        <td>
-                            <div class="actions">
-                                <button class="action-btn view-btn" onclick="viewJob(this)">View</button>
-                                <button class="action-btn reject-btn" onclick="updateStatus(this, 'Rejected')">Reject</button>
-                                <button class="action-btn delete-btn" onclick="deleteJob(this)">Delete</button>
-                            </div>
-                        </td>
-                    </tr>
-
-                    <tr data-title="UI/UX Designer"
-                        data-company="TCS"
-                        data-location="Thane"
-                        data-type="Part-time"
-                        data-date="07 Dec 2026"
-                        data-status="Rejected">
-
-                        <td>
-                            <div class="job-title">UI/UX Designer</div>
-                            <div class="company">TCS</div>
-                        </td>
-                        <td>Thane</td>
-                        <td>Part-time</td>
-                        <td>07 Dec 2026</td>
-                        <td><span class="status rejected">Rejected</span></td>
-                        <td>
-                            <div class="actions">
-                                <button class="action-btn view-btn" onclick="viewJob(this)">View</button>
-                                <button class="action-btn approve-btn" onclick="updateStatus(this, 'Approved')">Approve</button>
-                                <button class="action-btn delete-btn" onclick="deleteJob(this)">Delete</button>
-                            </div>
-                        </td>
-                    </tr>
-
-                    <tr data-title="Web Developer Intern"
-                        data-company="Infosys"
-                        data-location="Navi Mumbai"
-                        data-type="Internship"
-                        data-date="06 Dec 2026"
-                        data-status="Pending">
-
-                        <td>
-                            <div class="job-title">Web Developer Intern</div>
-                            <div class="company">Infosys</div>
-                        </td>
-                        <td>Navi Mumbai</td>
-                        <td>Internship</td>
-                        <td>06 Dec 2026</td>
-                        <td><span class="status pending">Pending</span></td>
-                        <td>
-                            <div class="actions">
-                                <button class="action-btn view-btn" onclick="viewJob(this)">View</button>
-                                <button class="action-btn approve-btn" onclick="updateStatus(this, 'Approved')">Approve</button>
-                                <button class="action-btn reject-btn" onclick="updateStatus(this, 'Rejected')">Reject</button>
-                                <button class="action-btn delete-btn" onclick="deleteJob(this)">Delete</button>
-                            </div>
-                        </td>
-                    </tr>
-
-                    <tr data-title="Backend Developer"
-                        data-company="Deloitte"
-                        data-location="Mumbai"
-                        data-type="Full-time"
-                        data-date="05 Dec 2026"
-                        data-status="Approved">
-
-                        <td>
-                            <div class="job-title">Backend Developer</div>
-                            <div class="company">Deloitte</div>
-                        </td>
-                        <td>Mumbai</td>
-                        <td>Full-time</td>
-                        <td>05 Dec 2026</td>
-                        <td><span class="status approved">Approved</span></td>
-                        <td>
-                            <div class="actions">
-                                <button class="action-btn view-btn" onclick="viewJob(this)">View</button>
-                                <button class="action-btn reject-btn" onclick="updateStatus(this, 'Rejected')">Reject</button>
-                                <button class="action-btn delete-btn" onclick="deleteJob(this)">Delete</button>
-                            </div>
-                        </td>
-                    </tr>
-
                 </tbody>
 
             </table>
@@ -541,158 +549,362 @@
 
         </div>
 
+        <div class="pagination" id="pagination">
+            <button type="button" id="prevPage" disabled>← Previous</button>
+            <span id="pageInfo">Page 1</span>
+            <button type="button" id="nextPage" disabled>Next →</button>
+        </div>
+
     </section>
 
 </main>
+
+<div class="modal-backdrop" id="jobModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="jobModalTitle">
+        <div class="modal-header">
+            <div>
+                <h2 id="jobModalTitle">Job Details</h2>
+                <p id="jobModalSubtitle"></p>
+            </div>
+            <button type="button" class="modal-close" id="jobModalClose" aria-label="Close">✕</button>
+        </div>
+        <div id="jobModalBody"></div>
+    </div>
+</div>
 
 <footer class="footer">
     © 2026 JobEntry. All rights reserved.
 </footer>
 
+{% include "_jobentry_api_config.html" %}
+<script src="{{ url_for('static', filename='js/api.js') }}"></script>
 <script>
+document.addEventListener("DOMContentLoaded", async function () {
+    const user = await JobEntryAuth.require("admin");
+    if (!user) return;
 
     const searchInput = document.getElementById("searchInput");
     const statusFilter = document.getElementById("statusFilter");
+    const jobsTable = document.getElementById("jobsTable");
+    const noResults = document.getElementById("noResults");
+    const showingCount = document.getElementById("showingCount");
+    const message = document.getElementById("adminJobsMessage");
+    const prevPage = document.getElementById("prevPage");
+    const nextPage = document.getElementById("nextPage");
+    const pageInfo = document.getElementById("pageInfo");
+    const jobModal = document.getElementById("jobModal");
+    const jobModalTitle = document.getElementById("jobModalTitle");
+    const jobModalSubtitle = document.getElementById("jobModalSubtitle");
+    const jobModalBody = document.getElementById("jobModalBody");
+    const jobModalClose = document.getElementById("jobModalClose");
 
-    function filterJobs() {
+    const PAGE_SIZE = 10;
 
-        const searchValue = searchInput.value.toLowerCase().trim();
-        const selectedStatus = statusFilter.value;
+    let currentPage = 1;
+    let totalCount = 0;
+    let nextUrl = null;
+    let previousUrl = null;
+    let jobs = [];
+    let searchTimer = null;
+    let requestToken = 0;
 
-        const rows = document.querySelectorAll("#jobsTable tr");
+    function approvalClass(status) {
+        const value = String(status || "").toLowerCase();
+        if (value === "approved") return "approved";
+        if (value === "rejected") return "rejected";
+        return "pending";
+    }
 
-        let visibleCount = 0;
+    function formatSalary(job) {
+        const min = job.min_salary;
+        const max = job.max_salary;
+        const single = job.salary;
+        const period = job.salary_period ? " / " + job.salary_period : "";
 
-        rows.forEach(row => {
+        if (min && max && Number(min) !== Number(max)) {
+            return JobEntryUI.formatMoney(min) + " – " + JobEntryUI.formatMoney(max) + period;
+        }
+        if (min || max) {
+            return JobEntryUI.formatMoney(min || max) + period;
+        }
+        if (single) {
+            return JobEntryUI.formatMoney(single) + period;
+        }
+        return "Not specified";
+    }
 
-            const title = row.dataset.title.toLowerCase();
-            const company = row.dataset.company.toLowerCase();
-            const status = row.dataset.status;
+    async function loadStats() {
+        try {
+            const [dashboard, approved, rejected] = await Promise.all([
+                JobEntryAPI.get("/admin/dashboard/"),
+                JobEntryAPI.get("/admin/jobs/", {
+                    params: { approval_status: "Approved", page: 1, page_size: 1 }
+                }),
+                JobEntryAPI.get("/admin/jobs/", {
+                    params: { approval_status: "Rejected", page: 1, page_size: 1 }
+                })
+            ]);
+            const stats = dashboard.stats || {};
+            JobEntryUI.setText("totalJobs", stats.total_jobs || 0);
+            JobEntryUI.setText("pendingJobs", stats.pending_job_reviews || 0);
+            JobEntryUI.setText("approvedJobs", approved.count || 0);
+            JobEntryUI.setText("rejectedJobs", rejected.count || 0);
+        } catch (error) {
+            /* Stats keep their last values. */
+        }
+    }
 
-            const matchesSearch =
-                title.includes(searchValue) ||
-                company.includes(searchValue);
+    function renderJobs() {
+        jobsTable.innerHTML = "";
 
-            const matchesStatus =
-                selectedStatus === "all" ||
-                status === selectedStatus;
+        if (!jobs.length) {
+            noResults.style.display = "block";
+            showingCount.textContent = "Showing 0 jobs";
+            return;
+        }
 
-            if (matchesSearch && matchesStatus) {
-                row.style.display = "";
-                visibleCount++;
-            } else {
-                row.style.display = "none";
+        noResults.style.display = "none";
+
+        jobs.forEach(function (job) {
+            const approval = job.approval_status || "Pending";
+            const row = document.createElement("tr");
+
+            const titleCell = document.createElement("td");
+            titleCell.innerHTML =
+                '<div class="job-title">' + JobEntryUI.escapeHtml(job.job_title || "Untitled Job") + '</div>' +
+                '<div class="company">' + JobEntryUI.escapeHtml(job.company_name || "Company not specified") + '</div>';
+
+            const locationCell = document.createElement("td");
+            locationCell.textContent = job.location || "Not specified";
+
+            const typeCell = document.createElement("td");
+            typeCell.textContent = job.job_type || "Not specified";
+
+            const dateCell = document.createElement("td");
+            dateCell.textContent = JobEntryUI.formatDate(job.created_at);
+
+            const statusCell = document.createElement("td");
+            statusCell.innerHTML =
+                '<span class="status ' + approvalClass(approval) + '">' +
+                    JobEntryUI.escapeHtml(approval) + '</span>';
+
+            const actionsCell = document.createElement("td");
+            const actions = document.createElement("div");
+            actions.className = "actions";
+
+            const viewBtn = document.createElement("button");
+            viewBtn.type = "button";
+            viewBtn.className = "action-btn view-btn";
+            viewBtn.textContent = "View";
+            viewBtn.addEventListener("click", function () {
+                openJobModal(job);
+            });
+            actions.appendChild(viewBtn);
+
+            if (approval !== "Approved") {
+                const approveBtn = document.createElement("button");
+                approveBtn.type = "button";
+                approveBtn.className = "action-btn approve-btn";
+                approveBtn.textContent = "Approve";
+                approveBtn.addEventListener("click", function () {
+                    updateApproval(job, "Approved", approveBtn);
+                });
+                actions.appendChild(approveBtn);
             }
 
+            if (approval !== "Rejected") {
+                const rejectBtn = document.createElement("button");
+                rejectBtn.type = "button";
+                rejectBtn.className = "action-btn reject-btn";
+                rejectBtn.textContent = "Reject";
+                rejectBtn.addEventListener("click", function () {
+                    updateApproval(job, "Rejected", rejectBtn);
+                });
+                actions.appendChild(rejectBtn);
+            }
+
+            const deleteBtn = document.createElement("button");
+            deleteBtn.type = "button";
+            deleteBtn.className = "action-btn delete-btn";
+            deleteBtn.textContent = "Delete";
+            deleteBtn.addEventListener("click", function () {
+                deleteJob(job, deleteBtn);
+            });
+            actions.appendChild(deleteBtn);
+
+            actionsCell.appendChild(actions);
+            row.appendChild(titleCell);
+            row.appendChild(locationCell);
+            row.appendChild(typeCell);
+            row.appendChild(dateCell);
+            row.appendChild(statusCell);
+            row.appendChild(actionsCell);
+            jobsTable.appendChild(row);
         });
-
-        document.getElementById("showingCount").textContent =
-            `Showing ${visibleCount} jobs`;
-
-        document.getElementById("noResults").style.display =
-            visibleCount === 0 ? "block" : "none";
     }
 
-    searchInput.addEventListener("input", filterJobs);
-    statusFilter.addEventListener("change", filterJobs);
-
-    function updateStats() {
-
-        const rows = document.querySelectorAll("#jobsTable tr");
-
-        let approved = 0;
-        let pending = 0;
-        let rejected = 0;
-
-        rows.forEach(row => {
-
-            if (row.dataset.status === "Approved") approved++;
-            if (row.dataset.status === "Pending") pending++;
-            if (row.dataset.status === "Rejected") rejected++;
-
-        });
-
-        document.getElementById("totalJobs").textContent = rows.length;
-        document.getElementById("approvedJobs").textContent = approved;
-        document.getElementById("pendingJobs").textContent = pending;
-        document.getElementById("rejectedJobs").textContent = rejected;
-
+    function updatePagination() {
+        const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
+        pageInfo.textContent = "Page " + currentPage + " of " + totalPages;
+        prevPage.disabled = !previousUrl;
+        nextPage.disabled = !nextUrl;
     }
 
-    function updateStatus(button, newStatus) {
+    async function loadJobs(page) {
+        const token = ++requestToken;
+        currentPage = page || 1;
+        JobEntryUI.clearMessage(message);
+        noResults.style.display = "none";
 
-        const row = button.closest("tr");
+        jobsTable.innerHTML =
+            '<tr class="loading-row"><td colspan="6">Loading job listings...</td></tr>';
 
-        if (!confirm(`Are you sure you want to ${newStatus.toLowerCase()} this job?`)) {
+        const params = {
+            page: currentPage,
+            page_size: PAGE_SIZE
+        };
+        const search = searchInput.value.trim();
+        if (search) params.search = search;
+        if (statusFilter.value !== "all") params.approval_status = statusFilter.value;
+
+        try {
+            const data = await JobEntryAPI.get("/admin/jobs/", { params: params });
+            if (token !== requestToken) return;
+
+            jobs = data.results || [];
+            totalCount = data.count || 0;
+            nextUrl = data.next || null;
+            previousUrl = data.previous || null;
+
+            showingCount.textContent =
+                "Showing " + jobs.length + " of " + totalCount +
+                (totalCount === 1 ? " job" : " jobs");
+
+            renderJobs();
+            updatePagination();
+        } catch (error) {
+            if (token !== requestToken) return;
+            jobs = [];
+            totalCount = 0;
+            nextUrl = null;
+            previousUrl = null;
+            renderJobs();
+            updatePagination();
+            showingCount.textContent = "Jobs could not be loaded";
+            JobEntryUI.showMessage(message, JobEntryAPI.getErrorMessage(error), "error");
+        }
+    }
+
+    async function updateApproval(job, newStatus, button) {
+        if (!window.confirm("Are you sure you want to mark this job as " + newStatus + "?")) {
             return;
         }
-
-        row.dataset.status = newStatus;
-
-        const statusElement = row.querySelector(".status");
-
-        statusElement.textContent = newStatus;
-        statusElement.className = "status " + newStatus.toLowerCase();
-
-        const actions = row.querySelector(".actions");
-
-        if (newStatus === "Approved") {
-
-            actions.innerHTML = `
-                <button class="action-btn view-btn" onclick="viewJob(this)">View</button>
-                <button class="action-btn reject-btn" onclick="updateStatus(this, 'Rejected')">Reject</button>
-                <button class="action-btn delete-btn" onclick="deleteJob(this)">Delete</button>
-            `;
-
-        } else if (newStatus === "Rejected") {
-
-            actions.innerHTML = `
-                <button class="action-btn view-btn" onclick="viewJob(this)">View</button>
-                <button class="action-btn approve-btn" onclick="updateStatus(this, 'Approved')">Approve</button>
-                <button class="action-btn delete-btn" onclick="deleteJob(this)">Delete</button>
-            `;
-
+        JobEntryUI.clearMessage(message);
+        JobEntryUI.setLoading(button, true, "Saving...");
+        try {
+            const updated = await JobEntryAPI.patch(
+                "/admin/jobs/" + job.job_id + "/status/",
+                { approval_status: newStatus }
+            );
+            const index = jobs.findIndex(function (item) { return item.job_id === job.job_id; });
+            if (index !== -1) jobs[index] = updated;
+            renderJobs();
+            await loadStats();
+            JobEntryUI.showMessage(
+                message,
+                '"' + (updated.job_title || "Job") + '" marked as ' + updated.approval_status + ".",
+                "success"
+            );
+        } catch (error) {
+            JobEntryUI.setLoading(button, false);
+            JobEntryUI.showMessage(message, JobEntryAPI.getErrorMessage(error), "error");
+            renderJobs();
         }
-
-        updateStats();
-        filterJobs();
-
     }
 
-    function viewJob(button) {
-
-        const row = button.closest("tr");
-
-        alert(
-            "JOB DETAILS\n\n" +
-            "Job Title: " + row.dataset.title + "\n" +
-            "Company: " + row.dataset.company + "\n" +
-            "Location: " + row.dataset.location + "\n" +
-            "Job Type: " + row.dataset.type + "\n" +
-            "Posted Date: " + row.dataset.date + "\n" +
-            "Status: " + row.dataset.status
-        );
-
-    }
-
-    function deleteJob(button) {
-
-        const row = button.closest("tr");
-
-        if (!confirm("Are you sure you want to delete this job listing?")) {
+    async function deleteJob(job, button) {
+        if (!window.confirm('Delete "' + (job.job_title || "this job") +
+            '"? This also removes its applications and cannot be undone.')) {
             return;
         }
-
-        row.remove();
-
-        updateStats();
-        filterJobs();
-
+        JobEntryUI.clearMessage(message);
+        JobEntryUI.setLoading(button, true, "Deleting...");
+        try {
+            await JobEntryAPI.delete("/admin/jobs/" + job.job_id + "/");
+            JobEntryUI.showMessage(message, "Job deleted successfully.", "success");
+            await loadStats();
+            await loadJobs(currentPage);
+        } catch (error) {
+            JobEntryUI.setLoading(button, false);
+            JobEntryUI.showMessage(message, JobEntryAPI.getErrorMessage(error), "error");
+            renderJobs();
+        }
     }
 
-    updateStats();
+    function closeModal() {
+        jobModal.classList.remove("open");
+        jobModal.setAttribute("aria-hidden", "true");
+    }
 
+    jobModalClose.addEventListener("click", closeModal);
+    jobModal.addEventListener("click", function (event) {
+        if (event.target === jobModal) closeModal();
+    });
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") closeModal();
+    });
+
+    function openJobModal(job) {
+        jobModalTitle.textContent = job.job_title || "Job Details";
+        jobModalSubtitle.textContent =
+            (job.company_name || "Company") + " · " + (job.location || "Location not specified");
+
+        const applicants = Number(job.applications_count || 0);
+        jobModalBody.innerHTML =
+            '<div class="detail-grid">' +
+                '<div><span>Recruiter</span><strong>' + JobEntryUI.escapeHtml(job.recruiter_name || "—") + '</strong></div>' +
+                '<div><span>Category</span><strong>' + JobEntryUI.escapeHtml(job.category_name || "—") + '</strong></div>' +
+                '<div><span>Job Type</span><strong>' + JobEntryUI.escapeHtml(job.job_type || "—") + '</strong></div>' +
+                '<div><span>Work Mode</span><strong>' + JobEntryUI.escapeHtml(job.work_mode || "—") + '</strong></div>' +
+                '<div><span>Experience</span><strong>' + JobEntryUI.escapeHtml(job.experience_level || "—") + '</strong></div>' +
+                '<div><span>Salary</span><strong>' + JobEntryUI.escapeHtml(formatSalary(job)) + '</strong></div>' +
+                '<div><span>Vacancies</span><strong>' + JobEntryUI.escapeHtml(job.vacancies || 1) + '</strong></div>' +
+                '<div><span>Deadline</span><strong>' + JobEntryUI.escapeHtml(JobEntryUI.formatDate(job.deadline)) + '</strong></div>' +
+                '<div><span>Listing Status</span><strong>' + JobEntryUI.escapeHtml(job.status || "Active") + '</strong></div>' +
+                '<div><span>Approval Status</span><strong>' + JobEntryUI.escapeHtml(job.approval_status || "Pending") + '</strong></div>' +
+                '<div><span>Applications</span><strong>' + applicants + '</strong></div>' +
+                '<div><span>Posted On</span><strong>' + JobEntryUI.escapeHtml(JobEntryUI.formatDate(job.created_at)) + '</strong></div>' +
+            '</div>' +
+            '<div class="modal-section"><h3>Job Description</h3><p>' +
+                JobEntryUI.escapeHtml(job.job_description || "No description provided.") + '</p></div>' +
+            '<div class="modal-section"><h3>Requirements</h3><p>' +
+                JobEntryUI.escapeHtml(job.requirements || "No requirements provided.") + '</p></div>' +
+            '<div class="modal-section"><h3>Required Skills</h3><p>' +
+                JobEntryUI.escapeHtml(job.required_skills || "No skills specified.") + '</p></div>' +
+            '<div class="modal-section"><h3>Application Email</h3><p>' +
+                JobEntryUI.escapeHtml(job.application_email || "Not provided") + '</p></div>';
+
+        jobModal.classList.add("open");
+        jobModal.setAttribute("aria-hidden", "false");
+    }
+
+    searchInput.addEventListener("input", function () {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(function () { loadJobs(1); }, 350);
+    });
+
+    statusFilter.addEventListener("change", function () { loadJobs(1); });
+
+    prevPage.addEventListener("click", function () {
+        if (currentPage > 1) loadJobs(currentPage - 1);
+    });
+
+    nextPage.addEventListener("click", function () {
+        if (nextUrl) loadJobs(currentPage + 1);
+    });
+
+    await Promise.all([loadStats(), loadJobs(1)]);
+});
 </script>
-
 </body>
 </html>

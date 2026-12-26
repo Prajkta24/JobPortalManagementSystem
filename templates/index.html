@@ -500,24 +500,28 @@
 
     <a href="#savedJobs">Saved Jobs</a>
 
-    <div class="nav-dropdown">
+    <div class="nav-dropdown" id="dashboardDropdown">
 
         <button type="button" class="dashboard-dropdown-btn">
             Dashboards ▾
         </button>
 
-        <div class="dashboard-dropdown-menu">
+        <div class="dashboard-dropdown-menu" id="dashboardMenu">
 
-            <a href="/job-seeker-dashboard">
+            <a href="/job-seeker-dashboard" data-role="job_seeker">
                 Job Seeker Dashboard
             </a>
 
-            <a href="/recruiter-dashboard">
+            <a href="/recruiter-dashboard" data-role="recruiter">
                 Recruiter Dashboard
             </a>
 
-            <a href="/admin-dashboard">
+            <a href="/admin-dashboard" data-role="admin">
                 Admin Dashboard
+            </a>
+
+            <a href="#" id="navLogout" style="display:none;">
+                Logout
             </a>
 
         </div>
@@ -533,13 +537,13 @@
 </nav>
 
         <div class="nav-actions">
-            <button class="notification" aria-label="Notifications">
+            <button class="notification" id="notificationBtn" aria-label="Notifications">
                 ♧
             </button>
 
             <!-- UPDATED LOGIN AND REGISTER LINKS -->
-           <a href="{{ url_for('login') }}" class="login-btn">Login</a>
-           <a href="{{ url_for('register') }}" class="register-btn">Register</a>
+           <a href="{{ url_for('login') }}" class="login-btn" id="loginLink">Login</a>
+           <a href="{{ url_for('register') }}" class="register-btn" id="registerLink">Register</a>
         </div>
 
         <button class="menu-toggle"
@@ -719,208 +723,15 @@
                 <span>Featured opportunities</span>
             </div>
 
+            <div class="api-message" id="jobsMessage" role="status" style="display:none;"></div>
+
 
             <!-- ================= JOB CARDS ================= -->
 
             <div class="job-grid" id="jobGrid">
-
-                <!-- JOB 1 -->
-
-                <article class="job-card">
-
-                    <div class="job-card-top">
-                        <div class="company-logo">G</div>
-                        <button class="save-btn"
-                                onclick="toggleSave(this)">♡</button>
-                    </div>
-
-                    <h3>Frontend Developer</h3>
-                    <p class="company-name">Google</p>
-
-                    <div class="job-tags">
-                        <span>Full-time</span>
-                        <span>On-site</span>
-                    </div>
-
-                    <div class="job-card-bottom">
-                        <div>
-                            <strong>₹35,000/month</strong>
-                            <p>Mumbai</p>
-                        </div>
-
-                        <button class="details-btn"
-                            onclick="showJob('Frontend Developer','Google','₹35,000/month','Mumbai','Build responsive user interfaces using modern frontend technologies.')">
-                            Details
-                        </button>
-                    </div>
-
-                </article>
-
-
-                <!-- JOB 2 -->
-
-                <article class="job-card">
-
-                    <div class="job-card-top">
-                        <div class="company-logo blue">M</div>
-                        <button class="save-btn"
-                                onclick="toggleSave(this)">♡</button>
-                    </div>
-
-                    <h3>Python Developer</h3>
-                    <p class="company-name">Microsoft</p>
-
-                    <div class="job-tags">
-                        <span>Full-time</span>
-                        <span>Hybrid</span>
-                    </div>
-
-                    <div class="job-card-bottom">
-                        <div>
-                            <strong>₹40,000/month</strong>
-                            <p>Navi Mumbai</p>
-                        </div>
-
-                        <button class="details-btn"
-                            onclick="showJob('Python Developer','Microsoft','₹40,000/month','Navi Mumbai','Develop backend applications and work with databases and APIs.')">
-                            Details
-                        </button>
-                    </div>
-
-                </article>
-
-
-                <!-- JOB 3 -->
-
-                <article class="job-card">
-
-                    <div class="job-card-top">
-                        <div class="company-logo orange">A</div>
-                        <button class="save-btn"
-                                onclick="toggleSave(this)">♡</button>
-                    </div>
-
-                    <h3>Full Stack Developer</h3>
-                    <p class="company-name">Amazon</p>
-
-                    <div class="job-tags">
-                        <span>Full-time</span>
-                        <span>Remote</span>
-                    </div>
-
-                    <div class="job-card-bottom">
-                        <div>
-                            <strong>₹45,000/month</strong>
-                            <p>Mumbai</p>
-                        </div>
-
-                        <button class="details-btn"
-                            onclick="showJob('Full Stack Developer','Amazon','₹45,000/month','Mumbai','Work on frontend and backend web application features.')">
-                            Details
-                        </button>
-                    </div>
-
-                </article>
-
-
-                <!-- JOB 4 -->
-
-                <article class="job-card">
-
-                    <div class="job-card-top">
-                        <div class="company-logo purple">T</div>
-                        <button class="save-btn"
-                                onclick="toggleSave(this)">♡</button>
-                    </div>
-
-                    <h3>UI/UX Designer</h3>
-                    <p class="company-name">TCS</p>
-
-                    <div class="job-tags">
-                        <span>Part-time</span>
-                        <span>On-site</span>
-                    </div>
-
-                    <div class="job-card-bottom">
-                        <div>
-                            <strong>₹20,000/month</strong>
-                            <p>Thane</p>
-                        </div>
-
-                        <button class="details-btn"
-                            onclick="showJob('UI/UX Designer','TCS','₹20,000/month','Thane','Create user-friendly interfaces and improve user experiences.')">
-                            Details
-                        </button>
-                    </div>
-
-                </article>
-
-
-                <!-- JOB 5 -->
-
-                <article class="job-card">
-
-                    <div class="job-card-top">
-                        <div class="company-logo green">I</div>
-                        <button class="save-btn"
-                                onclick="toggleSave(this)">♡</button>
-                    </div>
-
-                    <h3>Web Developer Intern</h3>
-                    <p class="company-name">Infosys</p>
-
-                    <div class="job-tags">
-                        <span>Internship</span>
-                        <span>Hybrid</span>
-                    </div>
-
-                    <div class="job-card-bottom">
-                        <div>
-                            <strong>₹12,000/month</strong>
-                            <p>Navi Mumbai</p>
-                        </div>
-
-                        <button class="details-btn"
-                            onclick="showJob('Web Developer Intern','Infosys','₹12,000/month','Navi Mumbai','Assist in building and maintaining web applications.')">
-                            Details
-                        </button>
-                    </div>
-
-                </article>
-
-
-                <!-- JOB 6 -->
-
-                <article class="job-card">
-
-                    <div class="job-card-top">
-                        <div class="company-logo dark">D</div>
-                        <button class="save-btn"
-                                onclick="toggleSave(this)">♡</button>
-                    </div>
-
-                    <h3>Backend Developer</h3>
-                    <p class="company-name">Deloitte</p>
-
-                    <div class="job-tags">
-                        <span>Full-time</span>
-                        <span>Remote</span>
-                    </div>
-
-                    <div class="job-card-bottom">
-                        <div>
-                            <strong>₹38,000/month</strong>
-                            <p>Mumbai</p>
-                        </div>
-
-                        <button class="details-btn"
-                            onclick="showJob('Backend Developer','Deloitte','₹38,000/month','Mumbai','Build server-side applications and database integrations.')">
-                            Details
-                        </button>
-                    </div>
-
-                </article>
-
+                <div class="saved-empty" id="jobGridMessage">
+                    Loading approved jobs...
+                </div>
             </div>
 
             <!-- ================= END JOB CARDS ================= -->
@@ -933,60 +744,81 @@
         <aside class="details-sidebar">
 
             <div class="company-logo detail-logo" id="detailLogo">
-                G
+                ?
             </div>
 
-            <h2 id="detailTitle">Frontend Developer</h2>
+            <h2 id="detailTitle">Select a job</h2>
 
             <p class="company-name" id="detailCompany">
-                Google
+                Choose a listing to view details
             </p>
 
             <div class="detail-info">
 
                 <p>📍 Job Location</p>
-                <strong id="detailLocation">Mumbai</strong>
+                <strong id="detailLocation">—</strong>
 
                 <p>💼 Job Type</p>
-                <strong>Full-time</strong>
+                <strong id="detailJobType">—</strong>
 
                 <p>💰 Salary Range</p>
-                <strong id="detailSalary">₹35,000/month</strong>
+                <strong id="detailSalary">—</strong>
 
             </div>
 
-            <button class="apply-btn"
-                    onclick="alert('Application feature will be connected during backend development!')">
+            <div class="api-message" id="applyMessage" role="status" style="display:none;"></div>
+
+            <button class="apply-btn" id="applyJobBtn" disabled>
                 Apply Now →
             </button>
+
+            <button class="report-toggle-btn" id="openReportBtn" type="button" disabled>
+                🚩 Report This Job
+            </button>
+
+            <div class="report-box" id="reportBox" style="display:none;">
+                <label for="reportReason">Reason</label>
+                <select id="reportReason">
+                    <option value="">Select a reason</option>
+                    <option value="Fraudulent or scam job">Fraudulent or scam job</option>
+                    <option value="Misleading job description">Misleading job description</option>
+                    <option value="Asking for payment">Asking for payment</option>
+                    <option value="Discriminatory content">Discriminatory content</option>
+                    <option value="Spam or duplicate listing">Spam or duplicate listing</option>
+                    <option value="Other">Other</option>
+                </select>
+
+                <label for="reportDetails">Additional details (optional)</label>
+                <textarea id="reportDetails" placeholder="Tell us more about the issue..."></textarea>
+
+                <div class="report-actions">
+                    <button class="report-submit-btn" id="submitReportBtn" type="button">
+                        Submit Report
+                    </button>
+                    <button class="report-cancel-btn" id="cancelReportBtn" type="button">
+                        Cancel
+                    </button>
+                </div>
+            </div>
 
             <div class="description">
                 <h3>Description</h3>
 
                 <p id="detailDescription">
-                    Build responsive user interfaces using modern
-                    frontend technologies.
+                    Select a job to see its description.
                 </p>
             </div>
 
             <div class="description">
                 <h3>Responsibilities</h3>
 
-                <ul>
-                    <li>Develop web application features.</li>
-                    <li>Write clean and maintainable code.</li>
-                    <li>Collaborate with team members.</li>
-                </ul>
+                <ul id="detailResponsibilities"></ul>
             </div>
 
             <div class="description">
                 <h3>Requirements</h3>
 
-                <ul>
-                    <li>Knowledge of HTML and CSS.</li>
-                    <li>JavaScript fundamentals.</li>
-                    <li>Problem-solving skills.</li>
-                </ul>
+                <ul id="detailRequirements"></ul>
             </div>
 
         </aside>
@@ -1038,63 +870,9 @@
 
         </div>
 
-        <div class="categories-grid">
+        <div class="categories-grid" id="categoriesGrid">
 
-            <a href="#jobs" class="category-card">
-                <div class="category-icon">💻</div>
-                <h3>Frontend Development</h3>
-                <p>HTML, CSS, JavaScript, React</p>
-                <span>Explore Jobs →</span>
-            </a>
-
-            <a href="#jobs" class="category-card">
-                <div class="category-icon">⚙️</div>
-                <h3>Backend Development</h3>
-                <p>Python, Java, Node.js, APIs</p>
-                <span>Explore Jobs →</span>
-            </a>
-
-            <a href="#jobs" class="category-card">
-                <div class="category-icon">🚀</div>
-                <h3>Full Stack Development</h3>
-                <p>Frontend and Backend Technologies</p>
-                <span>Explore Jobs →</span>
-            </a>
-
-            <a href="#jobs" class="category-card">
-                <div class="category-icon">🎨</div>
-                <h3>UI/UX Design</h3>
-                <p>Figma, Wireframing, Prototyping</p>
-                <span>Explore Jobs →</span>
-            </a>
-
-            <a href="#jobs" class="category-card">
-                <div class="category-icon">📊</div>
-                <h3>Data Analytics</h3>
-                <p>SQL, Python, Power BI</p>
-                <span>Explore Jobs →</span>
-            </a>
-
-            <a href="#jobs" class="category-card">
-                <div class="category-icon">📢</div>
-                <h3>Digital Marketing</h3>
-                <p>SEO, Social Media, Content</p>
-                <span>Explore Jobs →</span>
-            </a>
-
-            <a href="#jobs" class="category-card">
-                <div class="category-icon">🔐</div>
-                <h3>Cybersecurity</h3>
-                <p>Network Security, Ethical Hacking</p>
-                <span>Explore Jobs →</span>
-            </a>
-
-            <a href="#jobs" class="category-card">
-                <div class="category-icon">☁️</div>
-                <h3>Cloud Computing</h3>
-                <p>AWS, Azure, DevOps</p>
-                <span>Explore Jobs →</span>
-            </a>
+            <div class="saved-empty">Loading categories...</div>
 
         </div>
 
@@ -1117,49 +895,9 @@
 
         </div>
 
-        <div class="companies-grid">
+        <div class="companies-grid" id="companiesGrid">
 
-            <div class="company-card">
-                <div class="featured-logo google-logo">G</div>
-                <h3>Google</h3>
-                <p>Technology & Innovation</p>
-                <span>Explore Jobs →</span>
-            </div>
-
-            <div class="company-card">
-                <div class="featured-logo microsoft-logo">M</div>
-                <h3>Microsoft</h3>
-                <p>Software & Cloud Computing</p>
-                <span>Explore Jobs →</span>
-            </div>
-
-            <div class="company-card">
-                <div class="featured-logo amazon-logo">a</div>
-                <h3>Amazon</h3>
-                <p>E-commerce & Technology</p>
-                <span>Explore Jobs →</span>
-            </div>
-
-            <div class="company-card">
-                <div class="featured-logo tcs-logo">T</div>
-                <h3>TCS</h3>
-                <p>IT Services & Consulting</p>
-                <span>Explore Jobs →</span>
-            </div>
-
-            <div class="company-card">
-                <div class="featured-logo infosys-logo">I</div>
-                <h3>Infosys</h3>
-                <p>Digital Services & Consulting</p>
-                <span>Explore Jobs →</span>
-            </div>
-
-            <div class="company-card">
-                <div class="featured-logo deloitte-logo">D</div>
-                <h3>Deloitte</h3>
-                <p>Consulting & Technology</p>
-                <span>Explore Jobs →</span>
-            </div>
+            <div class="saved-empty">Loading companies...</div>
 
         </div>
 
@@ -1215,223 +953,21 @@
 
 <!-- ================= JAVASCRIPT ================= -->
 
+{% include "_jobentry_api_config.html" %}
+<script src="{{ url_for('static', filename='js/api.js') }}"></script>
+
 <script src="{{ url_for('static', filename='js/script.js') }}"></script>
 
 <script>
 
-// Render saved jobs using the saved job titles and companies.
-function renderSavedJobs() {
-
-    const savedJobs =
-        JSON.parse(localStorage.getItem("savedJobs")) || [];
-
-    const savedGrid =
-        document.getElementById("savedJobsGrid");
-
-    const savedCount =
-        document.getElementById("savedJobsCount");
-
-    if (!savedGrid || !savedCount) return;
-
-    savedCount.textContent =
-        savedJobs.length + " saved";
-
-    savedGrid.innerHTML = "";
-
-    if (savedJobs.length === 0) {
-
-        const emptyMessage = document.createElement("div");
-
-        emptyMessage.className = "saved-empty";
-
-        emptyMessage.textContent =
-            "You haven't saved any jobs yet. Click the heart on a job to save it here.";
-
-        savedGrid.appendChild(emptyMessage);
-
-        return;
-    }
-
-    savedJobs.forEach(function (savedJob) {
-
-        const originalCard = Array.from(
-            document.querySelectorAll(".job-grid .job-card")
-        ).find(function (card) {
-
-            const title =
-                card.querySelector("h3")?.textContent.trim();
-
-            const company =
-                card.querySelector(".company-name")?.textContent.trim();
-
-            return title === savedJob.title &&
-                   company === savedJob.company;
-        });
-
-        if (!originalCard) return;
-
-        const title =
-            originalCard.querySelector("h3").textContent.trim();
-
-        const company =
-            originalCard.querySelector(".company-name").textContent.trim();
-
-        const salary =
-            originalCard.querySelector(
-                ".job-card-bottom strong"
-            )?.textContent.trim() || "";
-
-        const location =
-            originalCard.querySelector(
-                ".job-card-bottom p"
-            )?.textContent.trim() || "";
-
-        const tags = Array.from(
-            originalCard.querySelectorAll(".job-tags span")
-        ).map(function (tag) {
-            return tag.textContent.trim();
-        });
-
-        const card = document.createElement("article");
-
-        card.className = "saved-job-card";
-
-        const heading = document.createElement("h3");
-
-        heading.textContent = title;
-
-        const companyText = document.createElement("p");
-
-        companyText.className = "saved-company";
-
-        companyText.textContent = company;
-
-        const meta = document.createElement("div");
-
-        meta.className = "saved-job-meta";
-
-        [salary, location].concat(tags).forEach(function (item) {
-
-            const span = document.createElement("span");
-
-            span.textContent = item;
-
-            meta.appendChild(span);
-        });
-
-        const actions = document.createElement("div");
-
-        actions.className = "saved-job-actions";
-
-        // VIEW DETAILS BUTTON
-
-        const viewButton = document.createElement("button");
-
-        viewButton.className = "saved-view-btn";
-
-        viewButton.textContent = "View Details";
-
-        viewButton.addEventListener("click", function () {
-
-            const detailsButton =
-                originalCard.querySelector(".details-btn");
-
-            if (detailsButton) {
-                detailsButton.click();
-            }
-
-            document.getElementById("jobs").scrollIntoView({
-                behavior: "smooth"
-            });
-        });
-
-        // REMOVE BUTTON
-
-        const removeButton = document.createElement("button");
-
-        removeButton.className = "saved-remove-btn";
-
-        removeButton.textContent = "Remove";
-
-        removeButton.addEventListener("click", function () {
-
-            const updatedJobs =
-                JSON.parse(localStorage.getItem("savedJobs")) || [];
-
-            const index = updatedJobs.findIndex(function (job) {
-
-                return job.title === title &&
-                       job.company === company;
-            });
-
-            if (index !== -1) {
-                updatedJobs.splice(index, 1);
-            }
-
-            localStorage.setItem(
-                "savedJobs",
-                JSON.stringify(updatedJobs)
-            );
-
-            const saveButton =
-                originalCard.querySelector(".save-btn");
-
-            if (saveButton) {
-
-                saveButton.classList.remove("saved");
-
-                saveButton.innerHTML = "♡";
-            }
-
-            renderSavedJobs();
-        });
-
-        actions.appendChild(viewButton);
-
-        actions.appendChild(removeButton);
-
-        card.appendChild(heading);
-
-        card.appendChild(companyText);
-
-        card.appendChild(meta);
-
-        card.appendChild(actions);
-
-        savedGrid.appendChild(card);
-
-    });
-}
-
-
-// Initialize saved jobs section
-document.addEventListener("DOMContentLoaded", function () {
-
-    renderSavedJobs();
-
-    const jobGrid = document.getElementById("jobGrid");
-
-    if (jobGrid) {
-
-        jobGrid.addEventListener("click", function (event) {
-
-            if (event.target.closest(".save-btn")) {
-                renderSavedJobs();
-            }
-        });
-    }
-});
-
-
 // MOBILE NAVIGATION MENU
 
-const menuToggle =
-    document.getElementById("menuToggle");
+document.addEventListener("DOMContentLoaded", function () {
 
-const navLinks =
-    document.getElementById("navLinks");
+    const menuToggle = document.getElementById("menuToggle");
+    const navLinks = document.getElementById("navLinks");
 
-if (menuToggle && navLinks) {
+    if (!menuToggle || !navLinks) return;
 
     menuToggle.addEventListener("click", function () {
 
@@ -1442,20 +978,16 @@ if (menuToggle && navLinks) {
         menuToggle.textContent = isOpen ? "✕" : "☰";
     });
 
-    // Close mobile menu after clicking a navigation link
-
     navLinks.querySelectorAll("a").forEach(function (link) {
 
         link.addEventListener("click", function () {
 
             navLinks.classList.remove("show");
-
             menuToggle.setAttribute("aria-expanded", "false");
-
             menuToggle.textContent = "☰";
         });
     });
-}
+});
 
 </script>
 

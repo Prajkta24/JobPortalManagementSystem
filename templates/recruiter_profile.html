@@ -231,7 +231,6 @@
 </head>
 
 <body>
-
 <nav class="navbar">
     <div class="logo">JobEntry</div>
     <div>
@@ -369,116 +368,252 @@
 
     </form>
 
+    <div id="profileMessage" role="status"
+         style="display:none;margin-top:16px;padding:10px 12px;border-radius:8px;font-size:13px;"></div>
+
 </div>
 
+{% include "_jobentry_api_config.html" %}
+<script src="{{ url_for('static', filename='js/api.js') }}"></script>
 <script>
+document.addEventListener("DOMContentLoaded", async function () {
+    const user = await JobEntryAuth.require("recruiter");
+    if (!user) return;
+
     const form = document.getElementById("companyForm");
-    const fields = [
-        "companyName", "industry", "website", "location",
-        "companyEmail", "companyPhone", "description",
-        "recruiterName", "recruiterEmail", "recruiterPhone",
-        "linkedin"
-    ];
+    const message = document.getElementById("profileMessage");
+    const logoPreview = document.getElementById("logoPreview");
+    const logoInput = document.getElementById("companyLogo");
+    const companyHeading = document.getElementById("companyHeading");
+    const saveBtn = form.querySelector(".save-btn");
+    const cancelBtn = document.getElementById("cancelBtn");
 
-    const storageKey = "jobEntryCompanyProfile";
-    let logoData = "";
+    let companyId = null;
+    let currentLogoUrl = null;
+    let previewLogoUrl = null;
+    let selectedLogoFile = null;
+    let currentProfile = null;
 
-    function loadProfile() {
-        const saved = JSON.parse(localStorage.getItem(storageKey) || "{}");
-
-        fields.forEach(id => {
-            document.getElementById(id).value = saved[id] || "";
-        });
-
-        logoData = saved.logoData || "";
-        updateCompanyDisplay();
+    function setSelectValue(selectId, value) {
+        const select = document.getElementById(selectId);
+        if (!select) return;
+        const target = value || "";
+        if (target && !Array.from(select.options).some(function (option) {
+            return option.value === target || option.text === target;
+        })) {
+            const extra = document.createElement("option");
+            extra.value = target;
+            extra.textContent = target;
+            select.appendChild(extra);
+        }
+        select.value = target;
     }
 
-    function updateCompanyDisplay() {
+    function revokeUrl(url) {
+        if (url) URL.revokeObjectURL(url);
+    }
+
+    function showLogoFallback() {
+        logoPreview.innerHTML = "";
         const name = document.getElementById("companyName").value.trim();
-        document.getElementById("companyHeading").textContent =
-            name || "Your Company";
+        logoPreview.textContent = name ? name.charAt(0).toUpperCase() : "C";
+    }
 
-        const preview = document.getElementById("logoPreview");
-
-        if (logoData) {
-            preview.innerHTML = "";
+    function renderLogo() {
+        const source = previewLogoUrl || currentLogoUrl;
+        if (source) {
+            logoPreview.innerHTML = "";
             const img = document.createElement("img");
-            img.src = logoData;
+            img.src = source;
             img.alt = "Company logo";
-            preview.appendChild(img);
+            logoPreview.appendChild(img);
         } else {
-            preview.textContent = name ? name.charAt(0).toUpperCase() : "C";
+            showLogoFallback();
         }
     }
 
-    document.getElementById("companyName").addEventListener("input", () => {
-        const saved = JSON.parse(localStorage.getItem(storageKey) || "{}");
+    function updateHeading() {
         const name = document.getElementById("companyName").value.trim();
-
-        document.getElementById("companyHeading").textContent =
-            name || "Your Company";
-
-        if (!logoData) {
-            document.getElementById("logoPreview").textContent =
-                name ? name.charAt(0).toUpperCase() : "C";
+        companyHeading.textContent = name || "Your Company";
+        if (!previewLogoUrl && !currentLogoUrl) {
+            showLogoFallback();
         }
-    });
+    }
 
-    document.getElementById("companyLogo").addEventListener("change", function() {
+    function populateProfile(profile) {
+        currentProfile = profile || {};
+        const company = currentProfile.company_details || null;
+
+        companyId = company ? company.company_id : null;
+
+        document.getElementById("recruiterName").value =
+            currentProfile.full_name || currentProfile.first_name || "";
+        document.getElementById("recruiterEmail").value =
+            currentProfile.email || currentProfile.user_email || user.email || "";
+        document.getElementById("recruiterPhone").value = currentProfile.phone || "";
+        document.getElementById("linkedin").value = currentProfile.linkedin_profile || "";
+
+        document.getElementById("companyName").value = company ? (company.company_name || "") : "";
+        setSelectValue("industry", company ? (company.industry || "") : "");
+        document.getElementById("website").value = company ? (company.website || "") : "";
+        document.getElementById("location").value = company ? (company.location || "") : "";
+        document.getElementById("companyEmail").value =
+            company ? (company.email || currentProfile.email || user.email || "") : (user.email || "");
+        document.getElementById("companyPhone").value =
+            company ? (company.phone || "") : (currentProfile.phone || "");
+        document.getElementById("description").value =
+            company ? (company.company_description || "") : "";
+
+        updateHeading();
+    }
+
+    async function loadLogo(company) {
+        revokeUrl(previewLogoUrl);
+        previewLogoUrl = null;
+
+        if (!company || !company.logo_url) {
+            revokeUrl(currentLogoUrl);
+            currentLogoUrl = null;
+            renderLogo();
+            return;
+        }
+
+        try {
+            const blob = await JobEntryAPI.requestBlob(company.logo_url);
+            revokeUrl(currentLogoUrl);
+            currentLogoUrl = URL.createObjectURL(blob);
+            renderLogo();
+        } catch (error) {
+            revokeUrl(currentLogoUrl);
+            currentLogoUrl = null;
+            renderLogo();
+        }
+    }
+
+    async function loadProfile() {
+        JobEntryUI.clearMessage(message);
+        selectedLogoFile = null;
+        logoInput.value = "";
+        try {
+            const profile = await JobEntryAPI.get("/recruiter/profile/");
+            populateProfile(profile);
+            await loadLogo(profile.company_details);
+        } catch (error) {
+            JobEntryUI.showMessage(message, JobEntryAPI.getErrorMessage(error), "error");
+        }
+    }
+
+    document.getElementById("companyName").addEventListener("input", updateHeading);
+
+    logoInput.addEventListener("change", function () {
         const file = this.files[0];
+        JobEntryUI.clearMessage(message);
 
-        if (!file) return;
+        if (!file) {
+            selectedLogoFile = null;
+            revokeUrl(previewLogoUrl);
+            previewLogoUrl = null;
+            renderLogo();
+            return;
+        }
 
-        if (!file.type.startsWith("image/")) {
-            alert("Please select a valid image.");
+        if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
+            JobEntryUI.showMessage(message, "Please select a PNG, JPG, or WEBP image.", "error");
             this.value = "";
             return;
         }
 
         if (file.size > 2 * 1024 * 1024) {
-            alert("Logo size must be less than 2 MB.");
+            JobEntryUI.showMessage(message, "Logo size must be 2 MB or less.", "error");
             this.value = "";
             return;
         }
 
-        const reader = new FileReader();
-
-        reader.onload = function(event) {
-            logoData = event.target.result;
-            updateCompanyDisplay();
-        };
-
-        reader.readAsDataURL(file);
+        selectedLogoFile = file;
+        revokeUrl(previewLogoUrl);
+        previewLogoUrl = URL.createObjectURL(file);
+        renderLogo();
     });
 
-    form.addEventListener("submit", function(event) {
+    form.addEventListener("submit", async function (event) {
         event.preventDefault();
+        JobEntryUI.clearMessage(message);
 
-        const data = {};
+        const companyPayload = new FormData();
+        companyPayload.append("company_name", document.getElementById("companyName").value.trim());
+        companyPayload.append("industry", document.getElementById("industry").value.trim());
+        companyPayload.append("website", document.getElementById("website").value.trim());
+        companyPayload.append("location", document.getElementById("location").value.trim());
+        companyPayload.append("email", document.getElementById("companyEmail").value.trim());
+        companyPayload.append("phone", document.getElementById("companyPhone").value.trim());
+        companyPayload.append("company_description", document.getElementById("description").value.trim());
+        if (selectedLogoFile) {
+            companyPayload.append("logo", selectedLogoFile);
+        }
 
-        fields.forEach(id => {
-            data[id] = document.getElementById(id).value.trim();
-        });
+        const recruiterPayload = {
+            full_name: document.getElementById("recruiterName").value.trim(),
+            email: document.getElementById("recruiterEmail").value.trim(),
+            phone: document.getElementById("recruiterPhone").value.trim() || null,
+            linkedin_profile: document.getElementById("linkedin").value.trim() || null
+        };
 
-        data.logoData = logoData;
+        JobEntryUI.setLoading(saveBtn, true, "Saving...");
 
         try {
-            localStorage.setItem(storageKey, JSON.stringify(data));
-            updateCompanyDisplay();
-            alert("Company profile saved successfully!");
+            let logoPending = false;
+            if (selectedLogoFile) {
+                const companyResponse = companyId
+                    ? await JobEntryAPI.patch("/companies/" + companyId + "/", companyPayload)
+                    : await JobEntryAPI.post("/companies/", companyPayload);
+                logoPending = Boolean(
+                    companyResponse && (
+                        companyResponse.logo_scan_status === "pending" ||
+                        companyResponse.logo_scan_status === "scanning"
+                    )
+                );
+            } else if (companyId) {
+                await JobEntryAPI.patch("/companies/" + companyId + "/", companyPayload);
+            } else {
+                await JobEntryAPI.post("/companies/", companyPayload);
+            }
+
+            await JobEntryAPI.patch("/recruiter/profile/", recruiterPayload);
+
+            try {
+                await JobEntryAPI.patch("/auth/me/", {
+                    full_name: recruiterPayload.full_name,
+                    phone: recruiterPayload.phone
+                });
+            } catch (accountError) {
+                /* Recruiter profile is already saved; account sync is best effort. */
+            }
+
+            await loadProfile();
+            if (logoPending) {
+                JobEntryUI.showMessage(
+                    message,
+                    "Company profile saved. Logo uploaded and queued for security scanning; it will appear once the scan is complete.",
+                    "success"
+                );
+            } else {
+                JobEntryUI.showMessage(message, "Company profile saved successfully.", "success");
+            }
         } catch (error) {
-            alert("Unable to save the profile. The logo may be too large.");
+            JobEntryUI.showMessage(message, JobEntryAPI.getErrorMessage(error), "error");
+        } finally {
+            JobEntryUI.setLoading(saveBtn, false);
         }
     });
 
-    document.getElementById("cancelBtn").addEventListener("click", function() {
-        loadProfile();
-        document.getElementById("companyLogo").value = "";
+    cancelBtn.addEventListener("click", async function () {
+        revokeUrl(previewLogoUrl);
+        previewLogoUrl = null;
+        await loadProfile();
     });
 
-    loadProfile();
+    await loadProfile();
+});
 </script>
-
 </body>
 </html>

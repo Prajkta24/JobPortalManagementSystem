@@ -186,7 +186,6 @@
 </head>
 
 <body>
-
 <nav class="navbar">
     <div class="logo">JobEntry</div>
 
@@ -199,9 +198,12 @@
 <div class="container">
 
     <div class="page-heading">
-        <h1>Post a New Job</h1>
-        <p>Provide job details to attract the right candidates.</p>
+        <h1 id="jobPageHeading">Post a New Job</h1>
+        <p id="jobPageSubheading">Provide job details to attract the right candidates.</p>
     </div>
+
+    <div id="postJobMessage" role="status"
+         style="display:none;margin-bottom:16px;padding:10px 12px;border-radius:8px;font-size:13px;"></div>
 
     <form id="jobForm">
 
@@ -219,20 +221,14 @@
                 <div class="form-group">
                     <label for="companyName">Company Name *</label>
                     <input type="text" id="companyName"
-                           placeholder="Enter company name" required>
+                           placeholder="Loading your company..." readonly required>
+                    <span class="hint">Jobs are posted under your company profile.</span>
                 </div>
 
                 <div class="form-group">
                     <label for="category">Job Category *</label>
                     <select id="category" required>
-                        <option value="">Select Category</option>
-                        <option>Information Technology</option>
-                        <option>Web Development</option>
-                        <option>Software / Programming</option>
-                        <option>Design</option>
-                        <option>Marketing</option>
-                        <option>Data Science</option>
-                        <option>Other</option>
+                        <option value="">Loading categories...</option>
                     </select>
                 </div>
 
@@ -365,72 +361,268 @@
         </section>
 
         <div class="form-actions">
-            <button type="reset" class="btn cancel-btn">Clear Form</button>
-            <button type="submit" class="btn submit-btn">Post Job</button>
+            <button type="button" class="btn cancel-btn" id="cancelJobBtn">Clear Form</button>
+            <button type="submit" class="btn submit-btn" id="submitJobBtn">Post Job</button>
         </div>
 
     </form>
 
 </div>
 
+{% include "_jobentry_api_config.html" %}
+<script src="{{ url_for('static', filename='js/api.js') }}"></script>
 <script>
-    const jobForm = document.getElementById("jobForm");
-    const deadline = document.getElementById("deadline");
+document.addEventListener("DOMContentLoaded", async function () {
+    const user = await JobEntryAuth.require("recruiter");
+    if (!user) return;
 
-    // Prevent selecting a past application deadline.
+    const form = document.getElementById("jobForm");
+    const message = document.getElementById("postJobMessage");
+    const deadlineInput = document.getElementById("deadline");
+    const companyInput = document.getElementById("companyName");
+    const categorySelect = document.getElementById("category");
+    const submitBtn = document.getElementById("submitJobBtn");
+    const cancelBtn = document.getElementById("cancelJobBtn");
+    const heading = document.getElementById("jobPageHeading");
+    const subheading = document.getElementById("jobPageSubheading");
+
+    const editId = new URLSearchParams(window.location.search).get("edit") ||
+        new URLSearchParams(window.location.search).get("job");
+    const isEdit = Boolean(editId);
+
+    let ownCompany = null;
+    let editingJob = null;
+    let categoriesLoaded = false;
+
     const today = new Date();
     const localToday = new Date(
         today.getTime() - today.getTimezoneOffset() * 60000
     ).toISOString().split("T")[0];
+    deadlineInput.min = localToday;
 
-    deadline.min = localToday;
+    function setSelectValue(select, value) {
+        const target = value || "";
+        select.value = target;
+        if (target && select.value !== target) {
+            const option = document.createElement("option");
+            option.value = target;
+            option.textContent = target;
+            select.appendChild(option);
+            select.value = target;
+        }
+    }
 
-    jobForm.addEventListener("submit", function(event) {
+    function setCompanyName(name) {
+        ownCompany = name ? { company_name: name } : null;
+        companyInput.value = name || "";
+    }
+
+    function resetFormForCreate() {
+        form.reset();
+        categorySelect.value = "";
+        companyInput.value = ownCompany ? ownCompany.company_name : "";
+        form.querySelectorAll('[readonly]').forEach(function (element) {
+            if (element === companyInput) return;
+        });
+        deadlineInput.min = localToday;
+    }
+
+    categorySelect.addEventListener("mousedown", function () {
+        if (!categoriesLoaded) {
+            categoriesLoaded = true;
+            loadCategoriesIntoSelect(null);
+        }
+    });
+
+    async function loadCategoriesIntoSelect(selectedId) {
+        try {
+            const categories = await JobEntryAPI.get("/categories/");
+            categorySelect.innerHTML = "";
+            const placeholder = document.createElement("option");
+            placeholder.value = "";
+            placeholder.textContent = categories.length
+                ? "Select Category"
+                : "No categories available";
+            categorySelect.appendChild(placeholder);
+
+            categories.forEach(function (category) {
+                const option = document.createElement("option");
+                option.value = String(category.category_id);
+                option.textContent = category.category_name;
+                categorySelect.appendChild(option);
+            });
+
+            if (selectedId !== null && selectedId !== undefined) {
+                categorySelect.value = String(selectedId);
+            }
+        } catch (error) {
+            categorySelect.innerHTML = '<option value="">Categories unavailable</option>';
+            JobEntryUI.showMessage(message, JobEntryAPI.getErrorMessage(error), "error");
+        }
+    }
+
+    async function loadProfile() {
+        try {
+            const profile = await JobEntryAPI.get("/recruiter/profile/");
+            const company = profile.company_details || null;
+
+            if (!company) {
+                companyInput.value = "";
+                companyInput.placeholder = "No company profile found";
+                JobEntryUI.showMessage(
+                    message,
+                    "Please create your company profile before posting a job. Open Company Profile from the menu.",
+                    "error"
+                );
+                submitBtn.disabled = true;
+                return false;
+            }
+
+            ownCompany = company;
+            companyInput.value = company.company_name || "";
+            if (!document.getElementById("applicationEmail").value) {
+                document.getElementById("applicationEmail").value =
+                    company.email || profile.email || user.email || "";
+            }
+            return true;
+        } catch (error) {
+            JobEntryUI.showMessage(message, JobEntryAPI.getErrorMessage(error), "error");
+            submitBtn.disabled = true;
+            return false;
+        }
+    }
+
+    function populateJob(job) {
+        editingJob = job;
+        document.getElementById("jobTitle").value = job.job_title || "";
+        setSelectValue(document.getElementById("employmentType"), job.job_type || "");
+        document.getElementById("description").value = job.job_description || "";
+        document.getElementById("requirements").value = job.requirements || "";
+        document.getElementById("skills").value = job.required_skills || "";
+        setSelectValue(document.getElementById("experience"), job.experience_level || "");
+        setSelectValue(document.getElementById("salaryType"), job.salary_period || "");
+        document.getElementById("minSalary").value =
+            job.min_salary !== null && job.min_salary !== undefined ? job.min_salary : "";
+        document.getElementById("maxSalary").value =
+            job.max_salary !== null && job.max_salary !== undefined ? job.max_salary : "";
+        document.getElementById("location").value = job.location || "";
+        setSelectValue(document.getElementById("workMode"), job.work_mode || "");
+        document.getElementById("vacancies").value = job.vacancies || 1;
+        deadlineInput.value = job.deadline || "";
+        document.getElementById("applicationEmail").value = job.application_email || "";
+        categorySelect.value = job.category ? String(job.category) : "";
+    }
+
+    if (isEdit) {
+        heading.textContent = "Edit Job";
+        subheading.textContent = "Update the details of your job listing.";
+        submitBtn.textContent = "Save Changes";
+        cancelBtn.textContent = "Cancel Edit";
+        try {
+            const [profile, job] = await Promise.all([
+                JobEntryAPI.get("/recruiter/profile/"),
+                JobEntryAPI.get("/jobs/" + editId + "/")
+            ]);
+            const company = profile.company_details || null;
+            if (!company) {
+                JobEntryUI.showMessage(message, "Please create your company profile before editing a job.", "error");
+                submitBtn.disabled = true;
+            } else {
+                ownCompany = company;
+                companyInput.value = company.company_name || "";
+                const recruiterId = profile.recruiter_id;
+                if (job.recruiter && recruiterId && Number(job.recruiter) !== Number(recruiterId)) {
+                    JobEntryUI.showMessage(message, "You can only edit your own jobs.", "error");
+                    submitBtn.disabled = true;
+                } else {
+                    await loadCategoriesIntoSelect(job.category);
+                    populateJob(job);
+                }
+            }
+        } catch (error) {
+            JobEntryUI.showMessage(message, JobEntryAPI.getErrorMessage(error), "error");
+            submitBtn.disabled = true;
+        }
+    } else {
+        const hasCompany = await loadProfile();
+        if (hasCompany) {
+            await loadCategoriesIntoSelect(null);
+        }
+    }
+
+    cancelBtn.addEventListener("click", function () {
+        if (isEdit) {
+            window.location.href = "{{ url_for('manage_jobs') }}";
+            return;
+        }
+        JobEntryUI.clearMessage(message);
+        resetFormForCreate();
+        if (ownCompany && !document.getElementById("applicationEmail").value) {
+            document.getElementById("applicationEmail").value =
+                ownCompany.email || user.email || "";
+        }
+    });
+
+    form.addEventListener("submit", async function (event) {
         event.preventDefault();
+        JobEntryUI.clearMessage(message);
 
         const minSalary = document.getElementById("minSalary").value;
         const maxSalary = document.getElementById("maxSalary").value;
 
-        if (minSalary && maxSalary &&
-            Number(maxSalary) < Number(minSalary)) {
-            alert("Maximum salary cannot be less than minimum salary.");
+        if (minSalary && maxSalary && Number(maxSalary) < Number(minSalary)) {
+            JobEntryUI.showMessage(message, "Maximum salary cannot be less than minimum salary.", "error");
             return;
         }
 
-        const job = {
-            id: Date.now(),
-            jobTitle: document.getElementById("jobTitle").value.trim(),
-            companyName: document.getElementById("companyName").value.trim(),
-            category: document.getElementById("category").value,
-            employmentType: document.getElementById("employmentType").value,
-            description: document.getElementById("description").value.trim(),
+        const categoryValue = categorySelect.value;
+
+        if (!categoryValue) {
+            JobEntryUI.showMessage(message, "Please select a job category.", "error");
+            return;
+        }
+
+        const payload = {
+            job_title: document.getElementById("jobTitle").value.trim(),
+            category: Number(categoryValue),
+            job_type: document.getElementById("employmentType").value,
+            job_description: document.getElementById("description").value.trim(),
             requirements: document.getElementById("requirements").value.trim(),
-            skills: document.getElementById("skills").value.trim(),
-            experience: document.getElementById("experience").value,
-            salaryType: document.getElementById("salaryType").value,
-            minSalary: minSalary,
-            maxSalary: maxSalary,
+            required_skills: document.getElementById("skills").value.trim(),
+            experience_level: document.getElementById("experience").value || null,
+            salary_period: document.getElementById("salaryType").value || null,
+            min_salary: minSalary !== "" ? Number(minSalary) : null,
+            max_salary: maxSalary !== "" ? Number(maxSalary) : null,
             location: document.getElementById("location").value.trim(),
-            workMode: document.getElementById("workMode").value,
-            vacancies: document.getElementById("vacancies").value,
-            deadline: document.getElementById("deadline").value,
-            applicationEmail: document.getElementById("applicationEmail").value.trim(),
-            status: "Active",
-            postedAt: new Date().toISOString()
+            work_mode: document.getElementById("workMode").value,
+            vacancies: Number(document.getElementById("vacancies").value) || 1,
+            deadline: deadlineInput.value || null,
+            application_email: document.getElementById("applicationEmail").value.trim()
         };
 
-        let jobs = JSON.parse(localStorage.getItem("recruiterJobs") || "[]");
-        jobs.push(job);
+        JobEntryUI.setLoading(submitBtn, true, isEdit ? "Saving..." : "Posting...");
 
         try {
-            localStorage.setItem("recruiterJobs", JSON.stringify(jobs));
-            alert("Job posted successfully! It has been saved in your browser.");
-            jobForm.reset();
+            if (isEdit) {
+                await JobEntryAPI.patch("/jobs/" + editId + "/", payload);
+                JobEntryUI.showMessage(message, "Job updated successfully. Redirecting...", "success");
+            } else {
+                await JobEntryAPI.post("/jobs/", payload);
+                JobEntryUI.showMessage(
+                    message,
+                    "Job posted successfully. It is pending admin approval. Redirecting...",
+                    "success"
+                );
+            }
+            setTimeout(function () {
+                window.location.href = "{{ url_for('manage_jobs') }}";
+            }, 1000);
         } catch (error) {
-            alert("Unable to save the job. Your browser storage may be full.");
+            JobEntryUI.showMessage(message, JobEntryAPI.getErrorMessage(error), "error");
+            JobEntryUI.setLoading(submitBtn, false);
         }
     });
+});
 </script>
-
 </body>
 </html>

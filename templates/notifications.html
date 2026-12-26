@@ -219,6 +219,15 @@
             font-size: 14px;
         }
 
+        .state-message {
+            display: none;
+            margin-bottom: 16px;
+            padding: 12px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            line-height: 1.45;
+        }
+
         .back-link {
             display: inline-block;
             margin-top: 22px;
@@ -263,7 +272,7 @@
 <header>
     <div class="logo">JobEntry</div>
 
-    <a href="{{ url_for('job_seeker_dashboard') }}">
+    <a href="{{ url_for('job_seeker_dashboard') }}" id="dashboardLink">
         ← Dashboard
     </a>
 </header>
@@ -273,7 +282,7 @@
     <section class="page-heading">
         <div>
             <h1>Notifications 🔔</h1>
-            <p>Stay updated with your applications and job opportunities.</p>
+            <p>Stay updated with your applications, job listings and account activity.</p>
         </div>
 
         <button class="mark-all-btn" id="markAllBtn">
@@ -284,12 +293,12 @@
     <section class="notification-summary">
 
         <div class="summary-card">
-            <h2 id="totalCount">4</h2>
+            <h2 id="totalCount">0</h2>
             <p>Total Notifications</p>
         </div>
 
         <div class="summary-card">
-            <h2 id="unreadCount">3</h2>
+            <h2 id="unreadCount">0</h2>
             <p>Unread Notifications</p>
         </div>
 
@@ -299,202 +308,204 @@
 
         <h2>Recent Notifications</h2>
 
-        <div id="notificationList">
+        <div class="state-message" id="notificationMessage" role="status"></div>
 
-            <div class="notification-item unread">
+        <div id="notificationList"></div>
 
-                <div class="notification-icon green-icon">⭐</div>
-
-                <div class="notification-content">
-                    <h3>Your application has been shortlisted!</h3>
-
-                    <p>
-                        Congratulations! Your application for Python Developer
-                        at Microsoft has been shortlisted.
-                    </p>
-
-                    <span class="notification-time">2 hours ago</span>
-                </div>
-
-                <div class="notification-actions">
-                    <button class="read-btn">Mark as Read</button>
-                    <button class="delete-btn">Delete</button>
-                </div>
-
-            </div>
-
-
-            <div class="notification-item unread">
-
-                <div class="notification-icon blue-icon">📄</div>
-
-                <div class="notification-content">
-                    <h3>Application submitted successfully</h3>
-
-                    <p>
-                        Your application for Frontend Developer at Google
-                        has been submitted successfully.
-                    </p>
-
-                    <span class="notification-time">Yesterday</span>
-                </div>
-
-                <div class="notification-actions">
-                    <button class="read-btn">Mark as Read</button>
-                    <button class="delete-btn">Delete</button>
-                </div>
-
-            </div>
-
-
-            <div class="notification-item unread">
-
-                <div class="notification-icon yellow-icon">💼</div>
-
-                <div class="notification-content">
-                    <h3>New job recommendation</h3>
-
-                    <p>
-                        A new Web Developer Intern opportunity at Infosys
-                        matches your interests.
-                    </p>
-
-                    <span class="notification-time">2 days ago</span>
-                </div>
-
-                <div class="notification-actions">
-                    <button class="read-btn">Mark as Read</button>
-                    <button class="delete-btn">Delete</button>
-                </div>
-
-            </div>
-
-
-            <div class="notification-item">
-
-                <div class="notification-icon green-icon">👤</div>
-
-                <div class="notification-content">
-                    <h3>Complete your profile</h3>
-
-                    <p>
-                        Add your remaining profile details to improve
-                        your chances of getting hired.
-                    </p>
-
-                    <span class="notification-time">3 days ago</span>
-                </div>
-
-                <div class="notification-actions">
-                    <button class="read-btn">Mark as Read</button>
-                    <button class="delete-btn">Delete</button>
-                </div>
-
-            </div>
-
-        </div>
-
-        <div class="empty-message" id="emptyMessage">
-            No notifications available.
+        <div class="empty-message" id="emptyMessage" style="display:block;">
+            Loading notifications...
         </div>
 
     </section>
 
-    <a href="{{ url_for('job_seeker_dashboard') }}" class="back-link">
+    <a href="{{ url_for('job_seeker_dashboard') }}" class="back-link" id="backDashboardLink">
         ← Back to Dashboard
     </a>
 
 </main>
 
 
+{% include "_jobentry_api_config.html" %}
+<script src="{{ url_for('static', filename='js/api.js') }}"></script>
 <script>
+    const notificationList = document.getElementById("notificationList");
+    const totalCount = document.getElementById("totalCount");
+    const unreadCount = document.getElementById("unreadCount");
+    const emptyMessage = document.getElementById("emptyMessage");
+    const markAllBtn = document.getElementById("markAllBtn");
+    const notificationMessage = document.getElementById("notificationMessage");
 
-    const notificationList =
-        document.getElementById("notificationList");
+    let notifications = [];
+    let unreadTotal = 0;
 
-    const totalCount =
-        document.getElementById("totalCount");
-
-    const unreadCount =
-        document.getElementById("unreadCount");
-
-    const emptyMessage =
-        document.getElementById("emptyMessage");
-
-    const markAllBtn =
-        document.getElementById("markAllBtn");
-
-
-    function updateCounts() {
-
-        const notifications =
-            document.querySelectorAll(".notification-item");
-
-        const unread =
-            document.querySelectorAll(".notification-item.unread");
-
-        totalCount.textContent = notifications.length;
-        unreadCount.textContent = unread.length;
-
-        emptyMessage.style.display =
-            notifications.length === 0 ? "block" : "none";
-
-        notificationList.style.display =
-            notifications.length === 0 ? "none" : "block";
+    function iconFor(type) {
+        const value = String(type || "").toLowerCase();
+        if (value.indexOf("application") !== -1) {
+            return { icon: "⭐", className: "green-icon" };
+        }
+        if (value.indexOf("job") !== -1) {
+            return { icon: "💼", className: "yellow-icon" };
+        }
+        if (value.indexOf("profile") !== -1) {
+            return { icon: "👤", className: "green-icon" };
+        }
+        return { icon: "📄", className: "blue-icon" };
     }
 
+    function updateCounts() {
+        totalCount.textContent = notifications.length;
+        unreadCount.textContent = unreadTotal;
+        markAllBtn.disabled = unreadTotal === 0;
+        emptyMessage.style.display = notifications.length ? "none" : "block";
+        notificationList.style.display = notifications.length ? "block" : "none";
+    }
 
-    notificationList.addEventListener("click", function(event) {
-
-        const notification =
-            event.target.closest(".notification-item");
-
-        if (!notification) return;
-
-
-        if (event.target.classList.contains("read-btn")) {
-
-            notification.classList.remove("unread");
-
-            event.target.textContent = "Read";
-            event.target.disabled = true;
-
-            updateCounts();
-        }
-
-
-        if (event.target.classList.contains("delete-btn")) {
-
-            notification.remove();
-
-            updateCounts();
-        }
-
-    });
-
-
-    markAllBtn.addEventListener("click", function() {
-
-        document.querySelectorAll(".notification-item.unread")
-            .forEach(function(notification) {
-
-                notification.classList.remove("unread");
-
-                const readButton =
-                    notification.querySelector(".read-btn");
-
-                readButton.textContent = "Read";
-                readButton.disabled = true;
-
-            });
-
+    function renderNotifications() {
+        notificationList.innerHTML = "";
         updateCounts();
 
+        if (!notifications.length) {
+            emptyMessage.textContent = "No notifications available.";
+            return;
+        }
+
+        notifications.forEach(function (notification) {
+            const icon = iconFor(notification.notification_type);
+            const item = document.createElement("div");
+            item.className = "notification-item" + (notification.is_read ? "" : " unread");
+            item.dataset.id = notification.notification_id;
+
+            item.innerHTML =
+                '<div class="notification-icon ' + icon.className + '">' + icon.icon + '</div>' +
+                '<div class="notification-content">' +
+                    '<h3>' + JobEntryUI.escapeHtml(notification.title || "Notification") + '</h3>' +
+                    '<p>' + JobEntryUI.escapeHtml(notification.message || "") + '</p>' +
+                    '<span class="notification-time">' +
+                        JobEntryUI.escapeHtml(JobEntryUI.relativeTime(notification.created_at)) +
+                        " · " + JobEntryUI.escapeHtml(JobEntryUI.formatDate(notification.created_at, true)) +
+                    '</span>' +
+                '</div>' +
+                '<div class="notification-actions">' +
+                    '<button class="read-btn" type="button" data-action="read"' +
+                        (notification.is_read ? ' disabled' : '') + '>' +
+                        (notification.is_read ? "Read" : "Mark as Read") +
+                    '</button>' +
+                    '<button class="delete-btn" type="button" data-action="delete">Delete</button>' +
+                '</div>';
+
+            notificationList.appendChild(item);
+        });
+    }
+
+    async function fetchNotifications() {
+        const items = [];
+        let page = 1;
+        let unread = 0;
+
+        while (page) {
+            const data = await JobEntryAPI.get("/notifications/", {
+                params: { page: page, page_size: 100 }
+            });
+            const batch = Array.isArray(data) ? data : (data.results || []);
+            items.push.apply(items, batch);
+            if (page === 1 && data && typeof data.unread_count === "number") {
+                unread = data.unread_count;
+            }
+            if (!data || !data.next) {
+                break;
+            }
+            page += 1;
+            if (page > 50) {
+                break;
+            }
+        }
+
+        notifications = items;
+        unreadTotal = unread;
+        renderNotifications();
+    }
+
+    notificationList.addEventListener("click", async function (event) {
+        const button = event.target.closest("button[data-action]");
+        const item = event.target.closest(".notification-item");
+        if (!button || !item) {
+            return;
+        }
+
+        const id = item.dataset.id;
+        JobEntryUI.clearMessage(notificationMessage);
+        JobEntryUI.setLoading(button, true, "Saving...");
+
+        try {
+            if (button.dataset.action === "read") {
+                await JobEntryAPI.patch("/notifications/" + id + "/read/");
+                await fetchNotifications();
+            }
+
+            if (button.dataset.action === "delete") {
+                await JobEntryAPI.delete("/notifications/" + id + "/");
+                await fetchNotifications();
+            }
+        } catch (error) {
+            JobEntryUI.showMessage(
+                notificationMessage,
+                JobEntryAPI.getErrorMessage(error),
+                "error"
+            );
+            if (button.isConnected) {
+                JobEntryUI.setLoading(button, false);
+            }
+        }
     });
 
+    markAllBtn.addEventListener("click", async function () {
+        JobEntryUI.clearMessage(notificationMessage);
+        JobEntryUI.setLoading(markAllBtn, true, "Marking...");
 
-    updateCounts();
+        try {
+            await JobEntryAPI.post("/notifications/mark-all-read/");
+            await fetchNotifications();
+            JobEntryUI.showMessage(notificationMessage, "All notifications marked as read.", "success");
+        } catch (error) {
+            JobEntryUI.showMessage(
+                notificationMessage,
+                JobEntryAPI.getErrorMessage(error),
+                "error"
+            );
+        } finally {
+            JobEntryUI.setLoading(markAllBtn, false);
+            markAllBtn.disabled = unreadTotal === 0;
+        }
+    });
 
+    document.addEventListener("DOMContentLoaded", async function () {
+        const user = await JobEntryAuth.require(["job_seeker", "recruiter", "admin"]);
+        if (!user) {
+            return;
+        }
+
+        const dashboardUrl = JobEntryAuth.dashboardFor(user);
+        const dashboardLink = document.getElementById("dashboardLink");
+        const backDashboardLink = document.getElementById("backDashboardLink");
+        if (dashboardLink) dashboardLink.href = dashboardUrl;
+        if (backDashboardLink) backDashboardLink.href = dashboardUrl;
+
+        try {
+            await fetchNotifications();
+        } catch (error) {
+            notifications = [];
+            unreadTotal = 0;
+            notificationList.innerHTML = "";
+            emptyMessage.style.display = "block";
+            emptyMessage.textContent = "Notifications could not be loaded.";
+            updateCounts();
+            JobEntryUI.showMessage(
+                notificationMessage,
+                JobEntryAPI.getErrorMessage(error),
+                "error"
+            );
+        }
+    });
 </script>
 
 </body>

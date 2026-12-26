@@ -320,6 +320,146 @@
 </head>
 
 <body>
+    <style>
+        .state-message {
+            display: none;
+            margin-bottom: 16px;
+            padding: 12px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            line-height: 1.45;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin-top: 20px;
+            font-size: 13px;
+            color: #888;
+        }
+
+        .pagination button {
+            border: 1px solid #ddd;
+            background: white;
+            padding: 8px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+            color: #374151;
+        }
+
+        .pagination button:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .loading-row td {
+            text-align: center;
+            color: #888;
+            padding: 30px 13px;
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 30, 26, 0.45);
+            display: none;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 40px 15px;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 620px;
+            padding: 25px;
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.18);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 15px;
+            margin-bottom: 16px;
+        }
+
+        .modal-header h2 {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+
+        .modal-header p {
+            color: #888;
+            font-size: 13px;
+        }
+
+        .modal-close {
+            border: none;
+            background: #f1f5f4;
+            color: #374151;
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 11px 0;
+            border-bottom: 1px solid #eee;
+            font-size: 13px;
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .detail-row span {
+            color: #888;
+            flex-shrink: 0;
+        }
+
+        .detail-row strong {
+            color: #26332e;
+            text-align: right;
+            word-break: break-word;
+        }
+
+        .modal-section {
+            border-top: 1px solid #eee;
+            padding-top: 15px;
+            margin-top: 15px;
+        }
+
+        .modal-section h3 {
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .modal-section p {
+            font-size: 13px;
+            color: #4b5563;
+            line-height: 1.65;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+    </style>
 
 <header class="topbar">
     <div class="logo">JobEntry</div>
@@ -343,22 +483,22 @@
 
         <div class="stat-card">
             <p>Total Reports</p>
-            <h2 id="totalReports">5</h2>
+            <h2 id="totalReports">0</h2>
         </div>
 
         <div class="stat-card">
             <p>Pending Reports</p>
-            <h2 class="pending-number" id="pendingReports">3</h2>
+            <h2 class="pending-number" id="pendingReports">0</h2>
         </div>
 
         <div class="stat-card">
             <p>Resolved Reports</p>
-            <h2 class="resolved-number" id="resolvedReports">1</h2>
+            <h2 class="resolved-number" id="resolvedReports">0</h2>
         </div>
 
         <div class="stat-card">
             <p>Rejected Reports</p>
-            <h2 class="rejected-number" id="rejectedReports">1</h2>
+            <h2 class="rejected-number" id="rejectedReports">0</h2>
         </div>
 
     </section>
@@ -367,8 +507,10 @@
 
         <div class="panel-header">
             <h2>All Reported Jobs</h2>
-            <span class="showing" id="showingCount">Showing 5 reports</span>
+            <span class="showing" id="showingCount">Loading reports...</span>
         </div>
+
+        <div class="state-message" id="reportsMessage" role="status"></div>
 
         <div class="filters">
             <input
@@ -399,100 +541,17 @@
                 </thead>
 
                 <tbody id="reportTable">
-
-                    <tr data-status="pending">
-                        <td>
-                            <div class="job-title">Frontend Developer</div>
-                            <div class="company">ABC Technologies</div>
-                        </td>
-                        <td>Rahul Sharma</td>
-                        <td>Suspicious Job Posting</td>
-                        <td>12 Dec 2026</td>
-                        <td><span class="status pending">Pending</span></td>
-                        <td>
-                            <div class="actions">
-                                <button class="view-btn" onclick="viewReport(this)">View</button>
-                                <button class="resolve-btn" onclick="updateStatus(this, 'resolved')">Resolve</button>
-                                <button class="reject-btn" onclick="updateStatus(this, 'rejected')">Reject</button>
-                                <button class="delete-btn" onclick="deleteReport(this)">Delete</button>
-                            </div>
-                        </td>
+                    <tr class="loading-row">
+                        <td colspan="6">Loading reported jobs...</td>
                     </tr>
-
-                    <tr data-status="pending">
-                        <td>
-                            <div class="job-title">Python Developer</div>
-                            <div class="company">Tech World</div>
-                        </td>
-                        <td>Priya Patil</td>
-                        <td>Fake Company Details</td>
-                        <td>11 Dec 2026</td>
-                        <td><span class="status pending">Pending</span></td>
-                        <td>
-                            <div class="actions">
-                                <button class="view-btn" onclick="viewReport(this)">View</button>
-                                <button class="resolve-btn" onclick="updateStatus(this, 'resolved')">Resolve</button>
-                                <button class="reject-btn" onclick="updateStatus(this, 'rejected')">Reject</button>
-                                <button class="delete-btn" onclick="deleteReport(this)">Delete</button>
-                            </div>
-                        </td>
-                    </tr>
-
-                    <tr data-status="resolved">
-                        <td>
-                            <div class="job-title">Data Entry Operator</div>
-                            <div class="company">Quick Solutions</div>
-                        </td>
-                        <td>Amit Verma</td>
-                        <td>Payment Required for Application</td>
-                        <td>10 Dec 2026</td>
-                        <td><span class="status resolved">Resolved</span></td>
-                        <td>
-                            <div class="actions">
-                                <button class="view-btn" onclick="viewReport(this)">View</button>
-                                <button class="delete-btn" onclick="deleteReport(this)">Delete</button>
-                            </div>
-                        </td>
-                    </tr>
-
-                    <tr data-status="pending">
-                        <td>
-                            <div class="job-title">Full Stack Developer</div>
-                            <div class="company">Digital Careers</div>
-                        </td>
-                        <td>Neha Desai</td>
-                        <td>Misleading Salary Information</td>
-                        <td>09 Dec 2026</td>
-                        <td><span class="status pending">Pending</span></td>
-                        <td>
-                            <div class="actions">
-                                <button class="view-btn" onclick="viewReport(this)">View</button>
-                                <button class="resolve-btn" onclick="updateStatus(this, 'resolved')">Resolve</button>
-                                <button class="reject-btn" onclick="updateStatus(this, 'rejected')">Reject</button>
-                                <button class="delete-btn" onclick="deleteReport(this)">Delete</button>
-                            </div>
-                        </td>
-                    </tr>
-
-                    <tr data-status="rejected">
-                        <td>
-                            <div class="job-title">Graphic Designer</div>
-                            <div class="company">Creative Studio</div>
-                        </td>
-                        <td>Sneha Kulkarni</td>
-                        <td>Incorrect Job Category</td>
-                        <td>08 Dec 2026</td>
-                        <td><span class="status rejected">Rejected</span></td>
-                        <td>
-                            <div class="actions">
-                                <button class="view-btn" onclick="viewReport(this)">View</button>
-                                <button class="delete-btn" onclick="deleteReport(this)">Delete</button>
-                            </div>
-                        </td>
-                    </tr>
-
                 </tbody>
             </table>
+        </div>
+
+        <div class="pagination" id="pagination">
+            <button type="button" id="prevPage" disabled>← Previous</button>
+            <span id="pageInfo">Page 1</span>
+            <button type="button" id="nextPage" disabled>Next →</button>
         </div>
 
         <div class="empty-message" id="emptyMessage">
@@ -503,128 +562,332 @@
 
 </main>
 
+<div class="modal-backdrop" id="reportModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle">
+        <div class="modal-header">
+            <div>
+                <h2 id="reportModalTitle">Report Details</h2>
+                <p id="reportModalSubtitle"></p>
+            </div>
+            <button type="button" class="modal-close" id="reportModalClose" aria-label="Close">✕</button>
+        </div>
+        <div id="reportModalBody"></div>
+    </div>
+</div>
+
 <footer class="footer">
     © 2026 JobEntry. All rights reserved.
 </footer>
 
+{% include "_jobentry_api_config.html" %}
+<script src="{{ url_for('static', filename='js/api.js') }}"></script>
 <script>
-    const reportTable = document.getElementById("reportTable");
+document.addEventListener("DOMContentLoaded", async function () {
+    const user = await JobEntryAuth.require("admin");
+    if (!user) return;
+
     const searchInput = document.getElementById("searchInput");
     const statusFilter = document.getElementById("statusFilter");
+    const reportTable = document.getElementById("reportTable");
+    const emptyMessage = document.getElementById("emptyMessage");
+    const showingCount = document.getElementById("showingCount");
+    const message = document.getElementById("reportsMessage");
+    const prevPage = document.getElementById("prevPage");
+    const nextPage = document.getElementById("nextPage");
+    const pageInfo = document.getElementById("pageInfo");
+    const reportModal = document.getElementById("reportModal");
+    const reportModalTitle = document.getElementById("reportModalTitle");
+    const reportModalSubtitle = document.getElementById("reportModalSubtitle");
+    const reportModalBody = document.getElementById("reportModalBody");
+    const reportModalClose = document.getElementById("reportModalClose");
 
-    function updateStatistics() {
-        const rows = Array.from(reportTable.querySelectorAll("tr"));
+    const PAGE_SIZE = 10;
 
-        const total = rows.length;
-        const pending = rows.filter(row => row.dataset.status === "pending").length;
-        const resolved = rows.filter(row => row.dataset.status === "resolved").length;
-        const rejected = rows.filter(row => row.dataset.status === "rejected").length;
+    let currentPage = 1;
+    let totalCount = 0;
+    let nextUrl = null;
+    let previousUrl = null;
+    let reports = [];
+    let searchTimer = null;
+    let requestToken = 0;
 
-        document.getElementById("totalReports").textContent = total;
-        document.getElementById("pendingReports").textContent = pending;
-        document.getElementById("resolvedReports").textContent = resolved;
-        document.getElementById("rejectedReports").textContent = rejected;
-
-        filterReports();
+    function statusClass(status) {
+        const value = String(status || "").toLowerCase();
+        if (value === "resolved") return "resolved";
+        if (value === "rejected") return "rejected";
+        return "pending";
     }
 
-    function filterReports() {
-        const searchValue = searchInput.value.toLowerCase().trim();
-        const selectedStatus = statusFilter.value;
+    function statusLabel(status) {
+        const value = String(status || "pending").toLowerCase();
+        return value.charAt(0).toUpperCase() + value.slice(1);
+    }
 
-        const rows = Array.from(reportTable.querySelectorAll("tr"));
-        let visibleCount = 0;
+    async function countReports(status) {
+        const params = { page: 1, page_size: 1 };
+        if (status) params.status = status;
+        const data = await JobEntryAPI.get("/admin/reported-jobs/", { params: params });
+        return data.count || 0;
+    }
 
-        rows.forEach(row => {
-            const rowText = row.textContent.toLowerCase();
+    async function loadStats() {
+        try {
+            const counts = await Promise.all([
+                countReports(null),
+                countReports("pending"),
+                countReports("resolved"),
+                countReports("rejected")
+            ]);
+            JobEntryUI.setText("totalReports", counts[0]);
+            JobEntryUI.setText("pendingReports", counts[1]);
+            JobEntryUI.setText("resolvedReports", counts[2]);
+            JobEntryUI.setText("rejectedReports", counts[3]);
+        } catch (error) {
+            /* Stats keep their last values. */
+        }
+    }
 
-            const matchesSearch = rowText.includes(searchValue);
-            const matchesStatus =
-                selectedStatus === "all" ||
-                row.dataset.status === selectedStatus;
+    function renderReports() {
+        reportTable.innerHTML = "";
 
-            const visible = matchesSearch && matchesStatus;
+        if (!reports.length) {
+            emptyMessage.style.display = "block";
+            showingCount.textContent = "Showing 0 reports";
+            return;
+        }
 
-            row.style.display = visible ? "" : "none";
+        emptyMessage.style.display = "none";
 
-            if (visible) {
-                visibleCount++;
+        reports.forEach(function (report) {
+            const status = report.status || "pending";
+            const row = document.createElement("tr");
+
+            const jobCell = document.createElement("td");
+            jobCell.innerHTML =
+                '<div class="job-title">' + JobEntryUI.escapeHtml(report.job_title || "Untitled Job") + '</div>' +
+                '<div class="company">' + JobEntryUI.escapeHtml(report.company_name || "Company not specified") + '</div>';
+
+            const reporterCell = document.createElement("td");
+            reporterCell.innerHTML =
+                JobEntryUI.escapeHtml(report.reporter_name || "User") +
+                '<div class="company">' + JobEntryUI.escapeHtml(report.reporter_email || "") + '</div>';
+
+            const reasonCell = document.createElement("td");
+            reasonCell.textContent = report.reason || "—";
+
+            const dateCell = document.createElement("td");
+            dateCell.textContent = JobEntryUI.formatDate(report.created_at);
+
+            const statusCell = document.createElement("td");
+            statusCell.innerHTML =
+                '<span class="status ' + statusClass(status) + '">' +
+                    JobEntryUI.escapeHtml(statusLabel(status)) + '</span>';
+
+            const actionsCell = document.createElement("td");
+            const actions = document.createElement("div");
+            actions.className = "actions";
+
+            const viewBtn = document.createElement("button");
+            viewBtn.type = "button";
+            viewBtn.className = "view-btn";
+            viewBtn.textContent = "View";
+            viewBtn.addEventListener("click", function () {
+                openReportModal(report);
+            });
+            actions.appendChild(viewBtn);
+
+            if (String(status).toLowerCase() !== "resolved") {
+                const resolveBtn = document.createElement("button");
+                resolveBtn.type = "button";
+                resolveBtn.className = "resolve-btn";
+                resolveBtn.textContent = "Resolve";
+                resolveBtn.addEventListener("click", function () {
+                    updateStatus(report, "resolved", resolveBtn);
+                });
+                actions.appendChild(resolveBtn);
             }
+
+            if (String(status).toLowerCase() !== "rejected") {
+                const rejectBtn = document.createElement("button");
+                rejectBtn.type = "button";
+                rejectBtn.className = "reject-btn";
+                rejectBtn.textContent = "Reject";
+                rejectBtn.addEventListener("click", function () {
+                    updateStatus(report, "rejected", rejectBtn);
+                });
+                actions.appendChild(rejectBtn);
+            }
+
+            const deleteBtn = document.createElement("button");
+            deleteBtn.type = "button";
+            deleteBtn.className = "delete-btn";
+            deleteBtn.textContent = "Delete";
+            deleteBtn.addEventListener("click", function () {
+                deleteReport(report, deleteBtn);
+            });
+            actions.appendChild(deleteBtn);
+
+            actionsCell.appendChild(actions);
+            row.appendChild(jobCell);
+            row.appendChild(reporterCell);
+            row.appendChild(reasonCell);
+            row.appendChild(dateCell);
+            row.appendChild(statusCell);
+            row.appendChild(actionsCell);
+            reportTable.appendChild(row);
         });
-
-        document.getElementById("showingCount").textContent =
-            `Showing ${visibleCount} reports`;
-
-        document.getElementById("emptyMessage").style.display =
-            visibleCount === 0 ? "block" : "none";
     }
 
-    searchInput.addEventListener("input", filterReports);
-    statusFilter.addEventListener("change", filterReports);
-
-    function viewReport(button) {
-        const row = button.closest("tr");
-        const cells = row.querySelectorAll("td");
-
-        const jobTitle = cells[0].querySelector(".job-title").textContent;
-        const company = cells[0].querySelector(".company").textContent;
-        const reporter = cells[1].textContent;
-        const reason = cells[2].textContent;
-        const date = cells[3].textContent;
-        const status = row.dataset.status;
-
-        alert(
-            "REPORTED JOB DETAILS\n\n" +
-            "Job: " + jobTitle + "\n" +
-            "Company: " + company + "\n" +
-            "Reported By: " + reporter + "\n" +
-            "Reason: " + reason + "\n" +
-            "Report Date: " + date + "\n" +
-            "Status: " + status.charAt(0).toUpperCase() + status.slice(1)
-        );
+    function updatePagination() {
+        const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
+        pageInfo.textContent = "Page " + currentPage + " of " + totalPages;
+        prevPage.disabled = !previousUrl;
+        nextPage.disabled = !nextUrl;
     }
 
-    function updateStatus(button, newStatus) {
-        const row = button.closest("tr");
+    async function loadReports(page) {
+        const token = ++requestToken;
+        currentPage = page || 1;
+        JobEntryUI.clearMessage(message);
+        emptyMessage.style.display = "none";
 
-        const message = newStatus === "resolved"
-            ? "Mark this report as resolved?"
-            : "Reject this report?";
+        reportTable.innerHTML =
+            '<tr class="loading-row"><td colspan="6">Loading reported jobs...</td></tr>';
 
-        if (!confirm(message)) {
+        const params = {
+            page: currentPage,
+            page_size: PAGE_SIZE
+        };
+        const search = searchInput.value.trim();
+        if (search) params.search = search;
+        if (statusFilter.value !== "all") params.status = statusFilter.value;
+
+        try {
+            const data = await JobEntryAPI.get("/admin/reported-jobs/", { params: params });
+            if (token !== requestToken) return;
+
+            reports = data.results || [];
+            totalCount = data.count || 0;
+            nextUrl = data.next || null;
+            previousUrl = data.previous || null;
+
+            showingCount.textContent =
+                "Showing " + reports.length + " of " + totalCount +
+                (totalCount === 1 ? " report" : " reports");
+
+            renderReports();
+            updatePagination();
+        } catch (error) {
+            if (token !== requestToken) return;
+            reports = [];
+            totalCount = 0;
+            nextUrl = null;
+            previousUrl = null;
+            renderReports();
+            updatePagination();
+            showingCount.textContent = "Reports could not be loaded";
+            JobEntryUI.showMessage(message, JobEntryAPI.getErrorMessage(error), "error");
+        }
+    }
+
+    async function updateStatus(report, newStatus, button) {
+        const label = statusLabel(newStatus).toLowerCase();
+        if (!window.confirm("Are you sure you want to mark this report as " + label + "?")) {
             return;
         }
-
-        row.dataset.status = newStatus;
-
-        const statusCell = row.querySelector(".status");
-
-        statusCell.className = "status " + newStatus;
-        statusCell.textContent =
-            newStatus.charAt(0).toUpperCase() + newStatus.slice(1);
-
-        const actions = row.querySelector(".actions");
-
-        actions.innerHTML = `
-            <button class="view-btn" onclick="viewReport(this)">View</button>
-            <button class="delete-btn" onclick="deleteReport(this)">Delete</button>
-        `;
-
-        updateStatistics();
+        JobEntryUI.clearMessage(message);
+        JobEntryUI.setLoading(button, true, "Saving...");
+        try {
+            const updated = await JobEntryAPI.patch(
+                "/admin/reported-jobs/" + report.report_id + "/",
+                { status: newStatus }
+            );
+            const index = reports.findIndex(function (item) {
+                return item.report_id === report.report_id;
+            });
+            if (index !== -1) reports[index] = updated;
+            renderReports();
+            await loadStats();
+            JobEntryUI.showMessage(message, "Report marked as " + statusLabel(newStatus) + ".", "success");
+        } catch (error) {
+            JobEntryUI.setLoading(button, false);
+            JobEntryUI.showMessage(message, JobEntryAPI.getErrorMessage(error), "error");
+            renderReports();
+        }
     }
 
-    function deleteReport(button) {
-        if (!confirm("Are you sure you want to delete this report?")) {
+    async function deleteReport(report, button) {
+        if (!window.confirm("Are you sure you want to delete this report?")) {
             return;
         }
-
-        button.closest("tr").remove();
-
-        updateStatistics();
+        JobEntryUI.clearMessage(message);
+        JobEntryUI.setLoading(button, true, "Deleting...");
+        try {
+            await JobEntryAPI.delete("/admin/reported-jobs/" + report.report_id + "/");
+            JobEntryUI.showMessage(message, "Report deleted successfully.", "success");
+            await loadStats();
+            await loadReports(currentPage);
+        } catch (error) {
+            JobEntryUI.setLoading(button, false);
+            JobEntryUI.showMessage(message, JobEntryAPI.getErrorMessage(error), "error");
+            renderReports();
+        }
     }
 
-    updateStatistics();
+    function closeModal() {
+        reportModal.classList.remove("open");
+        reportModal.setAttribute("aria-hidden", "true");
+    }
+
+    reportModalClose.addEventListener("click", closeModal);
+    reportModal.addEventListener("click", function (event) {
+        if (event.target === reportModal) closeModal();
+    });
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") closeModal();
+    });
+
+    function openReportModal(report) {
+        reportModalTitle.textContent = report.job_title || "Report Details";
+        reportModalSubtitle.textContent = report.company_name || "Company not specified";
+
+        reportModalBody.innerHTML =
+            '<div class="detail-row"><span>Job ID</span><strong>' +
+                JobEntryUI.escapeHtml(report.job || "—") + '</strong></div>' +
+            '<div class="detail-row"><span>Reported By</span><strong>' +
+                JobEntryUI.escapeHtml(report.reporter_name || "User") +
+                (report.reporter_email ? " (" + JobEntryUI.escapeHtml(report.reporter_email) + ")" : "") +
+                '</strong></div>' +
+            '<div class="detail-row"><span>Reason</span><strong>' +
+                JobEntryUI.escapeHtml(report.reason || "—") + '</strong></div>' +
+            '<div class="detail-row"><span>Report Date</span><strong>' +
+                JobEntryUI.escapeHtml(JobEntryUI.formatDate(report.created_at, true)) + '</strong></div>' +
+            '<div class="detail-row"><span>Status</span><strong>' +
+                JobEntryUI.escapeHtml(statusLabel(report.status)) + '</strong></div>' +
+            '<div class="modal-section"><h3>Additional Details</h3><p>' +
+                JobEntryUI.escapeHtml(report.details || "No additional details provided.") + '</p></div>';
+
+        reportModal.classList.add("open");
+        reportModal.setAttribute("aria-hidden", "false");
+    }
+
+    searchInput.addEventListener("input", function () {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(function () { loadReports(1); }, 350);
+    });
+
+    statusFilter.addEventListener("change", function () { loadReports(1); });
+
+    prevPage.addEventListener("click", function () {
+        if (currentPage > 1) loadReports(currentPage - 1);
+    });
+
+    nextPage.addEventListener("click", function () {
+        if (nextUrl) loadReports(currentPage + 1);
+    });
+
+    await Promise.all([loadStats(), loadReports(1)]);
+});
 </script>
-
 </body>
 </html>

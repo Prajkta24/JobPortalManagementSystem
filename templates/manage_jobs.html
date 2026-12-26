@@ -297,7 +297,6 @@
 </head>
 
 <body>
-
 <header class="topbar">
     <div class="logo">JobEntry</div>
     <a href="{{ url_for('recruiter_dashboard') }}">← Back to Dashboard</a>
@@ -343,11 +342,18 @@
                 id="searchJobs"
                 class="search-box"
                 placeholder="Search job title or location..."
-                oninput="renderJobs()"
             >
         </div>
 
-        <div id="jobsContainer"></div>
+        <div id="manageJobsMessage" role="status"
+             style="display:none;margin-bottom:16px;padding:10px 12px;border-radius:8px;font-size:13px;"></div>
+
+        <div id="jobsContainer">
+            <div class="empty-state" id="jobsLoading">
+                <h3>Loading jobs...</h3>
+                <p>Fetching your job listings from the server.</p>
+            </div>
+        </div>
 
     </section>
 
@@ -357,51 +363,75 @@
 
 </main>
 
+{% include "_jobentry_api_config.html" %}
+<script src="{{ url_for('static', filename='js/api.js') }}"></script>
 <script>
-    let jobs = JSON.parse(localStorage.getItem("recruiterJobs")) || [];
+document.addEventListener("DOMContentLoaded", async function () {
+    const user = await JobEntryAuth.require("recruiter");
+    if (!user) return;
 
-    function saveJobs() {
-        localStorage.setItem("recruiterJobs", JSON.stringify(jobs));
+    const container = document.getElementById("jobsContainer");
+    const searchInput = document.getElementById("searchJobs");
+    const message = document.getElementById("manageJobsMessage");
+
+    let jobs = [];
+    let searchTimer = null;
+
+    function approvalBadge(status) {
+        const value = String(status || "Pending").toLowerCase();
+        let background = "#fff4dc";
+        let colour = "#bd8110";
+        if (value === "approved") {
+            background = "#e5f8ed";
+            colour = "#0a8f68";
+        } else if (value === "rejected") {
+            background = "#ffe8e8";
+            colour = "#d04444";
+        }
+        return '<span class="job-status" style="background:' + background +
+            ';color:' + colour + ';margin-left:6px;">' +
+            JobEntryUI.escapeHtml(status || "Pending") + '</span>';
+    }
+
+    function updateSummary() {
+        const active = jobs.filter(function (job) { return job.status !== "Closed"; }).length;
+        JobEntryUI.setText("totalJobs", jobs.length);
+        JobEntryUI.setText("activeJobs", active);
+        JobEntryUI.setText("closedJobs", jobs.length - active);
     }
 
     function renderJobs() {
-        const container = document.getElementById("jobsContainer");
-        const search = document.getElementById("searchJobs").value.toLowerCase();
+        const search = searchInput.value.trim().toLowerCase();
+        updateSummary();
 
-        const activeCount = jobs.filter(job => job.status !== "Closed").length;
-        const closedCount = jobs.length - activeCount;
-
-        document.getElementById("totalJobs").textContent = jobs.length;
-        document.getElementById("activeJobs").textContent = activeCount;
-        document.getElementById("closedJobs").textContent = closedCount;
+        const filtered = jobs.filter(function (job) {
+            if (!search) return true;
+            const title = String(job.job_title || "").toLowerCase();
+            const location = String(job.location || "").toLowerCase();
+            return title.indexOf(search) !== -1 || location.indexOf(search) !== -1;
+        });
 
         container.innerHTML = "";
 
-        const filteredJobs = jobs
-            .map((job, index) => ({ job, index }))
-            .filter(({ job }) =>
-                (job.title || "").toLowerCase().includes(search) ||
-                (job.location || "").toLowerCase().includes(search)
-            );
-
-        if (filteredJobs.length === 0) {
-            container.innerHTML = `
-                <div class="empty-state">
-                    <h3>${jobs.length === 0 ? "No Jobs Posted Yet" : "No Matching Jobs Found"}</h3>
-                    <p>${jobs.length === 0
-                        ? "Start by posting your first job listing."
-                        : "Try searching with another keyword."}</p>
-                    ${jobs.length === 0
-                        ? `<a href="{{ url_for('post_job') }}" class="primary-btn">Post a Job</a>`
-                        : ""}
-                </div>
-            `;
+        if (!filtered.length) {
+            const empty = document.createElement("div");
+            empty.className = "empty-state";
+            if (!jobs.length) {
+                empty.innerHTML =
+                    '<h3>No Jobs Posted Yet</h3>' +
+                    '<p>Start by posting your first job listing.</p>' +
+                    '<a href="{{ url_for('post_job') }}" class="primary-btn">Post a Job</a>';
+            } else {
+                empty.innerHTML =
+                    '<h3>No Matching Jobs Found</h3>' +
+                    '<p>Try searching with another keyword.</p>';
+            }
+            container.appendChild(empty);
             return;
         }
 
-        filteredJobs.forEach(({ job, index }) => {
+        filtered.forEach(function (job) {
             const isClosed = job.status === "Closed";
-
             const card = document.createElement("div");
             card.className = "job-card";
 
@@ -409,92 +439,135 @@
             info.className = "job-info";
 
             const title = document.createElement("h3");
-            title.textContent = job.title || "Untitled Job";
+            title.textContent = job.job_title || "Untitled Job";
 
             const details = document.createElement("p");
+            const applicants = Number(job.applications_count || 0);
             details.textContent =
-                (job.company || "Company not specified") + " · " +
+                (job.company_name || "Company not specified") + " · " +
                 (job.location || "Location not specified") + " · " +
-                (job.employmentType || "Employment type not specified");
+                (job.job_type || "Employment type not specified") + " · " +
+                applicants + (applicants === 1 ? " applicant" : " applicants");
 
             const status = document.createElement("span");
             status.className = "job-status " + (isClosed ? "closed" : "active");
             status.textContent = isClosed ? "Closed" : "Active";
+            status.style.cursor = "default";
 
-            info.append(title, details, status);
+            info.appendChild(title);
+            info.appendChild(details);
+            info.appendChild(status);
+
+            const badgeHost = document.createElement("span");
+            badgeHost.innerHTML = approvalBadge(job.approval_status);
+            info.appendChild(badgeHost.firstChild);
 
             const actions = document.createElement("div");
             actions.className = "job-actions";
 
             const editButton = document.createElement("button");
+            editButton.type = "button";
             editButton.className = "action-btn edit-btn";
             editButton.textContent = "Edit";
-            editButton.onclick = () => editJob(index);
+            editButton.addEventListener("click", function () {
+                window.location.href = "{{ url_for('post_job') }}?edit=" + job.job_id;
+            });
 
             const statusButton = document.createElement("button");
+            statusButton.type = "button";
             statusButton.className = "action-btn status-btn";
             statusButton.textContent = isClosed ? "Reopen" : "Close Job";
-            statusButton.onclick = () => toggleStatus(index);
+            statusButton.addEventListener("click", async function () {
+                JobEntryUI.clearMessage(message);
+                JobEntryUI.setLoading(statusButton, true, "Saving...");
+                const newStatus = isClosed ? "Active" : "Closed";
+                try {
+                    await JobEntryAPI.patch("/jobs/" + job.job_id + "/", { status: newStatus });
+                    job.status = newStatus;
+                    renderJobs();
+                    JobEntryUI.showMessage(
+                        message,
+                        "Job marked as " + newStatus + ".",
+                        "success"
+                    );
+                } catch (error) {
+                    JobEntryUI.clearMessage(message);
+                    JobEntryUI.setLoading(statusButton, false);
+                    JobEntryUI.showMessage(message, JobEntryAPI.getErrorMessage(error), "error");
+                }
+            });
 
             const deleteButton = document.createElement("button");
+            deleteButton.type = "button";
             deleteButton.className = "action-btn delete-btn";
             deleteButton.textContent = "Delete";
-            deleteButton.onclick = () => deleteJob(index);
+            deleteButton.addEventListener("click", async function () {
+                if (!window.confirm("Are you sure you want to delete this job?")) {
+                    return;
+                }
+                JobEntryUI.clearMessage(message);
+                JobEntryUI.setLoading(deleteButton, true, "Deleting...");
+                try {
+                    await JobEntryAPI.delete("/jobs/" + job.job_id + "/");
+                    jobs = jobs.filter(function (item) { return item.job_id !== job.job_id; });
+                    renderJobs();
+                    JobEntryUI.showMessage(message, "Job deleted successfully.", "success");
+                } catch (error) {
+                    JobEntryUI.setLoading(deleteButton, false);
+                    JobEntryUI.showMessage(
+                        message,
+                        JobEntryAPI.getErrorMessage(error),
+                        "error"
+                    );
+                    renderJobs();
+                }
+            });
 
-            actions.append(editButton, statusButton, deleteButton);
-            card.append(info, actions);
+            actions.appendChild(editButton);
+            actions.appendChild(statusButton);
+            actions.appendChild(deleteButton);
+
+            card.appendChild(info);
+            card.appendChild(actions);
             container.appendChild(card);
         });
     }
 
-    function editJob(index) {
-        const job = jobs[index];
+    async function fetchAllJobs() {
+        const items = [];
+        let page = 1;
 
-        const newTitle = prompt("Enter job title:", job.title || "");
-
-        if (newTitle === null) return;
-
-        if (!newTitle.trim()) {
-            alert("Job title cannot be empty.");
-            return;
+        while (page) {
+            const data = await JobEntryAPI.get("/recruiter/jobs/", {
+                params: { page: page, page_size: 100 }
+            });
+            const batch = Array.isArray(data) ? data : (data.results || []);
+            items.push.apply(items, batch);
+            if (!data || !data.next) break;
+            page += 1;
+            if (page > 50) break;
         }
-
-        const newLocation = prompt("Enter job location:", job.location || "");
-
-        if (newLocation === null) return;
-
-        jobs[index].title = newTitle.trim();
-        jobs[index].location = newLocation.trim();
-
-        saveJobs();
-        renderJobs();
-
-        alert("Job updated successfully!");
+        return items;
     }
 
-    function toggleStatus(index) {
-        jobs[index].status =
-            jobs[index].status === "Closed" ? "Active" : "Closed";
+    searchInput.addEventListener("input", function () {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(renderJobs, 150);
+    });
 
-        saveJobs();
+    try {
+        jobs = await fetchAllJobs();
+        JobEntryUI.clearMessage(message);
         renderJobs();
+    } catch (error) {
+        jobs = [];
+        updateSummary();
+        container.innerHTML =
+            '<div class="empty-state"><h3>Jobs could not be loaded</h3>' +
+            '<p>Please try again shortly.</p></div>';
+        JobEntryUI.showMessage(message, JobEntryAPI.getErrorMessage(error), "error");
     }
-
-    function deleteJob(index) {
-        if (!confirm("Are you sure you want to delete this job?")) {
-            return;
-        }
-
-        jobs.splice(index, 1);
-
-        saveJobs();
-        renderJobs();
-
-        alert("Job deleted successfully!");
-    }
-
-    renderJobs();
+});
 </script>
-
 </body>
 </html>

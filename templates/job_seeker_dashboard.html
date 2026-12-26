@@ -314,6 +314,16 @@
             color: #16864a;
         }
 
+        .rejected {
+            background: #ffe8e8;
+            color: #d04444;
+        }
+
+        .selected {
+            background: #e8faf4;
+            color: #009c72;
+        }
+
         /* PROFILE COMPLETION */
 
         .profile-progress {
@@ -560,7 +570,7 @@
                 Saved Jobs
             </a>
 
-            <div class="profile-circle">U</div>
+            <div class="profile-circle" id="profileCircle">U</div>
 
         </div>
 
@@ -609,7 +619,7 @@
                 <span>⌂</span> Back to Home
             </a>
 
-            <a href="{{ url_for('login') }}" class="logout-link">
+            <a href="{{ url_for('login') }}" class="logout-link" id="logoutLink">
                 <span>↪</span> Logout
             </a>
 
@@ -625,7 +635,7 @@
             <section class="welcome-section">
 
                 <div>
-                    <h1>Welcome back, Job Seeker! 👋</h1>
+                    <h1 id="welcomeHeading">Welcome back, Job Seeker! 👋</h1>
 
                     <p>
                         Here's what's happening with your job search today.
@@ -639,6 +649,8 @@
 
             </section>
 
+            <div class="api-message" id="dashboardMessage" role="status" style="display:none;"></div>
+
 
             <!-- STATISTICS -->
 
@@ -646,25 +658,25 @@
 
                 <div class="stat-card">
                     <div class="stat-icon">📄</div>
-                    <h2>12</h2>
+                    <h2 id="statApplications">0</h2>
                     <p>Total Applications</p>
                 </div>
 
                 <div class="stat-card">
                     <div class="stat-icon">♡</div>
-                    <h2>08</h2>
+                    <h2 id="statSavedJobs">0</h2>
                     <p>Saved Jobs</p>
                 </div>
 
                 <div class="stat-card">
                     <div class="stat-icon">👁</div>
-                    <h2>05</h2>
+                    <h2 id="statProfileViews">0</h2>
                     <p>Profile Views</p>
                 </div>
 
                 <div class="stat-card">
                     <div class="stat-icon">⭐</div>
-                    <h2>03</h2>
+                    <h2 id="statShortlisted">0</h2>
                     <p>Shortlisted Jobs</p>
                 </div>
 
@@ -682,50 +694,7 @@
                         <a href="{{ url_for('my_applications') }}">View All</a>
                     </div>
 
-                    <div class="application-item">
-
-                        <div class="company-logo">G</div>
-
-                        <div class="application-info">
-                            <h3>Frontend Developer</h3>
-                            <p>Google · Mumbai</p>
-                        </div>
-
-                        <span class="status review">
-                            Under Review
-                        </span>
-
-                    </div>
-
-                    <div class="application-item">
-
-                        <div class="company-logo">M</div>
-
-                        <div class="application-info">
-                            <h3>Python Developer</h3>
-                            <p>Microsoft · Navi Mumbai</p>
-                        </div>
-
-                        <span class="status shortlisted">
-                            Shortlisted
-                        </span>
-
-                    </div>
-
-                    <div class="application-item">
-
-                        <div class="company-logo">A</div>
-
-                        <div class="application-info">
-                            <h3>Full Stack Developer</h3>
-                            <p>Amazon · Mumbai</p>
-                        </div>
-
-                        <span class="status pending">
-                            Pending
-                        </span>
-
-                    </div>
+                    <div id="recentApplications"></div>
 
                 </div>
 
@@ -740,13 +709,13 @@
 
                     <div class="profile-progress">
 
-                        <div class="progress-circle">
-                            <div class="progress-inner">
-                                75%
+                        <div class="progress-circle" id="progressCircle">
+                            <div class="progress-inner" id="progressInner">
+                                0%
                             </div>
                         </div>
 
-                        <h3>Your profile is almost complete!</h3>
+                        <h3 id="profileMessage">Loading your profile progress...</h3>
 
                         <p>
                             Add your remaining details to improve
@@ -777,56 +746,7 @@
                     </a>
                 </div>
 
-                <div class="job-item">
-
-                    <div class="job-info">
-                        <h3>Frontend Developer</h3>
-                        <p>Google · Mumbai · ₹35,000/month</p>
-
-                        <span class="job-tag">Full-time</span>
-                        <span class="job-tag">On-site</span>
-                    </div>
-
-                    <a href="{{ url_for('home') }}#jobs"
-                        class="view-job-btn">
-                        View Job
-                    </a>
-
-                </div>
-
-                <div class="job-item">
-
-                    <div class="job-info">
-                        <h3>Python Developer</h3>
-                        <p>Microsoft · Navi Mumbai · ₹40,000/month</p>
-
-                        <span class="job-tag">Full-time</span>
-                        <span class="job-tag">Hybrid</span>
-                    </div>
-
-                    <a href="{{ url_for('home') }}#jobs"
-                        class="view-job-btn">
-                        View Job
-                    </a>
-
-                </div>
-
-                <div class="job-item">
-
-                    <div class="job-info">
-                        <h3>Web Developer Intern</h3>
-                        <p>Infosys · Navi Mumbai · ₹12,000/month</p>
-
-                        <span class="job-tag">Internship</span>
-                        <span class="job-tag">Hybrid</span>
-                    </div>
-
-                    <a href="{{ url_for('home') }}#jobs"
-                        class="view-job-btn">
-                        View Job
-                    </a>
-
-                </div>
+                <div id="recommendedJobs"></div>
 
             </section>
 
@@ -865,8 +785,8 @@
                         recruiter activity and job opportunities.
                     </p>
 
-                    <p style="margin-top:15px; color:#999; font-size:13px;">
-                        Notification features will be added next.
+                    <p style="margin-top:15px; color:#999; font-size:13px;" id="notificationTeaser">
+                        Loading notifications...
                     </p>
 
                 </div>
@@ -885,40 +805,177 @@
 
     <!-- JAVASCRIPT -->
 
-    <script>
 
-        const menuToggle =
-            document.getElementById("menuToggle");
+{% include "_jobentry_api_config.html" %}
+<script src="{{ url_for('static', filename='js/api.js') }}"></script>
 
-        const sidebar =
-            document.getElementById("sidebar");
+<script>
 
-        menuToggle.addEventListener("click", function() {
+document.addEventListener("DOMContentLoaded", async function () {
 
+    const menuToggle = document.getElementById("menuToggle");
+    const sidebar = document.getElementById("sidebar");
+
+    if (menuToggle && sidebar) {
+        menuToggle.addEventListener("click", function () {
             const isOpen = sidebar.classList.toggle("show");
-
             menuToggle.setAttribute("aria-expanded", isOpen);
-
             menuToggle.textContent = isOpen ? "✕" : "☰";
-
         });
 
-
-        sidebar.querySelectorAll("a").forEach(function(link) {
-
-            link.addEventListener("click", function() {
-
+        sidebar.querySelectorAll("a").forEach(function (link) {
+            link.addEventListener("click", function () {
                 sidebar.classList.remove("show");
-
                 menuToggle.setAttribute("aria-expanded", "false");
-
                 menuToggle.textContent = "☰";
-
             });
-
         });
+    }
 
-    </script>
+    const user = await JobEntryAuth.require("job_seeker");
+    if (!user) return;
+
+    const name = user.full_name || user.first_name || "Job Seeker";
+    const initial = name.trim().charAt(0).toUpperCase() || "U";
+    JobEntryUI.setText("welcomeHeading", "Welcome back, " + name + "! 👋");
+    JobEntryUI.setText("profileCircle", initial);
+
+    const logout = document.getElementById("logoutLink");
+    if (logout) {
+        logout.addEventListener("click", async function (event) {
+            event.preventDefault();
+            await JobEntryAuth.logout();
+            window.location.href = "/login";
+        });
+    }
+
+    function statusClass(value) {
+        const status = String(value || "").toLowerCase();
+        if (status === "shortlisted") return "shortlisted";
+        if (status === "rejected") return "rejected";
+        if (status === "review") return "review";
+        if (status === "selected") return "selected";
+        return "pending";
+    }
+
+    function statusLabel(value) {
+        const status = String(value || "").toLowerCase();
+        if (status === "shortlisted") return "Shortlisted";
+        if (status === "rejected") return "Rejected";
+        if (status === "review") return "Under Review";
+        if (status === "selected") return "Selected";
+        return "Pending";
+    }
+
+    function renderApplications(applications) {
+        const container = document.getElementById("recentApplications");
+        if (!container) return;
+        container.innerHTML = "";
+
+        if (!applications.length) {
+            const empty = document.createElement("p");
+            empty.style.cssText = "color:#777;font-size:13px;";
+            empty.textContent = "No recent applications yet.";
+            container.appendChild(empty);
+            return;
+        }
+
+        applications.forEach(function (application) {
+            const item = document.createElement("div");
+            item.className = "application-item";
+            const company = application.company_name || "Company";
+
+            item.innerHTML =
+                '<div class="company-logo">' + JobEntryUI.escapeHtml(company.charAt(0).toUpperCase()) + '</div>' +
+                '<div class="application-info">' +
+                    '<h3>' + JobEntryUI.escapeHtml(application.job_title || "Untitled Job") + '</h3>' +
+                    '<p>' + JobEntryUI.escapeHtml(company + " · " + (application.job_location || "")) + '</p>' +
+                '</div>' +
+                '<span class="status ' + statusClass(application.application_status) + '">' +
+                    statusLabel(application.application_status) +
+                '</span>';
+
+            container.appendChild(item);
+        });
+    }
+
+    function renderRecommendedJobs(jobs) {
+        const container = document.getElementById("recommendedJobs");
+        if (!container) return;
+        container.innerHTML = "";
+
+        if (!jobs.length) {
+            const empty = document.createElement("p");
+            empty.style.cssText = "color:#777;font-size:13px;";
+            empty.textContent = "No approved jobs are available yet.";
+            container.appendChild(empty);
+            return;
+        }
+
+        jobs.forEach(function (job) {
+            const item = document.createElement("div");
+            item.className = "job-item";
+            const company = job.company_name || "Company";
+            const salary = job.min_salary || job.salary
+                ? JobEntryUI.formatMoney(job.min_salary || job.salary)
+                : "Salary not specified";
+
+            item.innerHTML =
+                '<div class="job-info">' +
+                    '<h3>' + JobEntryUI.escapeHtml(job.job_title || "Untitled Job") + '</h3>' +
+                    '<p>' + JobEntryUI.escapeHtml(company + " · " + (job.location || "") + " · " + salary) + '</p>' +
+                    '<span class="job-tag">' + JobEntryUI.escapeHtml(job.job_type || "Job") + '</span>' +
+                    (job.work_mode ? '<span class="job-tag">' + JobEntryUI.escapeHtml(job.work_mode) + '</span>' : '') +
+                '</div>' +
+                '<a href="/#jobs" class="view-job-btn">View Job</a>';
+
+            container.appendChild(item);
+        });
+    }
+
+    try {
+        const data = await JobEntryAPI.get("/job-seeker/dashboard/");
+        const stats = data.stats || {};
+
+        JobEntryUI.setText("statApplications", stats.total_applications || 0);
+        JobEntryUI.setText("statSavedJobs", stats.saved_jobs || 0);
+        JobEntryUI.setText("statProfileViews", stats.profile_views || 0);
+        JobEntryUI.setText("statShortlisted", stats.shortlisted_jobs || 0);
+
+        const completion = Number(stats.profile_completion || 0);
+        JobEntryUI.setText("progressInner", completion + "%");
+        const circle = document.getElementById("progressCircle");
+        if (circle) {
+            circle.style.background =
+                "conic-gradient(var(--green) 0% " + completion + "%, #e8eeee " + completion + "% 100%)";
+        }
+        JobEntryUI.setText(
+            "profileMessage",
+            completion >= 100 ? "Your profile is complete!" : "Your profile is almost complete!"
+        );
+
+        renderApplications(data.recent_applications || []);
+        renderRecommendedJobs(data.recommended_jobs || []);
+
+        try {
+            const notifications = await JobEntryAPI.get("/notifications/", { params: { page_size: 1 } });
+            JobEntryUI.setText(
+                "notificationTeaser",
+                (notifications.unread_count || 0) + " unread notifications. View all notifications."
+            );
+        } catch (error) {
+            JobEntryUI.setText("notificationTeaser", "Notifications are unavailable right now.");
+        }
+    } catch (error) {
+        JobEntryUI.showMessage(
+            document.getElementById("dashboardMessage"),
+            JobEntryAPI.getErrorMessage(error),
+            "error"
+        );
+    }
+});
+
+</script>
 
 </body>
 
