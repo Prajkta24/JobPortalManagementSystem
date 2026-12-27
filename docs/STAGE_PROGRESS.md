@@ -1,20 +1,34 @@
 # JobEntry Roadmap Progress
 
-This tracker records implementation/testing state. Production/database/Git
-operations remain approval-gated and were not executed.
+This tracker records implementation/testing state. Production database and
+deployment operations remain approval-gated and were not executed. Git
+publication was explicitly authorized and completed on 2026-12-27.
 
 ## Latest update — Stages 10–17 handover (2026-12-27)
 
 This section supersedes older test counts and deployment snapshots below.
-Historical sections are preserved for traceability. No Git staging, commit, or
-push; no production database connection; no Render service creation; and no
-live verification were performed in this pass.
+Historical sections are preserved for traceability. Code/config/docs were
+committed and pushed to GitHub `django-backend` (publication commit
+`d016313c7db9d41ab973f9d22510e16a07710cc5`); no production database
+connection, TiDB migration, Render service creation, or live verification was
+performed.
 
 ### Checkout and safety state
 
-- Branch: `django-backend`; HEAD: `1e3a6b1e86f0b064aca941adbadd66b29f865939`.
-- Worktree: 33 entries — 15 modified tracked files and 18 untracked paths;
-  nothing staged; `git diff --check` clean (line-ending warnings only).
+- Branch: `django-backend`; published code/config commit:
+  `d016313c7db9d41ab973f9d22510e16a07710cc5` (verified on `origin` via
+  `git ls-remote`). Local HEAD also contains this documentation-closeout
+  follow-up commit.
+- Published files: 30 files in the publication commit (18 modified tracked
+  files plus 12 new files: runtime health, demo-upload helpers/tests,
+  token-blacklist migration overlay, Render process config, free-demo
+  `render.yaml`, and this tracker).
+- Intentionally left untracked/uncommitted: Docker/Compose files (`.dockerignore`,
+  `Dockerfile`, `backend/.dockerignore`, `backend/Dockerfile`, `compose.yaml`),
+  `.vscode/settings.json`, and `isrgrootx1.pem.txt` (public ISRG root CA copy;
+  not needed in Git). None contain credentials or are used by the free native
+  Render demo.
+- `git diff --check` clean (line-ending warnings only).
 - No passwords, keys, tokens, `.env` contents, or real credentials were read,
   printed, changed, or committed. Only synthetic/test values were used for
   local checks.
@@ -51,9 +65,9 @@ live verification were performed in this pass.
 | 12 | Browser and responsive testing | Complete & verified (isolated) | **15/15** functional flows, **72/72** responsive page/viewport checks (18 pages × 4 viewports), **16/16** header-breakpoint widths (320–1440 px), 0 horizontal page overflow, 0 JS exceptions/console errors, 78 screenshots; real browser = headless Chrome via CDP. Navbar CSS breakpoint fixed from 760 px to 960 px. Not yet run on a live deployment. |
 | 13 | Performance and security audit | Complete & verified (isolated/offline) | Measured API query counts: 2–11 queries across 16 endpoints; security headers verified on Flask and Django; CORS allows only configured origin; role guards verified; `/api/ready/` failure returns generic `{"status":"not_ready"}`; `pip check` clean in both local venvs. Dependency CVE scan not run; HSTS/rate limiting remain deployment controls. |
 | 14 | Final production readiness | In progress — full production readiness NOT claimed | Limited-demo release gate verified locally; blockers documented (TiDB suite credentials, no deployment/approval, no production migrations/backup, Render Free cannot run full ClamAV/worker/persistent storage/SMTP architecture, CA file path, HSTS after HTTPS check, readiness semantics). |
-| 15 | Production deployment | Blocked | `render.yaml` prepared for a zero-cost limited demo only; no GitHub push, Render account/service, TiDB env values, or deployment approval was available in this pass. Full architecture cannot run on Render Free without disabling required controls, so it remains a paid/self-hosted decision. |
-| 16 | Live verification | Pending | No live URL exists. Local isolated URLs `http://127.0.0.1:5000` and `http://127.0.0.1:8000/api` were used for testing and stopped. Proposed Render hostnames are not live; live verification requires Stage 15 approval and completion. |
-| 17 | Final handover | Complete & verified | README, DEPLOYMENT, this tracker, and `SECURITY_PERFORMANCE_AUDIT.md` updated with architecture, setup, configuration, backup/restore, security, test evidence, costs, limitations, and approval gates. |
+| 15 | Production deployment | Blocked (Git publication complete) | **GitHub publication complete:** commit `d016313c7db9d41ab973f9d22510e16a07710cc5` pushed to `django-backend` and verified on `origin`. `render.yaml` is published for a zero-cost limited demo. **Render deployment blocked:** no Render account/API token/session or TiDB credentials exist in this environment, and no `DB_SSL_CA` path has been confirmed on a Render host. No service, paid resource, or secret was created/changed. |
+| 16 | Live verification | Pending | No live URL exists. Local isolated URLs `http://127.0.0.1:5000` and `http://127.0.0.1:8000/api` were used for testing and stopped. Proposed Render hostnames are not live; live verification requires Stage 15 deployment and credentials. |
+| 17 | Final handover | Complete & verified | README, DEPLOYMENT, this tracker, and `SECURITY_PERFORMANCE_AUDIT.md` updated with architecture, setup, configuration, backup/restore, security, test evidence, publication record, costs, limitations, and approval gates. |
 
 ### Stage 10 — Production configuration details
 
@@ -191,14 +205,17 @@ Not verified / blockers (no full production readiness claim):
 - Prepared: `render.yaml` limited-demo Blueprint; Flask/Django start commands
   use gunicorn with `$PORT`; API build runs `collectstatic`; API health check
   `/api/health/`; demo feature flags disable uploads and password-reset email.
-- Required before deployment (approval gates): explicit approval to stage/
-  commit/push `django-backend`; Render Blueprint creation and service env
-  values; TiDB `jobentry_stage9m_verify` backup + approved migration; CA file
-  path for `DB_SSL_CA` on the Render host (e.g. a verified system CA bundle or
-  Render Secret File path); live verification after deployment.
-- Not done: no Git push, no Render service, no TiDB connection, no live URLs,
-  no live verification. Do not treat any hostname as live until it is created
-  and verified.
+- Git publication completed: commit
+  `d016313c7db9d41ab973f9d22510e16a07710cc5` pushed to `origin/django-backend`
+  and verified on the remote.
+- Required before deployment: Render account/API access to create the
+  Blueprint and service env values; TiDB `jobentry_stage9m_verify` backup +
+  explicit migration approval; CA file path for `DB_SSL_CA` on the Render host
+  (e.g. a verified system CA bundle or Render Secret File path); live
+  verification after deployment.
+- Not done: no Render service, no TiDB connection, no live URLs, no live
+  verification. Do not treat any hostname as live until it is created and
+  verified.
 
 ### Stage 17 — Handover
 

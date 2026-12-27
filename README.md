@@ -172,12 +172,17 @@ the temp directory for this session and are not committed.
   API remains an unimplemented proposal (`docs/API_DOCUMENTATION.md`).
 - Production configuration validation: implemented and verified offline with
   synthetic values; Flask/Django security headers verified.
+- Git publication: **complete** — commit
+  `d016313c7db9d41ab973f9d22510e16a07710cc5` pushed to
+  `origin/django-backend` on GitHub and verified.
 - Free limited-demo deployment config (`render.yaml` + TiDB Cloud Starter):
-  prepared but **not deployed**. Requires explicit approval, Git push, Render
-  setup, TiDB env values, CA file path, and approved migrations.
+  published but **not deployed** (no Render service or live URL). Blocked by
+  absent Render account/API credentials/session and TiDB environment values;
+  also needs a confirmed `DB_SSL_CA` path and approved migrations.
 - TiDB full-suite verification: **blocked** — no TiDB credentials in the
   current process environment; temp fail-closed settings guard validated with
-  synthetic values only.
+  synthetic values only. Missing process env names: `DB_HOST`, `DB_PORT`,
+  `DB_USER`, `DB_PASSWORD`, `DB_NAME=jobentry_stage9m_verify`, `DB_SSL_CA`.
 - Full production readiness (uploads/ClamAV/worker/persistent storage/SMTP,
   backup/restore rehearsal, live verification): **not claimed**; pending
   approvals, infrastructure, and live checks. See `DEPLOYMENT.md` and

@@ -1,8 +1,10 @@
 # JobEntry deployment guide
 
-Last updated: 2026-12-27. Status: **no live deployment exists**. Deployment,
-production database migrations, Git staging/commit/push, and live verification
-remain approval-gated and were not executed.
+Last updated: 2026-12-27. Status: **no live deployment exists**. Git publication
+is complete on `django-backend` (commit
+`d016313c7db9d41ab973f9d22510e16a07710cc5`). Render deployment, production
+database migrations, and live verification remain blocked/approval-gated and
+were not executed.
 
 ## 1. Current application architecture
 
@@ -32,15 +34,19 @@ consistently.
 
 ## 2. Current status and approved scope (2026-12-27)
 
-- Branch `django-backend`, HEAD `1e3a6b1e86f0b064aca941adbadd66b29f865939`.
-  The worktree has 15 modified tracked files and 18 untracked paths; nothing is
-  staged, committed, or pushed.
+- Branch `django-backend`; code/config/docs published to GitHub in commit
+  `d016313c7db9d41ab973f9d22510e16a07710cc5` and verified against `origin`.
+  This documentation-closeout update is a follow-up commit on the same branch.
+- Intentionally left untracked/uncommitted (no effect on native Render demo):
+  Docker/Compose files (`.dockerignore`, `Dockerfile`, `backend/.dockerignore`,
+  `backend/Dockerfile`, `compose.yaml`), `.vscode/settings.json`, and
+  `isrgrootx1.pem.txt` (public ISRG root CA copy). No secrets are committed.
 - No Render service, production database, domain, SMTP provider, or live URL
   has been created or verified. No migration has been applied to TiDB or the
   local primary database in this pass.
 - The earlier published commit `9ea0997a256b3be7b838d30611f76264354d2c21`
   contains outdated deployment instructions; this guide describes the current
-  working tree and supersedes those instructions.
+  published code and supersedes those instructions.
 
 Two deployment scopes are distinguished:
 
@@ -120,13 +126,17 @@ full-architecture plan in sections 4–8.
 
 ### 3.4 Deployment steps (all approval-gated)
 
-1. **Git approval:** Review the working tree (33 entries), stage/commit the
-   selected files, and push branch `django-backend` to GitHub
-   `Prajkta24/JobPortalManagementSystem`. Nothing was staged or pushed in this
-   pass.
-2. **TiDB readiness:** Confirm the TiDB CA certificate path/content, set
-   `DB_*` values in Render (not in Git), and verify the database target is
+1. **Git publication — completed 2026-12-27:** legitimate files were committed
+   as `d016313c7db9d41ab973f9d22510e16a07710cc5` and pushed to
+   `origin/django-backend`; remote ref verified. Docker/Compose files,
+   `.vscode/settings.json`, and the public CA copy remain untracked and are not
+   used by the native Render demo.
+2. **TiDB readiness (blocked):** Confirm the TiDB CA certificate path/content,
+   set `DB_*` values in Render (not in Git), and verify the database target is
    `jobentry_stage9m_verify` — never `jobportal_local` or an unrelated database.
+   In this environment none of `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`,
+   `DB_NAME` (primary value), or `DB_SSL_CA` exist in the process environment
+   or recoverable account session, so this step is currently blocked.
    For the full automated suite, use the disposable
    `test_jobentry_stage9m_verify` database through the fail-closed test
    settings.
@@ -374,15 +384,18 @@ restore, or legacy-media backfill has been verified in this pass.
 ## 9. Current blockers and approval gates (2026-12-27)
 
 - **TiDB full-suite verification is blocked:** no TiDB `DB_HOST`, `DB_PORT`,
-  `DB_USER`, `DB_PASSWORD`, or `DB_SSL_CA` in the current process environment,
-  and prior credentials were not recoverable. A temp fail-closed guard exists;
+  `DB_USER`, `DB_PASSWORD`, process-env `DB_NAME=jobentry_stage9m_verify`, or
+  `DB_SSL_CA` in the current process environment, and prior credentials were not
+  recoverable. A temp fail-closed guard exists;
   run `manage.py test api --settings=jobentry_tidb_test_settings` only after
   setting those values in process env so the disposable test database is
   `test_jobentry_stage9m_verify`. Never test against `jobportal_local` or the
   primary.
-- **No deployment or publish approval in this pass:** Git staging/commit/push,
-  Render Blueprint creation, TiDB migrations, and public deployment require
-  explicit user approval and provider access. Nothing was pushed or deployed.
+- **Git publication complete; deployment still blocked:** commits were pushed
+  to `origin/django-backend` as authorized. Render Blueprint creation is
+  blocked because no Render account/API token/session exists in this
+  environment; TiDB migrations require explicit approval and a verified backup.
+  No Render service was created or deployed.
 - **No live URL exists:** Stage 16 live verification cannot start until the
   limited-demo or full-architecture deployment is approved and created.
 - **Render Free limited-demo caveats:** CA file path must exist on the Render

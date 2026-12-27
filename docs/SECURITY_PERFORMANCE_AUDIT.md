@@ -166,10 +166,12 @@ or infrastructure provisioning:
    settings guard was validated with synthetic values only. Run the full suite
    against `test_jobentry_stage9m_verify` once credentials are set in process
    env; never test against `jobportal_local` or the primary.
-2. **Render Free limited demo is not deployed**: requires explicit approval,
-   GitHub push, Render Blueprint creation, TiDB env values, and a valid
-   `DB_SSL_CA` path on the Render host (e.g. a verified system CA bundle or a
-   Render Secret File). Render Free spin-down/cold starts and ephemeral
+2. **Render Free limited demo is not deployed**: code/config is now published
+   on GitHub (`d016313c7db9d41ab973f9d22510e16a07710cc5`), but Render
+   Blueprint creation is blocked by absent Render account/API credentials or
+   logged-in session in this environment, plus missing TiDB env values and a
+   valid `DB_SSL_CA` path on the Render host (e.g. a verified system CA bundle
+   or a Render Secret File). Render Free spin-down/cold starts and ephemeral
    storage apply.
 3. **Free-tier scope**: Render Free cannot run ClamAV, the FreshClam/worker
    supervisor, persistent private media/quarantine, or SMTP (ports 465/587
