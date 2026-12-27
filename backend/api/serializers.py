@@ -2,6 +2,7 @@
 import hashlib
 from pathlib import Path
 
+from django.conf import settings
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
@@ -44,6 +45,7 @@ from .stored_file_service import (
     StoredFileServiceError,
     register_pending_stored_file,
 )
+from .upload_availability import require_uploads_enabled
 
 from .permissions import is_admin_user
 
@@ -220,7 +222,7 @@ class UserSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
     def get_profile_image_url(self, obj):
-        if not obj.profile_image:
+        if not settings.UPLOADS_ENABLED or not obj.profile_image:
             return None
 
         request = self.context.get('request')
@@ -260,6 +262,7 @@ class ProfileImageUploadSerializer(serializers.Serializer):
     profile_image = serializers.FileField()
 
     def validate_profile_image(self, value):
+        require_uploads_enabled()
         return validate_image_upload(value)
 
 
@@ -664,7 +667,11 @@ class JobSeekerSerializer(serializers.ModelSerializer):
         )
 
     def get_profile_image_url(self, obj):
-        if not obj.user or not obj.user.profile_image:
+        if (
+            not settings.UPLOADS_ENABLED
+            or not obj.user
+            or not obj.user.profile_image
+        ):
             return None
 
         request = self.context.get('request')
@@ -733,13 +740,19 @@ class CompanySerializer(serializers.ModelSerializer):
         )
 
     def validate_logo(self, value):
+        require_uploads_enabled()
         if value is not None:
             validate_image_upload(value)
 
         return value
 
+    def validate(self, attrs):
+        if not settings.UPLOADS_ENABLED and 'logo' in self.initial_data:
+            require_uploads_enabled()
+        return attrs
+
     def get_logo_url(self, obj):
-        if not obj.logo:
+        if not settings.UPLOADS_ENABLED or not obj.logo:
             return None
 
         request = self.context.get('request')
@@ -883,10 +896,11 @@ class ResumeSerializer(serializers.ModelSerializer):
         }
 
     def validate_file_path(self, value):
+        require_uploads_enabled()
         return validate_resume_upload(value)
 
     def get_download_url(self, obj):
-        if not obj.file_path or not obj.file_path.name:
+        if not settings.UPLOADS_ENABLED or not obj.file_path or not obj.file_path.name:
             return None
 
         request = self.context.get('request')
@@ -1280,7 +1294,8 @@ class ApplicationSerializer(serializers.ModelSerializer):
 
     def get_resume_download_url(self, obj):
         if (
-            not obj.resume_id
+            not settings.UPLOADS_ENABLED
+            or not obj.resume_id
             or not obj.resume.file_path
             or not obj.resume.file_path.name
         ):

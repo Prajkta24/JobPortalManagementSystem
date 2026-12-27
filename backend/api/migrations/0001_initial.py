@@ -266,6 +266,11 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name='job',
             name='recruiter',
+            field=models.ForeignKey(db_column='recruiter_id', db_constraint=False, on_delete=django.db.models.deletion.CASCADE, related_name='jobs', to='api.recruiter'),
+        ),
+        migrations.AlterField(
+            model_name='job',
+            name='recruiter',
             field=models.ForeignKey(db_column='recruiter_id', on_delete=django.db.models.deletion.CASCADE, related_name='jobs', to='api.recruiter'),
         ),
         migrations.CreateModel(
@@ -321,6 +326,11 @@ class Migration(migrations.Migration):
             },
         ),
         migrations.AddField(
+            model_name='application',
+            name='resume',
+            field=models.ForeignKey(blank=True, db_column='resume_id', db_constraint=False, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='applications', to='api.resume'),
+        ),
+        migrations.AlterField(
             model_name='application',
             name='resume',
             field=models.ForeignKey(blank=True, db_column='resume_id', null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='applications', to='api.resume'),

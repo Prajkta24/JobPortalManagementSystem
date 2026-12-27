@@ -308,14 +308,18 @@
 
     <section class="resume-card">
         <h2>Upload Your Resume</h2>
+        {% if jobentry_uploads_enabled %}
         <p>Choose your latest resume from your device. Accepted formats: PDF and DOCX. Maximum size: 5 MB.</p>
+        {% else %}
+        <p>Resume uploads, downloads, and management are temporarily unavailable in this demo.</p>
+        {% endif %}
 
         <div class="upload-area">
             <div class="upload-icon">📄</div>
             <h3>Choose your resume</h3>
             <p>Click below to select a file from your device.</p>
 
-            <label for="resumeInput" class="upload-btn">
+            <label for="resumeInput" class="upload-btn" {% if not jobentry_uploads_enabled %}aria-disabled="true"{% endif %}>
                 Browse Files
             </label>
 
@@ -323,6 +327,7 @@
                 type="file"
                 id="resumeInput"
                 accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                {% if not jobentry_uploads_enabled %}disabled{% endif %}
             >
         </div>
 
@@ -335,12 +340,12 @@
                 </div>
             </div>
 
-            <button class="remove-btn" id="removeBtn" type="button">
+            <button class="remove-btn" id="removeBtn" type="button" {% if not jobentry_uploads_enabled %}disabled{% endif %}>
                 Remove
             </button>
         </div>
 
-        <button class="upload-btn upload-submit" id="uploadBtn" type="button">
+        <button class="upload-btn upload-submit" id="uploadBtn" type="button" {% if not jobentry_uploads_enabled %}disabled{% endif %}>
             Upload Resume
         </button>
 
@@ -349,7 +354,7 @@
 
     <section class="resume-card">
         <h2>Your Resumes</h2>
-        <p id="resumeListIntro">Resumes you upload are stored with your job seeker account.</p>
+        <p id="resumeListIntro">{% if jobentry_uploads_enabled %}Resumes you upload are stored with your job seeker account.{% else %}Private resume files are unavailable in this demo.{% endif %}</p>
         <div id="resumeList">
             <p class="empty-resumes">Loading your resumes...</p>
         </div>
@@ -416,7 +421,9 @@
         if (!resumes.length) {
             const empty = document.createElement("p");
             empty.className = "empty-resumes";
-            empty.textContent = "No resumes uploaded yet.";
+            empty.textContent = window.JOBENTRY_UPLOADS_ENABLED
+                ? "No resumes uploaded yet."
+                : "Resume files are unavailable in this demo.";
             resumeList.appendChild(empty);
             return;
         }
@@ -427,6 +434,18 @@
             const title = resume.resume_title || "Resume";
             const uploaded = JobEntryUI.formatDate(resume.uploaded_at, true);
 
+            const actions = window.JOBENTRY_UPLOADS_ENABLED
+                ? '<div class="resume-actions">' +
+                    (resume.download_url
+                        ? '<button type="button" class="download-btn" data-action="download" data-id="' + resume.resume_id + '" data-title="' + JobEntryUI.escapeHtml(title) + '">Download</button>'
+                        : '<span class="default-badge" title="Available after malware scanning">Pending security scan</span>') +
+                    (resume.is_default
+                        ? ''
+                        : '<button type="button" class="default-btn" data-action="default" data-id="' + resume.resume_id + '">Set as Default</button>') +
+                    '<button type="button" class="delete-btn" data-action="delete" data-id="' + resume.resume_id + '">Delete</button>' +
+                '</div>'
+                : '';
+
             item.innerHTML =
                 '<div>' +
                     '<h3>' + JobEntryUI.escapeHtml(title) +
@@ -436,15 +455,7 @@
                         ' · Uploaded ' + JobEntryUI.escapeHtml(uploaded) +
                     '</p>' +
                 '</div>' +
-                '<div class="resume-actions">' +
-                    (resume.download_url
-                        ? '<button type="button" class="download-btn" data-action="download" data-id="' + resume.resume_id + '" data-title="' + JobEntryUI.escapeHtml(title) + '">Download</button>'
-                        : '<span class="default-badge" title="Available after malware scanning">Pending security scan</span>') +
-                    (resume.is_default
-                        ? ''
-                        : '<button type="button" class="default-btn" data-action="default" data-id="' + resume.resume_id + '">Set as Default</button>') +
-                    '<button type="button" class="delete-btn" data-action="delete" data-id="' + resume.resume_id + '">Delete</button>' +
-                '</div>';
+                actions;
 
             resumeList.appendChild(item);
         });

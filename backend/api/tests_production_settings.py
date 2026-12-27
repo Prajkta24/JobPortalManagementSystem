@@ -26,8 +26,13 @@ class ProductionSettingsValidationTests(SimpleTestCase):
         root = Path(self._temp.name)
         self.media_root = root / "media"
         self.quarantine_root = root / "quarantine"
+        self.db_ssl_ca = root / "synthetic-test-ca.pem"
         self.media_root.mkdir()
         self.quarantine_root.mkdir()
+        self.db_ssl_ca.write_text(
+            "synthetic test-only CA placeholder; no database connection is made\n",
+            encoding="ascii",
+        )
 
         self.base_env = {
             "DJANGO_ENV": "production",
@@ -41,6 +46,9 @@ class ProductionSettingsValidationTests(SimpleTestCase):
             "JOBENTRY_FILE_SCANNER_BACKEND": "clamav",
             "JOBENTRY_CLAMAV_COMMAND": "clamscan",
             "JOBENTRY_CLAMAV_TIMEOUT_SECONDS": "60",
+            # Enable this only in the isolated validation fixture so SMTP
+            # configuration checks exercise their intended production path.
+            "JOBENTRY_PASSWORD_RESET_EMAIL_ENABLED": "True",
             "DJANGO_EMAIL_BACKEND": (
                 "django.core.mail.backends.smtp.EmailBackend"
             ),
@@ -57,6 +65,7 @@ class ProductionSettingsValidationTests(SimpleTestCase):
             "DB_PASSWORD": "synthetic-db-password",
             "DB_HOST": "db.jobentry.test",
             "DB_PORT": "3306",
+            "DB_SSL_CA": str(self.db_ssl_ca),
         }
 
     def tearDown(self):
@@ -110,6 +119,31 @@ class ProductionSettingsValidationTests(SimpleTestCase):
         self.assertEqual(
             Path(settings.QUARANTINE_ROOT), self.quarantine_root.resolve()
         )
+        self.assertEqual(
+            settings.DATABASES["default"]["OPTIONS"]["ssl_ca"],
+            str(self.db_ssl_ca),
+        )
+        self.assertTrue(
+            settings.DATABASES["default"]["OPTIONS"]["ssl_verify_cert"]
+        )
+        self.assertTrue(
+            settings.DATABASES["default"]["OPTIONS"]["ssl_verify_identity"]
+        )
+
+    def test_production_requires_database_tls_ca(self):
+        with self.assertRaisesRegex(RuntimeError, "DB_SSL_CA"):
+            self._load_settings(remove=("DB_SSL_CA",))
+
+    def test_limited_demo_defaults_keep_uploads_and_reset_email_disabled(self):
+        settings = self._load_settings(
+            remove=(
+                "JOBENTRY_UPLOADS_ENABLED",
+                "JOBENTRY_PASSWORD_RESET_EMAIL_ENABLED",
+            )
+        )
+
+        self.assertFalse(settings.UPLOADS_ENABLED)
+        self.assertFalse(settings.PASSWORD_RESET_EMAIL_ENABLED)
 
     def test_production_requires_clamav_scanner_backend(self):
         for backend in ("disabled", "unknown", ""):

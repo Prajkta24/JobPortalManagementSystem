@@ -80,8 +80,8 @@ class ClamAVScanner(FileScanner):
             raise ScanExecutionError('ClamAV executable is unavailable.')
         return resolved
 
-    def _read_version(self, executable):
-        if self._cached_version is not None:
+    def _read_version(self, executable, *, refresh=False):
+        if self._cached_version is not None and not refresh:
             return self._cached_version
 
         try:
@@ -110,6 +110,16 @@ class ClamAVScanner(FileScanner):
         signature_version = match.group('db')[:128]
         self._cached_version = (engine, signature_version)
         return self._cached_version
+
+    def check_health(self):
+        """Verify the configured scanner and loaded signature database only."""
+        executable = self._resolve_executable()
+        # Health probes must observe the current signature database, rather
+        # than a version cached by an earlier scan or probe.
+        _, signature_version = self._read_version(executable, refresh=True)
+        if not signature_version or not signature_version.strip('0.'):
+            raise ScanExecutionError('ClamAV signature database is unavailable.')
+        return True
 
     @staticmethod
     def _validate_target(quarantine_path, category, content_type):

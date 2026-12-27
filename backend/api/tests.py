@@ -8,7 +8,7 @@ import zipfile
 import zlib
 from datetime import timedelta
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import MagicMock, Mock, patch
 
 from django.contrib.auth import get_user_model
 from django.core import mail
@@ -16,15 +16,15 @@ from django.core.files.storage import default_storage
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
 from django.core.management.base import CommandError
-from django.db import connection, transaction
-from django.test import override_settings
+from django.db import DatabaseError, connection, transaction
+from django.test import SimpleTestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
 from rest_framework import status
 from rest_framework.parsers import MultiPartParser as DRFMultiPartParser
 from rest_framework.request import Request as DRFRequest
-from rest_framework.test import APITestCase
+from rest_framework.test import APIRequestFactory, APITestCase
 
 from .file_cleanup import schedule_stored_file_deletion
 from .serializers import CompanySerializer, hash_password_reset_token
@@ -45,6 +45,82 @@ from .models import (
 )
 
 User = get_user_model()
+
+
+class ReadinessCheckUnitTests(SimpleTestCase):
+    def setUp(self):
+        self.request = APIRequestFactory().get('/api/ready/')
+
+    def _mock_ready_database(self, migration_plan=None):
+        executor = Mock()
+        executor.loader.graph.leaf_nodes.return_value = [('api', '0003_latest')]
+        executor.migration_plan.return_value = migration_plan or []
+        cursor_context = MagicMock()
+        cursor = Mock()
+        cursor_context.__enter__.return_value = cursor
+        fake_connection = Mock()
+        fake_connection.cursor.return_value = cursor_context
+        return executor, fake_connection, cursor
+
+    def test_readiness_succeeds_when_migrations_and_required_views_are_ready(self):
+        executor, fake_connection, cursor = self._mock_ready_database()
+        with patch('api.views.runtime_health_is_ready', return_value=True), patch(
+            'api.views.MigrationExecutor', return_value=executor
+        ), patch('api.views.connection', fake_connection):
+            from .views import readiness_check
+
+            response = readiness_check(self.request)
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data, {'status': 'ready'})
+        self.assertEqual(cursor.execute.call_count, 3)
+        for view_name in (
+            'vw_job_listings',
+            'vw_candidate_applications',
+            'vw_recruitment_summary',
+        ):
+            self.assertTrue(
+                any(view_name in call.args[0] for call in cursor.execute.call_args_list)
+            )
+
+    def test_readiness_is_unavailable_when_migrations_are_pending(self):
+        executor, fake_connection, cursor = self._mock_ready_database(
+            migration_plan=[object()]
+        )
+        with patch('api.views.runtime_health_is_ready', return_value=True), patch(
+            'api.views.MigrationExecutor', return_value=executor
+        ), patch('api.views.connection', fake_connection):
+            from .views import readiness_check
+
+            response = readiness_check(self.request)
+
+        self.assertEqual(response.status_code, status.HTTP_503_SERVICE_UNAVAILABLE)
+        self.assertEqual(response.data, {'status': 'not_ready'})
+        cursor.execute.assert_not_called()
+
+    def test_readiness_is_unavailable_when_a_required_view_cannot_be_queried(self):
+        executor, fake_connection, cursor = self._mock_ready_database()
+        cursor.execute.side_effect = DatabaseError('synthetic database error')
+        with patch('api.views.runtime_health_is_ready', return_value=True), patch(
+            'api.views.MigrationExecutor', return_value=executor
+        ), patch('api.views.connection', fake_connection):
+            from .views import readiness_check
+
+            response = readiness_check(self.request)
+
+        self.assertEqual(response.status_code, status.HTTP_503_SERVICE_UNAVAILABLE)
+        self.assertEqual(response.data, {'status': 'not_ready'})
+
+    def test_readiness_is_unavailable_when_database_connectivity_fails(self):
+        with patch('api.views.runtime_health_is_ready', return_value=True), patch(
+            'api.views.MigrationExecutor', side_effect=DatabaseError('synthetic error')
+        ), patch('api.views.connection', Mock()):
+            from .views import readiness_check
+
+            response = readiness_check(self.request)
+
+        self.assertEqual(response.status_code, status.HTTP_503_SERVICE_UNAVAILABLE)
+        self.assertEqual(response.data, {'status': 'not_ready'})
 
 
 def process_pending_uploads(test_case):

@@ -47,6 +47,7 @@ from .views import (
     company_logo_view,
     download_resume,
     health_check,
+    readiness_check,
     job_seeker_dashboard,
     mark_all_notifications_read,
     mark_notification_read,
@@ -62,6 +63,7 @@ from .views import (
 urlpatterns = [
     # Health
     path('health/', health_check, name='health_check'),
+    path('ready/', readiness_check, name='readiness_check'),
 
     # Authentication
     path('auth/register/', RegisterView.as_view(), name='auth_register'),

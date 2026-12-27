@@ -104,14 +104,45 @@ def _resolve_jobentry_api_base():
 
 JOBENTRY_ENV, JOBENTRY_API_BASE = _resolve_jobentry_api_base()
 
+
+def _resolve_uploads_enabled():
+    raw_value = os.getenv('JOBENTRY_UPLOADS_ENABLED')
+    if raw_value is None:
+        return JOBENTRY_ENV != 'production'
+
+    normalized = raw_value.strip().lower()
+    if normalized in ('1', 'true', 'yes'):
+        return True
+    if normalized in ('0', 'false', 'no'):
+        return False
+    raise RuntimeError(
+        'JOBENTRY_UPLOADS_ENABLED must be set to a boolean value.'
+    )
+
+
+JOBENTRY_UPLOADS_ENABLED = _resolve_uploads_enabled()
+
 app = Flask(__name__)
 app.config['JOBENTRY_ENV'] = JOBENTRY_ENV
 app.config['JOBENTRY_API_BASE'] = JOBENTRY_API_BASE
+app.config['JOBENTRY_UPLOADS_ENABLED'] = JOBENTRY_UPLOADS_ENABLED
+
+
+@app.after_request
+def add_security_headers(response):
+    response.headers.setdefault('X-Content-Type-Options', 'nosniff')
+    response.headers.setdefault('X-Frame-Options', 'DENY')
+    response.headers.setdefault('Referrer-Policy', 'same-origin')
+    response.headers.setdefault('Cross-Origin-Opener-Policy', 'same-origin')
+    return response
 
 
 @app.context_processor
 def inject_jobentry_api_base():
-    return {'jobentry_api_base': app.config['JOBENTRY_API_BASE']}
+    return {
+        'jobentry_api_base': app.config['JOBENTRY_API_BASE'],
+        'jobentry_uploads_enabled': app.config['JOBENTRY_UPLOADS_ENABLED'],
+    }
 
 
 @app.route("/favicon.ico")

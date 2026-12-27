@@ -26,6 +26,23 @@ if DJANGO_ENV not in ('development', 'production'):
 
 IS_PRODUCTION = DJANGO_ENV == 'production'
 
+
+def _env_flag(name, default='False'):
+    return os.getenv(name, default).strip().lower() in ('1', 'true', 'yes')
+
+
+# Production demos default to no file writes until persistent private storage
+# and the fail-closed scanner/worker are available. Development keeps the
+# existing upload behavior unless explicitly disabled.
+UPLOADS_ENABLED = _env_flag(
+    'JOBENTRY_UPLOADS_ENABLED',
+    default='False' if IS_PRODUCTION else 'True',
+)
+PASSWORD_RESET_EMAIL_ENABLED = _env_flag(
+    'JOBENTRY_PASSWORD_RESET_EMAIL_ENABLED',
+    default='False' if IS_PRODUCTION else 'True',
+)
+
 # Load local development environment files only, without overriding
 # variables explicitly supplied by the process environment.
 if DJANGO_ENV == 'development':
@@ -90,8 +107,16 @@ INSTALLED_APPS = [
     'api.apps.ApiConfig',
 ]
 
+# Use a project-local overlay for SimpleJWT's token blacklist migrations.
+# The overlay patches TiDB-incompatible DDL in 0001_initial while extending
+# the installed package's migration path for all later migrations.
+MIGRATION_MODULES = {
+    'token_blacklist': 'config.token_blacklist_migrations',
+}
+
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'api.middleware.UploadLimitMiddleware',
     'corsheaders.middleware.CorsMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
@@ -145,6 +170,24 @@ else:
     _db_host = os.getenv('DB_HOST', '127.0.0.1')
     _db_port = os.getenv('DB_PORT', '3306')
 
+_db_ssl_ca = os.getenv('DB_SSL_CA', '').strip()
+if IS_PRODUCTION and not _db_ssl_ca:
+    raise RuntimeError('DB_SSL_CA must be explicitly set in production.')
+
+_db_options = {
+    'charset': 'utf8mb4',
+    'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
+}
+if _db_ssl_ca:
+    # config/__init__.py installs PyMySQL as Django's MySQLdb driver.
+    # These PyMySQL options require TLS, validate the configured CA, and
+    # verify the database hostname against the server certificate.
+    _db_options.update({
+        'ssl_ca': _db_ssl_ca,
+        'ssl_verify_cert': True,
+        'ssl_verify_identity': True,
+    })
+
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
@@ -153,10 +196,7 @@ DATABASES = {
         'PASSWORD': _db_password,
         'HOST': _db_host,
         'PORT': _db_port,
-        'OPTIONS': {
-            'charset': 'utf8mb4',
-            'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
-        },
+        'OPTIONS': _db_options,
     }
 }
 
@@ -200,6 +240,14 @@ USE_TZ = True
 # Keep Django's static prefix distinct from Flask's /static/ assets.
 STATIC_URL = '/django-static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+STORAGES = {
+    'default': {
+        'BACKEND': 'django.core.files.storage.FileSystemStorage',
+    },
+    'staticfiles': {
+        'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage',
+    },
+}
 
 # Private uploaded media (resumes, profile images, company logos).
 # Development keeps the existing local media directory. Production must
@@ -518,10 +566,6 @@ EMAIL_BACKEND = os.getenv(
 DEFAULT_FROM_EMAIL = os.getenv('DJANGO_DEFAULT_FROM_EMAIL', 'noreply@jobentry.local')
 
 
-def _env_flag(name, default='False'):
-    return os.getenv(name, default).strip().lower() in ('1', 'true', 'yes')
-
-
 EMAIL_HOST = os.getenv('DJANGO_EMAIL_HOST', '').strip()
 if not EMAIL_HOST:
     EMAIL_HOST = 'localhost'
@@ -563,7 +607,7 @@ if EMAIL_TIMEOUT <= 0:
     )
 
 _SMTP_EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-if IS_PRODUCTION:
+if IS_PRODUCTION and PASSWORD_RESET_EMAIL_ENABLED:
     if not EMAIL_BACKEND:
         raise RuntimeError(
             'DJANGO_EMAIL_BACKEND must be explicitly set in production.'

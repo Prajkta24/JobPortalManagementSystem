@@ -1,0 +1,71 @@
+services:
+  - type: web
+    name: jobentry-frontend-demo
+    runtime: python
+    plan: free
+    region: singapore
+    autoDeployTrigger: "off"
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 60
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.17"
+      - key: JOBENTRY_ENV
+        value: production
+      - key: JOBENTRY_UPLOADS_ENABLED
+        value: "false"
+      - key: JOBENTRY_API_BASE
+        sync: false
+
+  - type: web
+    name: jobentry-api-demo
+    runtime: python
+    rootDir: backend
+    plan: free
+    region: singapore
+    autoDeployTrigger: "off"
+    buildCommand: pip install -r requirements.txt && mkdir -p /tmp/jobentry-media && python manage.py collectstatic --noinput
+    startCommand: mkdir -p /tmp/jobentry-media && exec python -m gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 1 --threads 2 --timeout 60
+    healthCheckPath: /api/health/
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.17"
+      - key: DJANGO_ENV
+        value: production
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: DJANGO_SECRET_KEY
+        sync: false
+      - key: DJANGO_ALLOWED_HOSTS
+        sync: false
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+      - key: CSRF_TRUSTED_ORIGINS
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      - key: JOBENTRY_UPLOADS_ENABLED
+        value: "false"
+      - key: JOBENTRY_PASSWORD_RESET_EMAIL_ENABLED
+        value: "false"
+      - key: JOBENTRY_FILE_SCANNER_BACKEND
+        value: clamav
+      - key: DJANGO_MEDIA_ROOT
+        value: /tmp/jobentry-media
+      - key: DJANGO_QUARANTINE_ROOT
+        value: /tmp/jobentry-quarantine
+      - key: DJANGO_TRUST_PROXY_SSL
+        value: "True"
+      - key: DB_NAME
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        sync: false
+      - key: DB_SSL_CA
+        sync: false

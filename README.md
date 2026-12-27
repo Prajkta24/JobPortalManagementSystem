@@ -34,7 +34,7 @@ application and the backend is a Django REST API backed by MySQL in production.
 |---|---|
 | Frontend | Flask, Jinja templates, HTML5, CSS3, JavaScript |
 | Backend API | Django, Django REST Framework, SimpleJWT |
-| Database | MySQL (`jobportal`) via Django ORM |
+| Database | MySQL-compatible via Django ORM: local MySQL 8 for development; TiDB Cloud Starter (MySQL-compatible, TLS CA verification required) planned for the free limited demo |
 | Upload security | Private quarantine, content validation, ClamAV scanner adapter, background worker, gated serving |
 | Email | Django email backend; SMTP configured via environment variables |
 | Tests | Django test suite on isolated in-memory SQLite with temporary storage |
@@ -54,6 +54,28 @@ JobPortalWebsite/
   docs/                      API reference, roadmap progress, audits, database analysis
   DEPLOYMENT.md              Production deployment requirements and checklist
 ```
+
+## Free limited demo (prepared, not deployed)
+
+The approved ₹0/month scope is a **limited public demo** on Render Free native
+Python hosting with an external TiDB Cloud Starter database:
+
+- Flask frontend (`jobentry-frontend-demo`) and Django REST API
+  (`jobentry-api-demo`) as two Render Free web services, defined in
+  `render.yaml` (not yet deployed; no live URL exists).
+- Uploads disabled (`JOBENTRY_UPLOADS_ENABLED=false`) and password-reset email
+  disabled (`JOBENTRY_PASSWORD_RESET_EMAIL_ENABLED=false`) — profile photos,
+  company logos, resumes, upload management, and reset-email delivery remain
+  unavailable in the demo by policy.
+- No ClamAV/FreshClam, StoredFile worker, or persistent private storage on
+  Free. `/api/health/` (DB check) is the API health endpoint; `/api/ready/`
+  intentionally returns 503 without worker/scanner runtime health.
+- Production requires explicit `DB_SSL_CA` with certificate and hostname
+  verification. On Render, set `DB_SSL_CA` to an existing CA file path on the
+  host (a verified system CA bundle or a Render Secret File).
+- This scope does not support the complete upload-security architecture; that
+  requires a paid/self-hosted environment. See `DEPLOYMENT.md` for setup,
+  environment variables, approval gates, and limitations.
 
 ## Local development
 
@@ -107,15 +129,27 @@ $env:PYTHONPATH = "<temp-test-settings-dir>;<repo>\backend"
 .\venv\Scripts\python.exe manage.py test api --settings=jobentry_test_settings
 ```
 
-Additional verification performed without restricting production systems:
+Latest isolated results (2026-12-27):
 
-- Django `manage.py check`
-- Production `manage.py check --deploy` with synthetic environment values
-- Python `py_compile` and JavaScript `node --check`
-- Flask page smoke checks
-- Browser end-to-end checks with isolated local storage for auth, uploads,
-  scanning/promotion states, job application, notifications, profile/logo
-  display, and role dashboards
+- **320/320** Django tests pass on isolated in-memory SQLite with temporary
+  media/quarantine roots (13 test modules). The TiDB/MySQL test run against
+  `test_jobentry_stage9m_verify` is blocked pending TiDB env values in the
+  process environment; `jobportal_local` is never used for tests.
+- `manage.py check` clean; production `manage.py check --deploy` with synthetic
+  env exits 0 with only the expected HSTS (`security.W004`) warning;
+  `collectstatic --noinput` produces 599 static files.
+- Browser E2E with real headless Chrome via CDP against isolated Flask +
+  Django: **15/15** functional flows, **72/72** responsive checks across 18
+  pages × 4 viewports (1440, 1024, 768, 390 px), **16/16** header-breakpoint
+  widths, 0 JS exceptions, 0 console errors, 0 horizontal page overflow.
+- API guard checks: role restrictions (403), unauthenticated access (401),
+  generic invalid-login response (400), CORS allowlist, security headers on
+  Flask and Django, `/api/health/` 200, `/api/ready/` fail-closed 503.
+- Python AST parse (46 files) and `node --check` passed; `pip check` clean in
+  both local virtual environments; `git diff --check` clean.
+
+Test artifacts and verification scripts are kept outside the repository under
+the temp directory for this session and are not committed.
 
 ## Documentation
 
@@ -131,13 +165,23 @@ Additional verification performed without restricting production systems:
 
 ## Current status
 
-- Frontend pages, navigation, and API integration: implemented
+- Frontend pages, navigation, and API integration: implemented; verified in
+  isolated browser E2E (uploads intentionally locked in demo policy).
 - Django REST API, authentication/authorization, notifications, and upload
-  security pipeline: implemented and covered by isolated automated tests
-- Production configuration validation: implemented and tested
-- Deployment, applying migrations to populated databases, real storage/media
-  backfill, ClamAV host installation, Git push, and live verification: pending
-  the required approvals and production credentials
+  security pipeline: implemented; 320/320 isolated tests pass. The Assessments
+  API remains an unimplemented proposal (`docs/API_DOCUMENTATION.md`).
+- Production configuration validation: implemented and verified offline with
+  synthetic values; Flask/Django security headers verified.
+- Free limited-demo deployment config (`render.yaml` + TiDB Cloud Starter):
+  prepared but **not deployed**. Requires explicit approval, Git push, Render
+  setup, TiDB env values, CA file path, and approved migrations.
+- TiDB full-suite verification: **blocked** — no TiDB credentials in the
+  current process environment; temp fail-closed settings guard validated with
+  synthetic values only.
+- Full production readiness (uploads/ClamAV/worker/persistent storage/SMTP,
+  backup/restore rehearsal, live verification): **not claimed**; pending
+  approvals, infrastructure, and live checks. See `DEPLOYMENT.md` and
+  `docs/STAGE_PROGRESS.md` for the 17-stage status and blockers.
 
 ---
 

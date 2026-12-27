@@ -4,6 +4,7 @@ import secrets
 
 from django.conf import settings
 from django.db import connection, transaction
+from django.db.migrations.executor import MigrationExecutor
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -42,6 +43,12 @@ from .models import (
     StoredFile,
     User,
 )
+from .runtime_health import (
+    read_runtime_health,
+    runtime_health_is_ready,
+    worker_stale_after_seconds,
+)
+from .upload_availability import require_uploads_enabled
 from .permissions import (
     IsAdminRole,
     IsApplicationParticipant,
@@ -151,6 +158,52 @@ def health_check(request):
     })
 
 
+REQUIRED_DATABASE_VIEWS = (
+    'vw_job_listings',
+    'vw_candidate_applications',
+    'vw_recruitment_summary',
+)
+
+
+@api_view(['GET'])
+@permission_classes([AllowAny])
+def readiness_check(request):
+    """Return ready only when schema, worker, and scanner status are healthy."""
+    try:
+        executor = MigrationExecutor(connection)
+        pending_migrations = executor.migration_plan(
+            executor.loader.graph.leaf_nodes()
+        )
+        if pending_migrations:
+            return Response(
+                {'status': 'not_ready'},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
+        with connection.cursor() as cursor:
+            for view_name in REQUIRED_DATABASE_VIEWS:
+                cursor.execute(f'SELECT 1 FROM `{view_name}` LIMIT 1')
+                cursor.fetchone()
+        runtime_status = read_runtime_health()
+        if not runtime_health_is_ready(
+            runtime_status,
+            worker_max_age_seconds=worker_stale_after_seconds(
+                settings.CLAMAV_SCAN_TIMEOUT_SECONDS
+            ),
+        ):
+            return Response(
+                {'status': 'not_ready'},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+    except Exception:
+        return Response(
+            {'status': 'not_ready'},
+            status=status.HTTP_503_SERVICE_UNAVAILABLE,
+        )
+
+    return Response({'status': 'ready'}, status=status.HTTP_200_OK)
+
+
 # ================= AUTHENTICATION VIEWS =================
 
 
@@ -216,6 +269,12 @@ class ForgotPasswordView(APIView):
     permission_classes = [AllowAny]
 
     def post(self, request):
+        if not settings.PASSWORD_RESET_EMAIL_ENABLED:
+            return Response(
+                {'detail': 'Password reset email is temporarily unavailable in this demo.'},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
         serializer = ForgotPasswordSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         email = serializer.validated_data['email']
@@ -231,6 +290,8 @@ class ForgotPasswordView(APIView):
             )
             frontend_origin = settings.FRONTEND_URL
             reset_link = f"{frontend_origin.rstrip('/')}/forgot-password?token={token_value}"
+            # Delivery failures are logged redacted; the response stays generic
+            # so the endpoint cannot be used to enumerate registered emails.
             send_password_reset_email(
                 user=user,
                 reset_link=reset_link,
@@ -285,6 +346,7 @@ class AuthMeView(APIView):
 
 
 def _profile_image_response(user):
+    require_uploads_enabled()
     profile_image = user.profile_image
 
     if not profile_image or not profile_image.name:
@@ -315,6 +377,7 @@ class UserProfileImageView(APIView):
         return _profile_image_response(request.user)
 
     def post(self, request):
+        require_uploads_enabled()
         serializer = ProfileImageUploadSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
@@ -337,6 +400,7 @@ class UserProfileImageView(APIView):
         )
 
     def delete(self, request):
+        require_uploads_enabled()
         old_file = request.user.profile_image
         old_name = old_file.name if old_file else None
         old_storage = old_file.storage if old_file else None
@@ -365,6 +429,7 @@ class UserProfileImageDetailView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request, user_id):
+        require_uploads_enabled()
         target_user = get_object_or_404(User, user_id=user_id)
 
         if target_user.user_id != request.user.user_id:
@@ -541,6 +606,7 @@ class CompanyDetailView(generics.RetrieveUpdateAPIView):
 @api_view(['GET'])
 @permission_classes([AllowAny])
 def company_logo_view(request, company_id):
+    require_uploads_enabled()
     company = get_object_or_404(Company, company_id=company_id)
     logo = company.logo
 
@@ -577,6 +643,10 @@ class ResumeListCreateView(generics.ListCreateAPIView):
         seeker = _get_or_create_seeker(self.request.user)
         return Resume.objects.filter(seeker=seeker).order_by('-is_default', '-uploaded_at')
 
+    def create(self, request, *args, **kwargs):
+        require_uploads_enabled()
+        return super().create(request, *args, **kwargs)
+
     def perform_create(self, serializer):
         seeker = _get_or_create_seeker(self.request.user)
         serializer.save(seeker=seeker)
@@ -588,6 +658,18 @@ class ResumeDetailView(generics.RetrieveUpdateDestroyAPIView):
     parser_classes = [JSONParser, MultiPartParser, FormParser]
     queryset = Resume.objects.select_related('seeker')
     lookup_field = 'resume_id'
+
+    def update(self, request, *args, **kwargs):
+        require_uploads_enabled()
+        return super().update(request, *args, **kwargs)
+
+    def partial_update(self, request, *args, **kwargs):
+        require_uploads_enabled()
+        return super().partial_update(request, *args, **kwargs)
+
+    def destroy(self, request, *args, **kwargs):
+        require_uploads_enabled()
+        return super().destroy(request, *args, **kwargs)
 
     def perform_destroy(self, instance):
         seeker = instance.seeker
@@ -607,6 +689,7 @@ class ResumeDetailView(generics.RetrieveUpdateDestroyAPIView):
 @api_view(['POST'])
 @permission_classes([IsJobSeeker])
 def set_default_resume(request, resume_id):
+    require_uploads_enabled()
     seeker = _get_or_create_seeker(request.user)
     resume = get_object_or_404(Resume, resume_id=resume_id)
 
@@ -623,6 +706,7 @@ def set_default_resume(request, resume_id):
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
 def download_resume(request, resume_id):
+    require_uploads_enabled()
     resume = get_object_or_404(
         Resume.objects.select_related('seeker__user'),
         resume_id=resume_id

@@ -255,12 +255,12 @@
 
                 <div>
                     <h2 id="companyHeading">Your Company</h2>
-                    <p>Upload your company logo</p>
+                    <p>{% if jobentry_uploads_enabled %}Upload your company logo{% else %}Company logo changes are unavailable in this demo{% endif %}</p>
 
                     <label class="upload-label">
-                        Upload Logo
+                        {% if jobentry_uploads_enabled %}Upload Logo{% else %}Logo upload unavailable{% endif %}
                         <input type="file" id="companyLogo"
-                               accept="image/png,image/jpeg,image/webp">
+                               accept="image/png,image/jpeg,image/webp" {% if not jobentry_uploads_enabled %}disabled{% endif %}>
                     </label>
                 </div>
             </div>

@@ -396,10 +396,10 @@
 
                     <div class="avatar-actions">
                         <label class="avatar-upload-label">
-                            Upload Photo
-                            <input type="file" id="profileImageInput" accept="image/png,image/jpeg,image/webp">
+                            {% if jobentry_uploads_enabled %}Upload Photo{% else %}Photo changes unavailable in this demo{% endif %}
+                            <input type="file" id="profileImageInput" accept="image/png,image/jpeg,image/webp" {% if not jobentry_uploads_enabled %}disabled{% endif %}>
                         </label>
-                        <button type="button" class="avatar-remove-btn" id="removePhotoBtn">
+                        <button type="button" class="avatar-remove-btn" id="removePhotoBtn" {% if not jobentry_uploads_enabled %}disabled{% endif %}>
                             Remove Photo
                         </button>
                     </div>
